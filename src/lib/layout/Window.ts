@@ -47,7 +47,7 @@ class Window {
         this.followOutput();
     }
 
-    // Kiri doesn't place a window that is maximized or full screen outside of the grid: KWin takes it to its column's output
+    // Kabochon doesn't place a window that is maximized or full screen outside of the grid: KWin takes it to its column's output
     public followOutput() {
         const kwinClient = this.client.kwinClient;
         const outputName = this.column.grid.desktop.outputName;
@@ -387,7 +387,7 @@ class Window {
         const newGeometry = this.client.kwinClient.frameGeometry;
         // while outputs come and go KWin squeezes windows into the screen that is left; those widths must not replace
         // the column's
-        // a lone column at full width because of maximizeSingleColumn: that frame is Kiri's own, not the column's width
+        // a lone column at full width because of maximizeSingleColumn: that frame is Kabochon's own, not the column's width
         if (!Clients.isFrameFullScreenSize(this.client.kwinClient) && !this.column.grid.desktop.isScreenSettling() && !this.column.isAutoFullWidth()) {
             this.column.setWidth(newGeometry.width.round(), true, true);
         }

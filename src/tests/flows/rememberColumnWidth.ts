@@ -86,11 +86,11 @@
         workspaceMock.removeWindow(browser);
         const json = JSON.stringify(world.captureLayout());
         world.destroy();
-        new World(config, null, Kiri.parseState(json));
+        new World(config, null, Kabochon.parseState(json));
 
         const reopened = openApp(workspaceMock, "remembered-reload");
         Assert.equal(reopened.getActualFrameGeometry().width, tilingArea.width);
-        Assert.assert((Kiri.parseState(json)?.rememberedColumns ?? {})["remembered-reload"] !== undefined, { message: "saved in the layout state" });
+        Assert.assert((Kabochon.parseState(json)?.rememberedColumns ?? {})["remembered-reload"] !== undefined, { message: "saved in the layout state" });
     });
 
     tests.register("Remember column width: a floating dialog does not overwrite its parent's width", 4, () => {
@@ -176,7 +176,7 @@
                 "remembered-good": { width: 400, fixed: false, setByUser: true, areaWidth: 800, gap: 16 },
             },
         });
-        const parsed = Kiri.parseState(json);
+        const parsed = Kabochon.parseState(json);
         Assert.equal(parsed?.rememberedColumns?.["remembered-bad-gap"], undefined);
         Assert.equal(parsed?.rememberedColumns?.["remembered-bad-options"]?.beforeMaximize, undefined);
         Assert.equal(parsed?.rememberedColumns?.["remembered-bad-options"]?.presetIndex, undefined);
@@ -219,7 +219,7 @@
             },
         });
         world.destroy();
-        new World(config, null, Kiri.parseState(json));
+        new World(config, null, Kabochon.parseState(json));
 
         const reopened = openApp(workspaceMock, "remembered-off");
         Assert.equal(reopened.getActualFrameGeometry().width, 300);

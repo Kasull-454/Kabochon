@@ -1,7 +1,7 @@
 // niri: switching the preset width or height of a maximized column leaves the maximized state; a full-width column goes
 // to the first preset forwards and the last one backwards; resetting the height keeps it
 {
-    function setup(how: "kiri" | "kwin") {
+    function setup(how: "kabochon" | "kwin") {
         const config = getDefaultConfig();
         config.tileMaximized = true;
         config.presetWidths = "30%, 50%, 70%";
@@ -9,7 +9,7 @@
         const env = init(config);
         const [a, b] = env.workspaceMock.createClientsWithWidths(300, 300);
         env.workspaceMock.activeWindow = a;
-        if (how === "kiri") {
+        if (how === "kabochon") {
             env.qtMock.fireShortcut("column-width-maximize");
             Assert.equal(a.getActualFrameGeometry().width, tilingArea.width);
         } else {
@@ -23,7 +23,7 @@
 
     const height = (pct: number) => Math.floor((tilingArea.height + getDefaultConfig().gapsInnerVertical) * pct / 100 - getDefaultConfig().gapsInnerVertical);
 
-    for (const how of ["kiri", "kwin"] as const) {
+    for (const how of ["kabochon", "kwin"] as const) {
         tests.register(`Preset width on a maximized column goes to the first preset (${how})`, 5, () => {
             const { qtMock, a } = setup(how);
             qtMock.fireShortcut("cycle-preset-widths");

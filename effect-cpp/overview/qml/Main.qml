@@ -1,8 +1,8 @@
 /*
-    Kiri overview scene. License: GPL-3.0-or-later.
+    Kabochon overview scene. License: GPL-3.0-or-later.
 
-    Draws niri's overview: every desktop zoomed out and stacked vertically, windows where Kiri placed them (the layout
-    JSON comes from the Kiri script through the effect). The geometry follows niri's src/layout/monitor.rs:
+    Draws niri's overview: every desktop zoomed out and stacked vertically, windows where Kabochon placed them (the layout
+    JSON comes from the Kabochon script through the effect). The geometry follows niri's src/layout/monitor.rs:
       workspace size = view size * zoom, gap = view height * 0.1 * zoom, the active one centred, the backdrop #262626,
       zoom goes from 1 to 0.5 with the open/close spring (run by the effect, `progress`).
     The search field and the wallpaper under each desktop are Plasma's.
@@ -91,7 +91,7 @@ FocusScope {
         }
     }
 
-    // The window shadow of the normal view, drawn the same (kiri_decorations' shader, its size, offset and spread scaled with the
+    // The window shadow of the normal view, drawn the same (kabochon_decorations' shader, its size, offset and spread scaled with the
     // tile): it is there in every frame of the opening and closing, so the hand-over has nothing to pop in. Put in an item that
     // has the window's frame size; it lies under the item's other children.
     component WinShadow: Loader {
@@ -213,7 +213,7 @@ FocusScope {
     }
 
     // The tiles' springs. A number that follows its target with niri's spring when the layout moves it (window-movement for a
-    // position, window-resize for a size). Like niri's animate_move_*_from and kiri_motion, a retarget starts from the value
+    // position, window-resize for a size). Like niri's animate_move_*_from and kabochon_motion, a retarget starts from the value
     // it has now, at rest. `live` false (or animations off) makes it jump. The effect steps all of them once per frame, on
     // the clock of the view's scroll, and only while one is moving.
     component Glider: QtObject {
@@ -469,7 +469,7 @@ FocusScope {
                 updateHint();
             }
         } catch (e) {
-            console.warn("kiri overview: bad layout", e);
+            console.warn("kabochon overview: bad layout", e);
         }
         if (landing) {
             cardDrop = "";
@@ -532,7 +532,7 @@ FocusScope {
                 }
             }
         }
-        // the touchpad's window-drag (kiri_swipe): a virtual pointer carries a tile, the drag is the mouse's own
+        // the touchpad's window-drag (kabochon_swipe): a virtual pointer carries a tile, the drag is the mouse's own
         function onTouchBegan() { root.touchBegin(); }
         function onTouchMoved() { root.touchMoved(); }
         function onTouchEnded(cancelled) { root.touchEnded(cancelled); }
@@ -729,7 +729,7 @@ FocusScope {
     property bool lastClosing: effect.closing
     function dlog(msg) {
         if (effect.debugDrag) {
-            console.warn("kiri overview " + outName + " drag: " + msg + " (ws " + wsIndex.toFixed(2) + ", pointer " + dragX.toFixed(0) + "," + dragY.toFixed(0) + ")");
+            console.warn("kabochon overview " + outName + " drag: " + msg + " (ws " + wsIndex.toFixed(2) + ", pointer " + dragX.toFixed(0) + "," + dragY.toFixed(0) + ")");
         }
     }
     // the drag ends without a drop (the overview closed or opened again): the window goes back
@@ -1318,7 +1318,7 @@ FocusScope {
                 }
             }
             readonly property bool blurOn: blur && wsRow !== null && wsRow.blurReady
-            // the window's own (decoration) shadow, in the thumbnail's texture around the frame: drawn when Kiri's is off, as the
+            // the window's own (decoration) shadow, in the thumbnail's texture around the frame: drawn when Kabochon's is off, as the
             // normal view shows it, instead of cropping it away
             readonly property bool nativeShadow: !shadow && !bare && (cw < 0.9999 || ch < 0.9999)
             readonly property real padL: nativeShadow ? cx / cw * width : 0
@@ -1342,11 +1342,11 @@ FocusScope {
                 }
             }
             // A window that opens while the overview is on screen maps at its own size and gets its tile's size a few frames
-            // later: the tile waits for that (half a second at most, like kiri_motion's open hold) and then plays niri's
+            // later: the tile waits for that (half a second at most, like kabochon_motion's open hold) and then plays niri's
             // window-open animation (it grows from half its size and fades in), instead of showing the window squeezed into
             // the tile for a frame and then jumping to the tile's size
             property bool openHold: false
-            // window-open and window-close run on the effect's frame clock, like the springs below and like kiri_motion's open and
+            // window-open and window-close run on the effect's frame clock, like the springs below and like kabochon_motion's open and
             // close of a real window: the same curve, on the same frames, from the frame they start on
             Timed { id: openTm; kind: 2 }
             // alpha follows the clamped value, the scale the raw one (niri's opening_window.rs)
@@ -2115,7 +2115,7 @@ FocusScope {
                             transformOrigin: Item.TopLeft
                             desk: card.desktop
                         }
-                        // the windows where Kiri has them on that desktop, in the theme's colours with their app's icon
+                        // the windows where Kabochon has them on that desktop, in the theme's colours with their app's icon
                         Repeater {
                             model: {
                                 const d = card.d;
@@ -2480,16 +2480,16 @@ FocusScope {
             root.effect.searchRun(event.modifiers & ~Qt.KeypadModifier);
             event.accepted = true;
         } else if (event.key === Qt.Key_Left && (event.modifiers & ~Qt.KeypadModifier) === Qt.NoModifier) {
-            root.effect.invokeKiriAction("focus-left");
+            root.effect.invokeKabochonAction("focus-left");
             event.accepted = true;
         } else if (event.key === Qt.Key_Right && (event.modifiers & ~Qt.KeypadModifier) === Qt.NoModifier) {
-            root.effect.invokeKiriAction("focus-right");
+            root.effect.invokeKabochonAction("focus-right");
             event.accepted = true;
         } else if (event.key === Qt.Key_Up && (event.modifiers & ~Qt.KeypadModifier) === Qt.NoModifier) {
-            root.effect.invokeKiriAction("focus-window-or-desktop-up");
+            root.effect.invokeKabochonAction("focus-window-or-desktop-up");
             event.accepted = true;
         } else if (event.key === Qt.Key_Down && (event.modifiers & ~Qt.KeypadModifier) === Qt.NoModifier) {
-            root.effect.invokeKiriAction("focus-window-or-desktop-down");
+            root.effect.invokeKabochonAction("focus-window-or-desktop-down");
             event.accepted = true;
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             const a = root.lay.active;

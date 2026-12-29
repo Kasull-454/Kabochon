@@ -1,5 +1,5 @@
 /*
-    Kiri decorations: rounded window corners, focus ring and borders painted with the window.
+    Kabochon decorations: rounded window corners, focus ring and borders painted with the window.
     See DecorationsEffect.h for credits. License: GPL-3.0-or-later.
 */
 
@@ -41,7 +41,7 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QScopedValueRollback>
-#include "KiriDBus.h"
+#include "KabochonDBus.h"
 #include "MixRole.h"
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -62,18 +62,18 @@
 
 #include <epoxy/gl.h>
 
-// xdg_toplevel's tiled states: KWin sets them only for a window in one of its own tiles, which Kiri does not use. They live in a private
+// xdg_toplevel's tiled states: KWin sets them only for a window in one of its own tiles, which Kabochon does not use. They live in a private
 // member of KWin's XdgToplevelWindow, which is reached with the member-pointer trick (an explicit instantiation may name a private
 // member, so this is standard C++), and the configure that sends them is scheduled by starting the timer KWin's own scheduleConfigure
 // starts. The classes are not exported, so none of their functions can be linked; the layout is what KWin's header says, and the effect
 // is rebuilt for every KWin version.
 #if __has_include(<xdgshellwindow.h>)
-#define KIRI_XDG_TILED 1
+#define KABOCHON_XDG_TILED 1
 #include <xdgshellwindow.h>
 #include <window.h>
 #include <QTimer>
 
-namespace KiriPrivate
+namespace KabochonPrivate
 {
 template<typename Tag, typename Tag::type Member>
 struct Robber
@@ -98,10 +98,10 @@ template struct Robber<ConfigureTimerTag, &KWin::XdgSurfaceWindow::m_configureTi
 }
 #endif
 
-Q_LOGGING_CATEGORY(KIRI_DECO, "kiri.decorations", QtWarningMsg)
-Q_LOGGING_CATEGORY(KIRI_PAINT, "kiri.decorations.paint", QtWarningMsg)
+Q_LOGGING_CATEGORY(KABOCHON_DECO, "kabochon.decorations", QtWarningMsg)
+Q_LOGGING_CATEGORY(KABOCHON_PAINT, "kabochon.decorations.paint", QtWarningMsg)
 
-namespace KiriDecorations
+namespace KabochonDecorations
 {
 
 namespace
@@ -143,11 +143,11 @@ bool parseGradient(const QString &text, Gradient &out)
 {
     Gradient g;
     bool haveFrom = false, haveTo = false;
-    for (const auto &[name, value] : KiriColor::gradientParts(text)) {
+    for (const auto &[name, value] : KabochonColor::gradientParts(text)) {
         if (name == QLatin1String("from")) {
-            haveFrom = KiriColor::parse(value, g.from);
+            haveFrom = KabochonColor::parse(value, g.from);
         } else if (name == QLatin1String("to")) {
-            haveTo = KiriColor::parse(value, g.to);
+            haveTo = KabochonColor::parse(value, g.to);
         } else if (name == QLatin1String("angle")) {
             g.angle = value.toDouble();
         } else if (name == QLatin1String("relative-to")) {
@@ -207,10 +207,10 @@ Gradient paint(const QVariantMap &m, const QString &colorKey, const QString &gra
     if (parseGradient(m.value(gradientKey).toString(), g)) {
         return g;
     }
-    return solid(KiriColor::parseOr(m.value(colorKey).toString(), fallback));
+    return solid(KabochonColor::parseOr(m.value(colorKey).toString(), fallback));
 }
 
-// The vertices Kiri hands to its shaders are in logical pixels, but viewport.projectionMatrix() maps device pixels (KWin's
+// The vertices Kabochon hands to its shaders are in logical pixels, but viewport.projectionMatrix() maps device pixels (KWin's
 // item renderer multiplies the scale in itself); without the scale everything lands at frame / scale.
 QMatrix4x4 logicalProjection(const KWin::RenderViewport &viewport)
 {
@@ -219,7 +219,7 @@ QMatrix4x4 logicalProjection(const KWin::RenderViewport &viewport)
     return m;
 }
 
-// Kiri's colours are sRGB; the shaders convert them to the encoding and gamut of the output being painted, like KWin's own
+// Kabochon's colours are sRGB; the shaders convert them to the encoding and gamut of the output being painted, like KWin's own
 // effects do (matters under HDR or a wide-gamut ICC profile).
 void setOutputColorspace(KWin::GLShader *shader, const KWin::RenderTarget &renderTarget)
 {
@@ -390,7 +390,7 @@ double Effect::tabProgress(const TabGroup &group) const
     return std::max(0.0, 1.0 - NiriAnim::moveSpring().value(t));
 }
 
-void Effect::prePaintScreen(KWin::ScreenPrePaintData &data KIRI_PT_DECL)
+void Effect::prePaintScreen(KWin::ScreenPrePaintData &data KABOCHON_PT_DECL)
 {
     // A screencast paints the scene again with a view of its own, on its own timer: the animations belong to the output's
     // frames, the screencast shows the time of the last of them
@@ -400,7 +400,7 @@ void Effect::prePaintScreen(KWin::ScreenPrePaintData &data KIRI_PT_DECL)
     }
     // asked once per frame, not once per window
     m_blurLoaded = KWin::effects->isEffectLoaded(QStringLiteral("blur")) || KWin::effects->isEffectLoaded(QStringLiteral("better_blur_dx"));
-    KWin::OffscreenEffect::prePaintScreen(data KIRI_PT_ARG);
+    KWin::OffscreenEffect::prePaintScreen(data KABOCHON_PT_ARG);
 }
 
 // the first draw with a shader makes the driver compile it, which costs 10-30 ms: done once a few seconds after load into a throwaway texture
@@ -478,12 +478,12 @@ void Effect::warmShaders()
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFboAfter);
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFboAfter);
     if (drawFboAfter != drawFboBefore || readFboAfter != readFboBefore) {
-        qCWarning(KIRI_DECO) << "shader warm-up changed the framebuffer binding" << drawFboBefore << readFboBefore << "->" << drawFboAfter << readFboAfter << "(restored)";
+        qCWarning(KABOCHON_DECO) << "shader warm-up changed the framebuffer binding" << drawFboBefore << readFboBefore << "->" << drawFboAfter << readFboAfter << "(restored)";
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, drawFboBefore);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, readFboBefore);
     }
     if (const GLenum error = glGetError(); error != GL_NO_ERROR) {
-        qCWarning(KIRI_DECO) << "shader warm-up left GL error" << Qt::hex << error;
+        qCWarning(KABOCHON_DECO) << "shader warm-up left GL error" << Qt::hex << error;
     }
 }
 
@@ -774,28 +774,28 @@ private:
 Effect::Effect()
 {
     m_cornerShader = KWin::ShaderManager::instance()->generateShaderFromFile(
-        KWin::ShaderTrait::MapTexture | KWin::ShaderTrait::RoundedCorners, QString(), shaderPath(KIRI_SHADER_FILE("kiri_corners", "frag")));
+        KWin::ShaderTrait::MapTexture | KWin::ShaderTrait::RoundedCorners, QString(), shaderPath(KABOCHON_SHADER_FILE("kabochon_corners", "frag")));
     m_ringShader = KWin::ShaderManager::instance()->generateShaderFromFile(
-        KWin::ShaderTraits(), shaderPath(KIRI_SHADER_FILE("kiri_ring", "vert")), shaderPath(KIRI_SHADER_FILE("kiri_ring", "frag")));
+        KWin::ShaderTraits(), shaderPath(KABOCHON_SHADER_FILE("kabochon_ring", "vert")), shaderPath(KABOCHON_SHADER_FILE("kabochon_ring", "frag")));
     m_shadowShader = KWin::ShaderManager::instance()->generateShaderFromFile(
-        KWin::ShaderTraits(), shaderPath(KIRI_SHADER_FILE("kiri_ring", "vert")), shaderPath(KIRI_SHADER_FILE("kiri_shadow", "frag")));
+        KWin::ShaderTraits(), shaderPath(KABOCHON_SHADER_FILE("kabochon_ring", "vert")), shaderPath(KABOCHON_SHADER_FILE("kabochon_shadow", "frag")));
     if (!m_cornerShader || !m_ringShader || !m_shadowShader) {
-        qCCritical(KIRI_DECO) << "Kiri decorations: shaders not found or not valid, the effect does nothing";
+        qCCritical(KABOCHON_DECO) << "Kabochon decorations: shaders not found or not valid, the effect does nothing";
     } else {
-        // kiri_motion mixes the old picture of a translucent window into the corner shader while it cross-fades
-        KWin::effects->setProperty("kiriCornerMix", QVariant::fromValue<QObject *>(this));
+        // kabochon_motion mixes the old picture of a translucent window into the corner shader while it cross-fades
+        KWin::effects->setProperty("kabochonCornerMix", QVariant::fromValue<QObject *>(this));
     }
 
-    KiriColor::reload();
+    KabochonColor::reload();
     loadTabLabelStyle();
     loadSettings();
-    if (!KiriDBus::registerObject(QStringLiteral("/KiriDecorations"), this)) {
-        qCWarning(KIRI_DECO) << "could not register the debug D-Bus object";
+    if (!KabochonDBus::registerObject(QStringLiteral("/KabochonDecorations"), this)) {
+        qCWarning(KABOCHON_DECO) << "could not register the debug D-Bus object";
     }
     NiriAnim::startPolling(this); // animation settings of a kwinrc change that nobody announced (not from the paint path)
     m_watcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kwinrc")));
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
-        if (group.name() == QLatin1String("Script-kiri") || group.name() == QLatin1String("Plugins")) {
+        if (group.name() == QLatin1String("Script-kabochon") || group.name() == QLatin1String("Plugins")) {
             loadSettings();
             KWin::effects->addRepaintFull();
         }
@@ -806,7 +806,7 @@ Effect::Effect()
     // a scheme change notifies many groups at once: one reload for all of them
     m_colorReload.setSingleShot(true);
     connect(&m_colorReload, &QTimer::timeout, this, [this]() {
-        KiriColor::reload();
+        KabochonColor::reload();
         loadTabLabelStyle();
         dropTabLabels([](const QUuid &) { return true; });
         loadSettings();
@@ -855,7 +855,7 @@ Effect::Effect()
                 }
             }
         });
-        // the pointer was let go: Kiri clears the visual position by D-Bus, which can arrive after the real geometry changed; the offset to the old place is taken here
+        // the pointer was let go: Kabochon clears the visual position by D-Bus, which can arrive after the real geometry changed; the offset to the old place is taken here
         connect(w, &KWin::EffectWindow::windowFinishUserMovedResized, this, [this](KWin::EffectWindow *w) {
             const QUuid id = w->internalId();
             if (m_visualPositions.contains(id) && m_lastVisualOffset.contains(id)) {
@@ -880,7 +880,7 @@ Effect::Effect()
             if (auto release = m_releasing.find(w->internalId()); release != m_releasing.end() && release->start < 0 && old.topLeft() != w->frameGeometry().topLeft()) {
                 release->start = clock();
             }
-            // Kiri has parked the window: it stays painted where it was until the place Kiri wants for it arrives
+            // Kabochon has parked the window: it stays painted where it was until the place Kabochon wants for it arrives
             if (w->isX11Client() && w->isFullScreen() && !m_park.contains(w->internalId())) {
                 const QRectF screen = w->screen() ? QRectF(w->screen()->geometry()) : QRectF();
                 const QPointF parkPoint(screen.right() - 1, screen.bottom() - 1);
@@ -897,7 +897,7 @@ Effect::Effect()
     };
     connect(KWin::effects, &KWin::EffectsHandler::mouseChanged, this, [this](const QPointF &pos, const QPointF &, Qt::MouseButtons buttons, Qt::MouseButtons oldButtons, Qt::KeyboardModifiers, Qt::KeyboardModifiers) {
         // niri's move grab: the right button toggles floating while a window is dragged with the left one
-        if ((buttons & Qt::RightButton) && !(oldButtons & Qt::RightButton) && (buttons & Qt::LeftButton) && m_settings.kiriEnabled) {
+        if ((buttons & Qt::RightButton) && !(oldButtons & Qt::RightButton) && (buttons & Qt::LeftButton) && m_settings.kabochonEnabled) {
             for (KWin::EffectWindow *w : KWin::effects->stackingOrder()) {
                 if (w->isUserMove()) {
                     invokeShortcut(QStringLiteral("window-drag-toggle-floating"));
@@ -908,7 +908,7 @@ Effect::Effect()
         // niri: a click on an output with no window focuses that output. The script is asked only when the press is on
         // no window, or on another output than the active window's, or right after such a press (it may have to undo it)
         // a press on a tab bar is the bar's (TabBarFilter), not a click on the output
-        if ((buttons & ~oldButtons).toInt() != 0 && m_settings.kiriEnabled && KWin::effects->screens().size() > 1 && tabBarAt(pos).isNull()) {
+        if ((buttons & ~oldButtons).toInt() != 0 && m_settings.kabochonEnabled && KWin::effects->screens().size() > 1 && tabBarAt(pos).isNull()) {
             bool onWindow = false;
             const auto stack = KWin::effects->stackingOrder();
             for (auto it = stack.crbegin(); it != stack.crend() && !onWindow; ++it) {
@@ -960,7 +960,7 @@ Effect::Effect()
         m_alpha.remove(w->internalId());
         m_expanded.remove(w);
         dropTabLabels([id = w->internalId()](const QUuid &label) { return label == id; });
-#ifdef KIRI_BORDER_RADIUS
+#ifdef KABOCHON_BORDER_RADIUS
         m_ownRadius.remove(w->internalId());
 #endif
     });
@@ -977,8 +977,8 @@ bool Effect::blurredBehind(KWin::EffectWindow *w)
     return m_blur.blurs(w);
 }
 
-#ifdef KIRI_BORDER_RADIUS
-// Blur effects round their blur with the window's corner radius; give them Kiri's while the blur effect is loaded
+#ifdef KABOCHON_BORDER_RADIUS
+// Blur effects round their blur with the window's corner radius; give them Kabochon's while the blur effect is loaded
 void Effect::syncBlurRadius(KWin::EffectWindow *w)
 {
     const bool blur = m_blurLoaded;
@@ -1019,15 +1019,15 @@ void Effect::restoreBlurRadius(KWin::EffectWindow *w)
     }
 }
 
-// KWin clips the window's items with its radius too: drop that while Kiri's shader rounds the window, or the corner is cut twice
-void Effect::syncItemRadius(KWin::EffectWindow *w, bool kiriRounds)
+// KWin clips the window's items with its radius too: drop that while Kabochon's shader rounds the window, or the corner is cut twice
+void Effect::syncItemRadius(KWin::EffectWindow *w, bool kabochonRounds)
 {
     KWin::WindowItem *item = w->windowItem();
     KWin::Window *window = w->window();
     if (!item || !window || !item->windowContainer()) {
         return;
     }
-    const KWin::BorderRadius wanted = kiriRounds ? KWin::BorderRadius() : window->borderRadius();
+    const KWin::BorderRadius wanted = kabochonRounds ? KWin::BorderRadius() : window->borderRadius();
     if (item->windowContainer()->borderRadius() != wanted) {
         item->windowContainer()->setBorderRadius(wanted);
     }
@@ -1037,8 +1037,8 @@ void Effect::syncItemRadius(KWin::EffectWindow *w, bool kiriRounds)
 Effect::~Effect()
 {
     // a reload builds the new instance before this one is deleted
-    if (KWin::effects->property("kiriCornerMix").value<QObject *>() == this) {
-        KWin::effects->setProperty("kiriCornerMix", QVariant());
+    if (KWin::effects->property("kabochonCornerMix").value<QObject *>() == this) {
+        KWin::effects->setProperty("kabochonCornerMix", QVariant());
     }
     for (const QUuid &id : std::as_const(m_inputShaped)) {
         if (KWin::EffectWindow *w = KWin::effects->findWindow(id)) {
@@ -1052,7 +1052,7 @@ Effect::~Effect()
             syncTiledState(w, true);
         }
     }
-#ifdef KIRI_BORDER_RADIUS
+#ifdef KABOCHON_BORDER_RADIUS
     for (KWin::EffectWindow *w : KWin::effects->stackingOrder()) {
         restoreBlurRadius(w);
         syncItemRadius(w, false);
@@ -1074,25 +1074,25 @@ Effect::~Effect()
     }
     KWin::effects->makeOpenGLContextCurrent();
     m_tabLabels.clear();
-    KiriDBus::unregisterObject(QStringLiteral("/KiriDecorations"), this);
+    KabochonDBus::unregisterObject(QStringLiteral("/KabochonDecorations"), this);
 }
 
 void Effect::invokeShortcut(const QString &shortcut)
 {
-    QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"), QStringLiteral("/component/kiri"),
+    QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"), QStringLiteral("/component/kabochon"),
                                                           QStringLiteral("org.kde.kglobalaccel.Component"), QStringLiteral("invokeShortcut"));
     message << shortcut;
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [shortcut](QDBusPendingCallWatcher *w) {
         if (w->isError()) {
-            qCWarning(KIRI_DECO) << "invoking" << shortcut << "failed:" << w->error().message();
+            qCWarning(KABOCHON_DECO) << "invoking" << shortcut << "failed:" << w->error().message();
         }
         w->deleteLater();
     });
-    qCDebug(KIRI_DECO) << "invoked" << shortcut;
+    qCDebug(KABOCHON_DECO) << "invoked" << shortcut;
 }
 
-// mouse wheel and button binds like niri's; KWin scripts can't bind them, so this effect does and runs Kiri's shortcuts, with a cooldown per bind like `cooldown-ms`
+// mouse wheel and button binds like niri's; KWin scripts can't bind them, so this effect does and runs Kabochon's shortcuts, with a cooldown per bind like `cooldown-ms`
 static const QHash<QString, KWin::PointerAxisDirection> &bindAxes()
 {
     static const QHash<QString, KWin::PointerAxisDirection> axes = {
@@ -1116,14 +1116,14 @@ void Effect::bind(Qt::KeyboardModifiers modifiers, const QString &trigger, const
     const auto &axes = bindAxes();
     const auto &buttons = bindButtons();
     if (!axes.contains(trigger) && !buttons.contains(trigger)) {
-        qCWarning(KIRI_DECO) << "pointerBinds: unknown trigger" << trigger;
+        qCWarning(KABOCHON_DECO) << "pointerBinds: unknown trigger" << trigger;
         return;
     }
     auto action = std::make_unique<QAction>();
     auto cooldown = std::make_shared<QElapsedTimer>();
     connect(action.get(), &QAction::triggered, this, [this, shortcut, cooldown, cooldownMs] {
-        qCDebug(KIRI_DECO) << "pointer bind" << shortcut << m_settings.kiriEnabled;
-        if (!m_settings.kiriEnabled || (cooldownMs > 0 && cooldown->isValid() && cooldown->elapsed() < cooldownMs)) {
+        qCDebug(KABOCHON_DECO) << "pointer bind" << shortcut << m_settings.kabochonEnabled;
+        if (!m_settings.kabochonEnabled || (cooldownMs > 0 && cooldown->isValid() && cooldown->elapsed() < cooldownMs)) {
             return;
         }
         cooldown->start();
@@ -1144,14 +1144,14 @@ void Effect::debugWheel(int i)
     }
 }
 
-// the binds are the `pointerBinds` setting: "<modifiers>+<trigger>=<Kiri shortcut>[@<cooldown ms>]", separated by ; or new lines;
+// the binds are the `pointerBinds` setting: "<modifiers>+<trigger>=<Kabochon shortcut>[@<cooldown ms>]", separated by ; or new lines;
 // a mouse button among the modifiers of a wheel trigger ("MouseBack+WheelScrollDown") makes a chord for PointerChordFilter
 void Effect::registerPointerBinds()
 {
     m_wheelActions.clear();
     m_chords.clear();
     m_pointerBindsRegistered = true;
-    if (!m_settings.kiriEnabled) {
+    if (!m_settings.kabochonEnabled) {
         return;
     }
     for (const QString &entry : m_settings.pointerBinds.split(QRegularExpression(QStringLiteral("[;\r\n]")), Qt::SkipEmptyParts)) {
@@ -1189,7 +1189,7 @@ void Effect::registerPointerBinds()
         if (valid && heldButton != Qt::NoButton) {
             // the held button has to wait for its release to become a click, which the left button can't do
             if (heldButton == Qt::LeftButton || !bindAxes().contains(trigger)) {
-                qCWarning(KIRI_DECO) << "pointerBinds: a held mouse button (not MouseLeft) can only be the modifier of a wheel trigger:" << entry;
+                qCWarning(KABOCHON_DECO) << "pointerBinds: a held mouse button (not MouseLeft) can only be the modifier of a wheel trigger:" << entry;
                 continue;
             }
             PointerChord chord;
@@ -1202,14 +1202,14 @@ void Effect::registerPointerBinds()
         } else if (valid) {
             bind(modifiers, trigger, shortcut, cooldown);
         } else {
-            qCWarning(KIRI_DECO) << "pointerBinds: cannot read" << entry;
+            qCWarning(KABOCHON_DECO) << "pointerBinds: cannot read" << entry;
         }
     }
 }
 
 bool Effect::isChordButton(Qt::MouseButton button) const
 {
-    if (!m_settings.kiriEnabled) {
+    if (!m_settings.kabochonEnabled) {
         return false;
     }
     return std::any_of(m_chords.begin(), m_chords.end(), [button](const PointerChord &chord) {
@@ -1228,7 +1228,7 @@ void Effect::runChord(Qt::MouseButton button, Qt::KeyboardModifiers modifiers, K
             return;
         }
         chord.cooldown.start();
-        qCDebug(KIRI_DECO) << "pointer chord" << chord.shortcut;
+        qCDebug(KABOCHON_DECO) << "pointer chord" << chord.shortcut;
         invokeShortcut(chord.shortcut);
         return;
     }
@@ -1251,7 +1251,7 @@ Look Effect::parseLook(const QVariantMap &m) const
         // the accent replaces the plain colour only; a gradient still wins
         Gradient unused;
         if (flag(m, qPrintable(prefix + QLatin1String("UseAccent")), false) && !parseGradient(m.value(prefix + QLatin1String("ActiveGradient")).toString(), unused)) {
-            b.colors[0] = solid(KiriColor::accent());
+            b.colors[0] = solid(KabochonColor::accent());
         }
         b.colors[1] = paint(m, prefix + QLatin1String("InactiveColor"), prefix + QLatin1String("InactiveGradient"), QColor(QLatin1String(inactive)));
         b.colors[2] = paint(m, prefix + QLatin1String("UrgentColor"), prefix + QLatin1String("UrgentGradient"), QColor(0x9b, 0, 0));
@@ -1267,8 +1267,8 @@ Look Effect::parseLook(const QVariantMap &m) const
     sh.spread = real(m, "shadowSpread", 5);
     sh.drawBehindWindow = flag(m, "shadowDrawBehindWindow", false);
     sh.underTiled = flag(m, "shadowUnderTiled", false);
-    sh.color = KiriColor::parseOr(str(m, "shadowColor", QStringLiteral("#00000077")), QColor(0, 0, 0, 0x77));
-    sh.hasInactiveColor = KiriColor::parse(str(m, "shadowInactiveColor"), sh.inactiveColor);
+    sh.color = KabochonColor::parseOr(str(m, "shadowColor", QStringLiteral("#00000077")), QColor(0, 0, 0, 0x77));
+    sh.hasInactiveColor = KabochonColor::parse(str(m, "shadowInactiveColor"), sh.inactiveColor);
 
     static const char *states[3] = {"Active", "Inactive", "Urgent"};
     for (int i = 0; i < 3; ++i) {
@@ -1278,7 +1278,7 @@ Look Effect::parseLook(const QVariantMap &m) const
         if (parseGradient(m.value(gradient).toString(), g)) {
             look.tabColors.set[i] = true;
             look.tabColors.colors[i] = g;
-        } else if (QColor c; KiriColor::parse(m.value(color).toString(), c)) {
+        } else if (QColor c; KabochonColor::parse(m.value(color).toString(), c)) {
             look.tabColors.set[i] = true;
             look.tabColors.colors[i] = solid(c);
         }
@@ -1288,7 +1288,7 @@ Look Effect::parseLook(const QVariantMap &m) const
 
 void Effect::applyOverride(Look &look, const QVariantMap &rule) const
 {
-    if (QColor c; KiriColor::parse(rule.value(QStringLiteral("fullscreenBackdropColor")).toString(), c)) {
+    if (QColor c; KabochonColor::parse(rule.value(QStringLiteral("fullscreenBackdropColor")).toString(), c)) {
         look.fullscreenBackdrop = c;
     }
     if (rule.contains(QStringLiteral("cornerRadius"))) {
@@ -1297,7 +1297,7 @@ void Effect::applyOverride(Look &look, const QVariantMap &rule) const
     auto colors = [](const QVariantMap &g, const QString &state, bool &set, Gradient &target) {
         Gradient parsed;
         QColor c;
-        if (KiriColor::parse(g.value(state + QLatin1String("Color")).toString(), c)) {
+        if (KabochonColor::parse(g.value(state + QLatin1String("Color")).toString(), c)) {
             set = true;
             target = solid(c);
         }
@@ -1315,7 +1315,7 @@ void Effect::applyOverride(Look &look, const QVariantMap &rule) const
         static const QString names[3] = {QStringLiteral("active"), QStringLiteral("inactive"), QStringLiteral("urgent")};
         // an explicit colour or gradient in the rule wins over the accent, in the rule or in the global setting
         if (flag(g, "useAccent", false)) {
-            b.colors[0] = solid(KiriColor::accent());
+            b.colors[0] = solid(KabochonColor::accent());
         }
         for (int i = 0; i < 3; ++i) {
             bool set = false;
@@ -1342,10 +1342,10 @@ void Effect::applyOverride(Look &look, const QVariantMap &rule) const
         sh.softness = std::max(0.0, real(g, "softness", sh.softness));
         sh.spread = real(g, "spread", sh.spread);
         sh.drawBehindWindow = flag(g, "drawBehindWindow", sh.drawBehindWindow);
-        if (QColor c; KiriColor::parse(str(g, "color"), c)) {
+        if (QColor c; KabochonColor::parse(str(g, "color"), c)) {
             sh.color = c;
         }
-        if (QColor c; KiriColor::parse(str(g, "inactiveColor"), c)) {
+        if (QColor c; KabochonColor::parse(str(g, "inactiveColor"), c)) {
             sh.hasInactiveColor = true;
             sh.inactiveColor = c;
         }
@@ -1358,10 +1358,10 @@ void Effect::applyOverride(Look &look, const QVariantMap &rule) const
     }
 }
 
-Settings Effect::parseSettings(const QVariantMap &m, bool kiriEnabled) const
+Settings Effect::parseSettings(const QVariantMap &m, bool kabochonEnabled) const
 {
     Settings s;
-    s.kiriEnabled = kiriEnabled;
+    s.kabochonEnabled = kabochonEnabled;
     s.look = parseLook(m);
     s.tabEnabled = flag(m, "tabIndicatorEnabled", true);
     s.tabWidth = std::max(0, integer(m, "tabIndicatorWidth", 4));
@@ -1382,24 +1382,24 @@ Settings Effect::parseSettings(const QVariantMap &m, bool kiriEnabled) const
     s.tabBar = s.tabAttached || style == QLatin1String("tabs") || style == QLatin1String("1");
     const QString barColors = str(m, "tabIndicatorBarColors");
     s.tabHeaderColors = barColors == QLatin1String("header") || barColors == QLatin1String("1");
-    KiriColor::parse(str(m, "tabIndicatorTitleActiveColor"), s.tabTitleActive);
-    KiriColor::parse(str(m, "tabIndicatorTitleInactiveColor"), s.tabTitleInactive);
+    KabochonColor::parse(str(m, "tabIndicatorTitleActiveColor"), s.tabTitleActive);
+    KabochonColor::parse(str(m, "tabIndicatorTitleInactiveColor"), s.tabTitleInactive);
     s.insertHintEnabled = flag(m, "insertHintEnabled", true);
     s.insertHint = paint(m, QStringLiteral("insertHintColor"), QStringLiteral("insertHintGradient"), QColor(127, 200, 255, 128));
     // the accent gives the colour and the configured colour keeps its transparency; a gradient still wins
     if (Gradient unused; flag(m, "insertHintUseAccent", false) && !parseGradient(str(m, "insertHintGradient"), unused)) {
-        QColor c = KiriColor::accent();
-        c.setAlpha(KiriColor::parseOr(str(m, "insertHintColor", QStringLiteral("#7fc8ff80")), QColor(127, 200, 255, 128)).alpha());
+        QColor c = KabochonColor::accent();
+        c.setAlpha(KabochonColor::parseOr(str(m, "insertHintColor", QStringLiteral("#7fc8ff80")), QColor(127, 200, 255, 128)).alpha());
         s.insertHint = solid(c);
     }
-    s.fullscreenBackdrop = KiriColor::parseOr(str(m, "fullscreenBackdropColor", QStringLiteral("#000000")), QColor(Qt::black));
+    s.fullscreenBackdrop = KabochonColor::parseOr(str(m, "fullscreenBackdropColor", QStringLiteral("#000000")), QColor(Qt::black));
     QColor background;
-    if (KiriColor::parse(str(m, "backgroundColor"), background)) {
+    if (KabochonColor::parse(str(m, "backgroundColor"), background)) {
         s.background = background;
     }
     const QVariantMap backgrounds = m.value(QStringLiteral("outputBackgrounds")).toMap();
     for (auto it = backgrounds.constBegin(); it != backgrounds.constEnd(); ++it) {
-        if (QColor c; KiriColor::parse(it.value().toString(), c)) {
+        if (QColor c; KabochonColor::parse(it.value().toString(), c)) {
             s.outputBackgrounds.insert(it.key(), c);
         }
     }
@@ -1424,12 +1424,12 @@ void Effect::loadSettings()
     NiriAnim::reload();
     auto config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
     config->reparseConfiguration();
-    m_kwinrcEnabled = config->group(QStringLiteral("Plugins")).readEntry("kiriEnabled", false);
+    m_kwinrcEnabled = config->group(QStringLiteral("Plugins")).readEntry("kabochonEnabled", false);
     m_kwinrcMap.clear();
     {
-        const KConfigGroup kiri = config->group(QStringLiteral("Script-kiri"));
-        for (const QString &key : kiri.keyList()) {
-            m_kwinrcMap.insert(key, kiri.readEntry(key, QString()));
+        const KConfigGroup kabochon = config->group(QStringLiteral("Script-kabochon"));
+        for (const QString &key : kabochon.keyList()) {
+            m_kwinrcMap.insert(key, kabochon.readEntry(key, QString()));
         }
     }
     applySettings();
@@ -1447,7 +1447,7 @@ void Effect::applySettings()
         }
     }
     const QString oldBinds = m_settings.pointerBinds;
-    const bool oldEnabled = m_settings.kiriEnabled;
+    const bool oldEnabled = m_settings.kabochonEnabled;
     const bool oldHeaderColors = m_settings.tabHeaderColors;
     m_settings = parseSettings(map, enabled);
     if (m_settings.tabHeaderColors != oldHeaderColors) {
@@ -1622,12 +1622,12 @@ static void startKcmShell(const QStringList &arguments)
 
 void Effect::openSettings(const QString &action)
 {
-    // the page needs the script's id as its argument (as KWin's script page passes it), so a plain "kcmshell6 kcm_kiri" is not enough;
+    // the page needs the script's id as its argument (as KWin's script page passes it), so a plain "kcmshell6 kcm_kabochon" is not enough;
     // a shortcut's name after it (from the hotkey overlay) opens the Shortcuts tab on that shortcut. kcmshell6 splits
     // --args at spaces, and the names have none
     static const QRegularExpression actionName(QStringLiteral("^[a-z0-9-]+$"));
-    const QString args = actionName.match(action).hasMatch() ? QStringLiteral("kiri ") + action : QStringLiteral("kiri");
-    startKcmShell({QStringLiteral("--args"), args, QStringLiteral("kwin/effects/configs/kcm_kiri")});
+    const QString args = actionName.match(action).hasMatch() ? QStringLiteral("kabochon ") + action : QStringLiteral("kabochon");
+    startKcmShell({QStringLiteral("--args"), args, QStringLiteral("kwin/effects/configs/kcm_kabochon")});
 }
 
 void Effect::openShortcutSettings(const QString &component)
@@ -1778,11 +1778,11 @@ void Effect::setGradient(KWin::GLShader *shader, int layer, const Gradient &g, c
 }
 
 // the hint is drawn under the dragged window, which stays on top of it like in niri
-KIRI_PAINT_RET Effect::paintScreen(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, int mask, const KWin::Region &deviceRegion, KWin::LogicalOutput *screen)
+KABOCHON_PAINT_RET Effect::paintScreen(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, int mask, const KWin::Region &deviceRegion, KWin::LogicalOutput *screen)
 {
     m_tiledShadowsDrawn = false;
     m_hintWindowPainted.reset();
-    const bool result = KIRI_CALL(OffscreenEffect::paintScreen(renderTarget, viewport, mask, deviceRegion, screen));
+    const bool result = KABOCHON_CALL(OffscreenEffect::paintScreen(renderTarget, viewport, mask, deviceRegion, screen));
     if (!m_insertHint.isEmpty() && isActive()) {
         KWin::Region region = deviceRegion;
         if (!m_hintWindow.isNull()) {
@@ -1803,10 +1803,10 @@ KIRI_PAINT_RET Effect::paintScreen(const KWin::RenderTarget &renderTarget, const
         }
         drawInsertHint(renderTarget, viewport, region);
     }
-    KIRI_RET(result);
+    KABOCHON_RET(result);
 }
 
-// a tiled window: Kiri's shadow is drawn for it and it is not floating (Kiri keeps floating windows above the tiled ones)
+// a tiled window: Kabochon's shadow is drawn for it and it is not floating (Kabochon keeps floating windows above the tiled ones)
 bool Effect::shadowUnderTiled(KWin::EffectWindow *w) const
 {
     return decorated(w) && lookOf(w).shadow.on && lookOf(w).shadow.underTiled && !lookOf(w).floating && !w->keepAbove() && !w->data(CaptureRole).toBool();
@@ -2109,7 +2109,7 @@ void Effect::setParkedPositions(const QString &json)
         if (old != m_park.constEnd() && !old->toReal && old->to == to) {
             continue;
         }
-        const bool instant = KWin::effects->property("kiriSwipeVisual").toBool();
+        const bool instant = KWin::effects->property("kabochonSwipeVisual").toBool();
         const QPointF from = instant ? to : (m_parkPainted.contains(uuid) ? m_parkPainted.value(uuid) : w->frameGeometry().topLeft());
         m_park.insert(uuid, ParkAnim{from, to, false, clock()});
     }
@@ -2194,7 +2194,7 @@ void Effect::reconfigure(ReconfigureFlags)
 
 bool Effect::isActive() const
 {
-    return m_cornerShader && m_ringShader && m_shadowShader && m_settings.kiriEnabled;
+    return m_cornerShader && m_ringShader && m_shadowShader && m_settings.kabochonEnabled;
 }
 
 bool Effect::provides(Feature feature)
@@ -2238,13 +2238,13 @@ static bool isPhantom(KWin::EffectWindow *w)
 // windows that get a ring, a border and rounded corners; like niri, floating windows too. Menus, panels, pop-ups and windows that skip the taskbar are left alone
 bool Effect::decoratable(KWin::EffectWindow *w) const
 {
-    if (!isActive() || w->isSpecialWindow() || w->window()->isInternal() || isPlasmaShell(w) || isPhantom(w) || kiriInvisible(w)) {
+    if (!isActive() || w->isSpecialWindow() || w->window()->isInternal() || isPlasmaShell(w) || isPhantom(w) || kabochonInvisible(w)) {
         return false;
     }
     if (!(w->isNormalWindow() || w->isDialog())) {
         return false;
     }
-    if (w->caption().startsWith(QLatin1String("kiri-ring-"))) {
+    if (w->caption().startsWith(QLatin1String("kabochon-ring-"))) {
         return false;
     }
     return true;
@@ -2256,8 +2256,8 @@ bool Effect::decorated(KWin::EffectWindow *w) const
     return decoratable(w) && expandedProgress(w) < 1.0;
 }
 
-// niri's tiled-state (prefer-no-csd): windows that Kiri decorates are told they are tiled, so libadwaita and GTK draw square corners
-// and no shadow of their own, and Kiri's corner radius and ring apply to every window alike. A window the user put in one of KWin's
+// niri's tiled-state (prefer-no-csd): windows that Kabochon decorates are told they are tiled, so libadwaita and GTK draw square corners
+// and no shadow of their own, and Kabochon's corner radius and ring apply to every window alike. A window the user put in one of KWin's
 // own tiles keeps what KWin sends for it. X11 windows have no such state.
 void Effect::syncTiledStates()
 {
@@ -2287,11 +2287,11 @@ static bool locksSizeWhenTiled(const KWin::Window *window)
 
 void Effect::syncTiledState(KWin::EffectWindow *w, bool off)
 {
-#ifdef KIRI_XDG_TILED
-    using namespace KiriPrivate;
+#ifdef KABOCHON_XDG_TILED
+    using namespace KabochonPrivate;
     KWin::Window *window = w->window();
     // the class check works on the meta object (virtual, from KWin's moc), so it needs nothing that is not exported
-    if (!window || window->isDeleted() || !w->isWaylandClient() || kiriInvisible(w)
+    if (!window || window->isDeleted() || !w->isWaylandClient() || kabochonInvisible(w)
         || qstrcmp(window->metaObject()->className(), "KWin::XdgToplevelWindow") != 0 || window->requestedTile()) {
         return;
     }
@@ -2386,7 +2386,7 @@ void Effect::repaintAround(KWin::EffectWindow *w)
     repaintPainted(w);
 }
 
-void Effect::prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin::WindowPrePaintData &data KIRI_PT_DECL)
+void Effect::prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin::WindowPrePaintData &data KABOCHON_PT_DECL)
 {
     if (radiusFor(w) > 0 || (decorated(w) && lookOf(w).shadow.on)) {
         data.setTranslucent();
@@ -2409,13 +2409,13 @@ void Effect::prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin:
     if (m_anyBaba && babaOffset(w) != 0) {
         data.setTransformed();
     }
-    // kiri_swipe reads where a parked window is painted: it has to be this frame's place, not the last one's
+    // kabochon_swipe reads where a parked window is painted: it has to be this frame's place, not the last one's
     if (const auto parkIt = m_park.constFind(w->internalId()); parkIt != m_park.constEnd()) {
         w->setData(ParkedOffsetRole, parkedPosition(w, *parkIt) - w->frameGeometry().topLeft());
     } else if (w->data(ParkedOffsetRole).isValid()) {
         w->setData(ParkedOffsetRole, QVariant());
     }
-    // Blur skips a transformed window. Kiri marks decorated windows transformed to keep their ring from being clipped and
+    // Blur skips a transformed window. Kabochon marks decorated windows transformed to keep their ring from being clipped and
     // moves them in paintWindow, so decorated windows are told to keep their blur. A full-screen effect that forces blur on
     // every window itself (the desktop switch) is left alone; any other one gets no forced blur, so blur stays off in it.
     syncBlurRadius(w);
@@ -2457,11 +2457,11 @@ void Effect::prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin:
             QMetaObject::invokeMethod(this, "handleWindowDamaged", Qt::DirectConnection, Q_ARG(KWin::EffectWindow *, w));
         }
     }
-    OffscreenEffect::prePaintWindow(view, w, data KIRI_PT_ARG);
+    OffscreenEffect::prePaintWindow(view, w, data KABOCHON_PT_ARG);
 }
 
 // The offsets are applied here, not in drawWindow, so that blur effects (which blur in drawWindow) see where the window is painted
-KIRI_PAINT_RET Effect::paintWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data)
+KABOCHON_PAINT_RET Effect::paintWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data)
 {
     if (const auto parkIt = m_park.constFind(w->internalId()); parkIt != m_park.constEnd()) {
         const QPointF at = parkedPosition(w, *parkIt);
@@ -2502,7 +2502,7 @@ KIRI_PAINT_RET Effect::paintWindow(const KWin::RenderTarget &renderTarget, const
                 syncOverhangShape(w, KWin::RectF(home->geometry()));
                 const KWin::Region clip = deviceRegion & viewport.mapToDeviceCoordinatesAligned(KWin::RectF(home->geometry()));
                 if (clip.isEmpty()) {
-                    KIRI_RET(true); // nothing of this window belongs on the output being painted
+                    KABOCHON_RET(true); // nothing of this window belongs on the output being painted
                 }
                 return KWin::effects->paintWindow(renderTarget, viewport, w, mask, clip, data);
             }
@@ -2511,7 +2511,7 @@ KIRI_PAINT_RET Effect::paintWindow(const KWin::RenderTarget &renderTarget, const
     return KWin::effects->paintWindow(renderTarget, viewport, w, mask, deviceRegion, data);
 }
 
-KIRI_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data)
+KABOCHON_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data)
 {
     // the drag fade (window, ring and shadow) here rather than in paintWindow: KWin's blur runs before this effect, so the
     // faded window keeps its blur behind it, like in the overview
@@ -2528,17 +2528,17 @@ KIRI_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const 
     }
     if (w->isDesktop() && isActive() && background.isValid() && !w->data(CaptureRole).toBool()) {
         fillRect(renderTarget, viewport, KWin::RectF(w->frameGeometry()), background, deviceRegion, data.opacity());
-        KIRI_RET(true);
+        KABOCHON_RET(true);
     }
     const double radius = radiusFor(w);
-    // with Kiri's own shadow the one in the window's texture would be a second one under it: the decoration's, and a
+    // with Kabochon's own shadow the one in the window's texture would be a second one under it: the decoration's, and a
     // client's (GTK's client-side shadow, KWindowShadow) around a window without a decoration
     const bool hideShadow = decorated(w) && lookOf(w).shadow.on;
-    const auto *mix = static_cast<const KiriMix::Info *>(w->data(KiriMix::Role).value<void *>());
+    const auto *mix = static_cast<const KabochonMix::Info *>(w->data(KabochonMix::Role).value<void *>());
     if (radius > 0 || hideShadow || mix) {
         const double scale = w->screen() ? w->screen()->scale() : 1.0;
-        const auto frame = kiriScaled(KWin::snapToPixels(w->frameGeometry(), scale), scale);
-        const auto expanded = kiriScaled(KWin::snapToPixels(w->expandedGeometry(), scale), scale);
+        const auto frame = kabochonScaled(KWin::snapToPixels(w->frameGeometry(), scale), scale);
+        const auto expanded = kabochonScaled(KWin::snapToPixels(w->expandedGeometry(), scale), scale);
         redirect(w);
         setShader(w, m_cornerShader.get());
         KWin::ShaderManager::instance()->pushShader(m_cornerShader.get());
@@ -2604,9 +2604,9 @@ KIRI_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const 
     if (!m_insertHint.isEmpty() && !m_hintWindow.isNull() && w->internalId() == m_hintWindow && isActive() && !w->data(CaptureRole).toBool()) {
         drawInsertHint(renderTarget, viewport, deviceRegion);
     }
-    if (KIRI_PAINT().isDebugEnabled() && w->isNormalWindow() && !w->data(CaptureRole).toBool()) {
+    if (KABOCHON_PAINT().isDebugEnabled() && w->isNormalWindow() && !w->data(CaptureRole).toBool()) {
         const KWin::RectF f = w->frameGeometry();
-        qCDebug(KIRI_PAINT).noquote() << "PD" << QDateTime::currentMSecsSinceEpoch() << qint64(m_frameTime * 1000) << w->caption()
+        qCDebug(KABOCHON_PAINT).noquote() << "PD" << QDateTime::currentMSecsSinceEpoch() << qint64(m_frameTime * 1000) << w->caption()
                                       << qRound(f.x() + data.xTranslation()) << qRound(f.y() + data.yTranslation())
                                       << qRound(f.width() * data.xScale()) << qRound(f.height() * data.yScale())
                                       << "frame" << qRound(f.x()) << qRound(f.y()) << qRound(f.width()) << qRound(f.height())
@@ -2623,7 +2623,7 @@ KIRI_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const 
             drawRing(renderTarget, viewport, w, visual, deviceRegion, data.opacity() * w->opacity() * (1.0 - expandedProgress(w)), true);
         }
     }
-    // Kiri's dimming of the window itself, after KWin's blur (which runs before this effect) and without the ring or shadow,
+    // Kabochon's dimming of the window itself, after KWin's blur (which runs before this effect) and without the ring or shadow,
     // like KWin's own window opacity, which would fade the blur too
     const double dim = m_windowOpacities.value(w->internalId(), 1.0);
     const double opacity = data.opacity();
@@ -2635,7 +2635,7 @@ KIRI_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const 
         mix->old->bind();
         glActiveTexture(GL_TEXTURE0);
     }
-    bool result = KIRI_CALL(OffscreenEffect::drawWindow(renderTarget, viewport, w, mask, deviceRegion, data));
+    bool result = KABOCHON_CALL(OffscreenEffect::drawWindow(renderTarget, viewport, w, mask, deviceRegion, data));
     if (mix && mix->old) {
         glActiveTexture(GL_TEXTURE1);
         mix->old->unbind();
@@ -2645,14 +2645,14 @@ KIRI_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const 
         // A false from here ends the whole screen paint at this window, and a screencast sends the half-painted frame (the
         // wallpaper and whatever was below this window); the output just skips the frame, so it is never seen live. Draw the
         // window itself, without the redirect, and carry on.
-        qCWarning(KIRI_DECO) << "redirected drawing of" << w->caption() << "failed, drawing it directly";
-        result = KIRI_CALL(KWin::effects->drawWindow(renderTarget, viewport, w, mask, deviceRegion, data));
+        qCWarning(KABOCHON_DECO) << "redirected drawing of" << w->caption() << "failed, drawing it directly";
+        result = KABOCHON_CALL(KWin::effects->drawWindow(renderTarget, viewport, w, mask, deviceRegion, data));
     }
     if (dim < 1.0) {
         data.setOpacity(opacity);
     }
     if (w->data(CaptureRole).toBool()) {
-        KIRI_RET(result);
+        KABOCHON_RET(result);
     }
 
     {
@@ -2689,7 +2689,7 @@ KIRI_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const 
             m_tabHits.remove(group->windows.first());
         }
     }
-    KIRI_RET(result);
+    KABOCHON_RET(result);
 }
 
 void Effect::fillRect(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, const KWin::RectF &rect, const QColor &color, const KWin::Region &deviceRegion, double opacity)
@@ -3179,7 +3179,7 @@ const Effect::TabHit *Effect::tabHitAt(const QPointF &pos) const
 // the window of the tab bar's tab under `pos`; null for none (a gap between tabs, or the thin indicator)
 QUuid Effect::tabBarAt(const QPointF &pos) const
 {
-    if (!m_settings.kiriEnabled || !m_settings.tabEnabled || !m_settings.tabBar || !isActive() || KWin::effects->hasActiveFullScreenEffect()) {
+    if (!m_settings.kabochonEnabled || !m_settings.tabEnabled || !m_settings.tabBar || !isActive() || KWin::effects->hasActiveFullScreenEffect()) {
         return QUuid();
     }
     if (const TabHit *hit = tabHitAt(pos)) {
@@ -3207,7 +3207,7 @@ bool Effect::pressOnTabBar(Qt::MouseButton button, const QPointF &pos)
     return true;
 }
 
-// along the bar the tab trades places with its neighbours (Kiri's move up and down in the column, one step at a time);
+// along the bar the tab trades places with its neighbours (Kabochon's move up and down in the column, one step at a time);
 // away from it the window is dragged like by its title bar, which takes it out of the column
 bool Effect::dragOnTabBar(const QPointF &pos)
 {
@@ -3273,7 +3273,7 @@ void Effect::releaseOnTabBar(Qt::MouseButton button, const QPointF &pos)
 bool Effect::tabWheelEnabled() const
 {
     // the wheel over a tab bar always switches its tabs
-    return m_settings.kiriEnabled && (m_settings.tabWheel || m_settings.tabBar) && !m_tabHits.isEmpty() && isActive();
+    return m_settings.kabochonEnabled && (m_settings.tabWheel || m_settings.tabBar) && !m_tabHits.isEmpty() && isActive();
 }
 
 bool Effect::tabIndicatorAt(const QPointF &pos) const
@@ -3363,9 +3363,9 @@ void Effect::drawRing(const KWin::RenderTarget &renderTarget, const KWin::Render
         setGradient(m_ringShader.get(), 1, g, g.viewRelative ? viewArea : frameF.adjusted(-outer, -outer, outer, outer));
     }
     std::vector<QVector2D> vertices;
-    if (KIRI_PAINT().isDebugEnabled()) {
+    if (KABOCHON_PAINT().isDebugEnabled()) {
         const auto r = viewport.mapFromDeviceCoordinates(KWin::RectF(deviceRegion.boundingRect()));
-        qCDebug(KIRI_PAINT).noquote() << "RING region" << r.x() << r.y() << r.width() << r.height() << "frame" << frame.x() << frame.y() << frame.width() << frame.height()
+        qCDebug(KABOCHON_PAINT).noquote() << "RING region" << r.x() << r.y() << r.width() << r.height() << "frame" << frame.x() << frame.y() << frame.width() << frame.height()
                                       << "expanded" << w->expandedGeometry().x() << w->expandedGeometry().y() << w->expandedGeometry().width() << w->expandedGeometry().height();
     }
     // a border or a ring is only around the window: leave the inside out, like the shadow does (the fill covers all of it)
@@ -3490,4 +3490,4 @@ void Effect::drawBackdrop(const KWin::RenderTarget &renderTarget, const KWin::Re
     }
 }
 
-} // namespace KiriDecorations
+} // namespace KabochonDecorations

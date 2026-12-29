@@ -1,6 +1,6 @@
 #version 140
 
-// Kiri's border, focus ring, insert hint and tab indicator: up to three layers around or inside a rounded rectangle,
+// Kabochon's border, focus ring, insert hint and tab indicator: up to three layers around or inside a rounded rectangle,
 // each filled with a gradient. The gradient math (colour spaces, hue interpolation, the gradient vector) is niri's
 // border.frag (src/render_helpers/shaders/border.frag, GPL-3.0-or-later), ported to GLSL 140 with global positions.
 // Positions are in logical pixels, the rectangle is the window frame as it is painted right now.

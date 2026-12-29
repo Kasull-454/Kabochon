@@ -3,14 +3,14 @@
 // are made here so they can be tested.
 
 interface HotkeyRow {
-    // Kiri's action name, or "component/action" for other components
+    // Kabochon's action name, or "component/action" for other components
     id: string;
     title: string;
     // the first key of the action as names, e.g. ["Meta", "Shift", "H"]; empty when not bound
     keys: string[];
-    // Kiri's own action (Enter opens Kiri's settings on it); false for other components
-    kiri: boolean;
-    // kglobalaccel's component: System Settings' Shortcuts page opens on it for actions not Kiri's
+    // Kabochon's own action (Enter opens Kabochon's settings on it); false for other components
+    kabochon: boolean;
+    // kglobalaccel's component: System Settings' Shortcuts page opens on it for actions not Kabochon's
     component: string;
 }
 
@@ -19,8 +19,8 @@ interface HotkeyRow {
 type ShortcutInfo = any[];
 
 namespace HotkeyOverlay {
-    // niri's default list (src/ui/hotkey_overlay.rs) in its order and words, for Kiri's actions; niri's Quit and
-    // Screenshot have no Kiri action
+    // niri's default list (src/ui/hotkey_overlay.rs) in its order and words, for Kabochon's actions; niri's Quit and
+    // Screenshot have no Kabochon action
     const DEFAULTS: [string, string][] = [
         ["show-hotkey-overlay", trNoop("Show Important Hotkeys")],
         ["window-close", trNoop("Close Focused Window")],
@@ -90,7 +90,7 @@ namespace HotkeyOverlay {
         return parts;
     }
 
-    // a key bound in both spellings (Kiri registers "Meta+?" next to "Meta+Shift+/", see shiftedSymbolVariant) is
+    // a key bound in both spellings (Kabochon registers "Meta+?" next to "Meta+Shift+/", see shiftedSymbolVariant) is
     // one key to the user: the spelling of the keycap is kept
     export function displayKeys(codes: number[]): string[][] {
         const variants = new Set(codes.map(code => shiftedSymbolVariant(code)).filter(code => code !== undefined));
@@ -98,7 +98,7 @@ namespace HotkeyOverlay {
         return unique.map(keyParts);
     }
 
-    // The setting hotkeyOverlayEntries, like niri's hotkey-overlay-title: a JSON object, the id of an action (Kiri's
+    // The setting hotkeyOverlayEntries, like niri's hotkey-overlay-title: a JSON object, the id of an action (Kabochon's
     // name, or the .desktop file of a program) -> a title (shown with it, added when it is not in the list), true
     // (shown with its own title) or null (hidden).
     export function parseEntries(text: string): Map<string, string|boolean|null> {
@@ -122,20 +122,20 @@ namespace HotkeyOverlay {
         return plainKeys(info[6]);
     }
 
-    // kiri-mode's .desktop file: its shortcut switches between Kiri and Plasma, not a program to show
-    const MODE_DESKTOP_FILE = "kiri-mode.desktop";
+    // kabochon-mode's .desktop file: its shortcut switches between Kabochon and Plasma, not a program to show
+    const MODE_DESKTOP_FILE = "kabochon-mode.desktop";
 
-    // `kiri`: the infos of Kiri's component; `others`: the infos of every other component, one list per component.
-    // Keys of other components that Kiri also has are left out: Kiri switched those actions off while it runs.
+    // `kabochon`: the infos of Kabochon's component; `others`: the infos of every other component, one list per component.
+    // Keys of other components that Kabochon also has are left out: Kabochon switched those actions off while it runs.
     // Like niri: its default actions, then the ones with a title of their own, then the programs started with a Meta
     // key; the first key of an action is the one shown.
-    export function buildModel(kiri: ShortcutInfo[], others: ShortcutInfo[][], hideNotBound: boolean, entries: string): HotkeyRow[] {
+    export function buildModel(kabochon: ShortcutInfo[], others: ShortcutInfo[][], hideNotBound: boolean, entries: string): HotkeyRow[] {
         const custom = parseEntries(entries);
-        const kiriInfos = new Map<string, ShortcutInfo>();
-        const kiriKeys = new Set<number>();
-        for (const info of kiri) {
-            kiriInfos.set(String(info[0]), info);
-            infoKeys(info).forEach(key => kiriKeys.add(key));
+        const kabochonInfos = new Map<string, ShortcutInfo>();
+        const kabochonKeys = new Set<number>();
+        for (const info of kabochon) {
+            kabochonInfos.set(String(info[0]), info);
+            infoKeys(info).forEach(key => kabochonKeys.add(key));
         }
         const rows: HotkeyRow[] = [];
         const add = (row: HotkeyRow, bound: boolean) => {
@@ -147,23 +147,23 @@ namespace HotkeyOverlay {
             const own = custom.get(id);
             return typeof own === "string" && own !== "" ? own : title;
         };
-        const kiriRow = (id: string, title: string): [HotkeyRow, boolean] => {
-            const info = kiriInfos.get(id);
+        const kabochonRow = (id: string, title: string): [HotkeyRow, boolean] => {
+            const info = kabochonInfos.get(id);
             const keys = info === undefined ? [] : displayKeys(infoKeys(info));
-            return [{ id: id, title: titleOf(id, title), keys: keys.length > 0 ? keys[0] : [], kiri: true, component: KGlobalAccel.component }, keys.length > 0];
+            return [{ id: id, title: titleOf(id, title), keys: keys.length > 0 ? keys[0] : [], kabochon: true, component: KGlobalAccel.component }, keys.length > 0];
         };
         for (const [id, title] of DEFAULTS) {
             if (custom.get(id) !== null) {
-                add(...kiriRow(id, tr(title)));
+                add(...kabochonRow(id, tr(title)));
             }
         }
         for (const [id, value] of custom) {
-            const info = kiriInfos.get(id);
+            const info = kabochonInfos.get(id);
             if (value !== null && value !== false && info !== undefined) {
                 const description = String(info[1]);
                 const colon = description.indexOf(": ");
                 const own = colon < 0 ? description : description.substring(colon + 2);
-                add(...kiriRow(id, trLanguage() === "en" ? own.substring(0, 1).toUpperCase() + own.substring(1) : own));
+                add(...kabochonRow(id, trLanguage() === "en" ? own.substring(0, 1).toUpperCase() + own.substring(1) : own));
             }
         }
         // programs: kglobalaccel's "_launch" of an application with a key that has Meta in it
@@ -175,14 +175,14 @@ namespace HotkeyOverlay {
                 if (component === KGlobalAccel.component || !component.endsWith(".desktop") || String(info[0]) !== "_launch") {
                     continue;
                 }
-                const keys = displayKeys(infoKeys(info).filter(key => !kiriKeys.has(key)));
+                const keys = displayKeys(infoKeys(info).filter(key => !kabochonKeys.has(key)));
                 const wanted = custom.get(component);
                 if (wanted === null || keys.length === 0 || (component === MODE_DESKTOP_FILE && wanted === undefined)
                     || (wanted === undefined && !keys.some(key => key.includes("Meta")))) {
                     continue;
                 }
                 const name = String(info[3]) || component;
-                programs.push({ id: id, title: typeof wanted === "string" && wanted !== "" ? wanted : trc("The title of a program's key in the hotkey overlay, like niri's \"Spawn\"; %1 is the name of the program", "Spawn %1", name), keys: keys[0], kiri: false, component: component });
+                programs.push({ id: id, title: typeof wanted === "string" && wanted !== "" ? wanted : trc("The title of a program's key in the hotkey overlay, like niri's \"Spawn\"; %1 is the name of the program", "Spawn %1", name), keys: keys[0], kabochon: false, component: component });
             }
         }
         programs.sort((a, b) => a.title.localeCompare(b.title));
@@ -190,9 +190,9 @@ namespace HotkeyOverlay {
         return rows;
     }
 
-    // the actions that only the effects trigger, not meant to be bound (their description starts with "Kiri internal")
+    // the actions that only the effects trigger, not meant to be bound (their description starts with "Kabochon internal")
     function isInternal(id: string, description: string) {
-        return id.startsWith("gesture-hint-") || id === "window-drag-toggle-floating" || id === "view-scroll-pointer" || id === "focus-output-at-pointer" || description.startsWith("Kiri internal");
+        return id.startsWith("gesture-hint-") || id === "window-drag-toggle-floating" || id === "view-scroll-pointer" || id === "focus-output-at-pointer" || description.startsWith("Kabochon internal");
     }
 
     // "Move: consume window into column (niri's x)" -> "Consume Window into Column": the style of niri's list; the
@@ -209,13 +209,13 @@ namespace HotkeyOverlay {
             .join(" ");
     }
 
-    // What a search looks through: the rows shown plus every other action of Kiri that has a key (with the keys it has
+    // What a search looks through: the rows shown plus every other action of Kabochon that has a key (with the keys it has
     // now), titled in the same style. Titles that would be the same get their group behind them. Internal actions
     // (not meant to be bound) are left out.
-    export function buildAll(kiri: ShortcutInfo[], shown: HotkeyRow[]): HotkeyRow[] {
+    export function buildAll(kabochon: ShortcutInfo[], shown: HotkeyRow[]): HotkeyRow[] {
         const all = shown.filter(row => row.keys.length > 0);
         const groups = new Map<string, string>();
-        for (const info of kiri) {
+        for (const info of kabochon) {
             const id = String(info[0]);
             const description = String(info[1]);
             if (isInternal(id, description) || all.some(row => row.id === id)) {
@@ -223,7 +223,7 @@ namespace HotkeyOverlay {
             }
             const keys = displayKeys(infoKeys(info));
             if (keys.length > 0) {
-                all.push({ id: id, title: overlayTitle(description), keys: keys[0], kiri: true, component: KGlobalAccel.component });
+                all.push({ id: id, title: overlayTitle(description), keys: keys[0], kabochon: true, component: KGlobalAccel.component });
                 const colon = description.indexOf(": ");
                 groups.set(id, colon < 0 ? "" : description.substring(0, colon));
             }
@@ -274,7 +274,7 @@ namespace HotkeyOverlay {
         return value;
     }
 
-    // reads Kiri's and every other component's shortcuts from kglobalaccel; `done` gets the model and the rows a search looks through (never fails: a
+    // reads Kabochon's and every other component's shortcuts from kglobalaccel; `done` gets the model and the rows a search looks through (never fails: a
     // component that does not answer is left out)
     export function collect(hideNotBound: boolean, entries: string, done: (rows: HotkeyRow[], all: HotkeyRow[]) => void) {
         const call = (path: string, member: string, resolve: (value: any) => void) =>
@@ -282,9 +282,9 @@ namespace HotkeyOverlay {
         call(KGlobalAccel.path, "allComponents", (paths: any) => {
             const list = plainValue(paths);
             const componentPaths: string[] = Array.isArray(list) ? list.map(String) : [];
-            const kiriPath = "/component/" + KGlobalAccel.component;
-            if (!componentPaths.includes(kiriPath)) {
-                componentPaths.push(kiriPath);
+            const kabochonPath = "/component/" + KGlobalAccel.component;
+            if (!componentPaths.includes(kabochonPath)) {
+                componentPaths.push(kabochonPath);
             }
             const replies = new Map<string, ShortcutInfo[]>();
             let pending = componentPaths.length;
@@ -296,9 +296,9 @@ namespace HotkeyOverlay {
                     if (pending > 0) {
                         return;
                     }
-                    const others = componentPaths.filter(other => other !== kiriPath).map(other => replies.get(other)!);
-                    const shown = buildModel(replies.get(kiriPath)!, others, hideNotBound, entries);
-                    done(shown, buildAll(replies.get(kiriPath)!, shown));
+                    const others = componentPaths.filter(other => other !== kabochonPath).map(other => replies.get(other)!);
+                    const shown = buildModel(replies.get(kabochonPath)!, others, hideNotBound, entries);
+                    done(shown, buildAll(replies.get(kabochonPath)!, shown));
                 });
             }
         });

@@ -22,12 +22,12 @@
 #include "ListEditorCommon.h"
 #include "NiriAnim.h"
 
-namespace KiriAnimEditor
+namespace KabochonAnimEditor
 {
 
 inline QString tr(const char *s)
 {
-    return QCoreApplication::translate("KiriAnimEditor", s);
+    return QCoreApplication::translate("KabochonAnimEditor", s);
 }
 
 struct Model
@@ -523,7 +523,7 @@ public:
         m_view = new CurveView;
         m_view->timeFactor = [this] { return slowdown(); };
         card->addWidget(m_view);
-        m_textButton = KiriListEditor::makeEditAsTextButton(text, card, 1, {m_type, m_bounce, m_stiff, m_duration, m_view}, true, {},
+        m_textButton = KabochonListEditor::makeEditAsTextButton(text, card, 1, {m_type, m_bounce, m_stiff, m_duration, m_view}, true, {},
                                                             [this](bool on) {
                                                                 if (!on) {
                                                                     reload(); // the curve of what was typed
@@ -546,7 +546,7 @@ public:
         warn->addWidget(m_raw, 1);
         m_warn->setAutoFillBackground(true);
         QPalette pal = m_warn->palette();
-        pal.setColor(QPalette::Window, KiriListEditor::warningBackground());
+        pal.setColor(QPalette::Window, KabochonListEditor::warningBackground());
         m_warn->setPalette(pal);
         outer->addWidget(m_warn);
 
@@ -703,4 +703,4 @@ private:
     bool m_linked = false;
 };
 
-} // namespace KiriAnimEditor
+} // namespace KabochonAnimEditor

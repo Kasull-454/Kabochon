@@ -123,7 +123,7 @@ interface WindowDecorationRule {
     drawBorderWithBackground?: boolean;
     babaIsFloat?: boolean;
     tiledState?: boolean; // niri's tiled-state: tell the window it is tiled, so it draws square corners and no shadow
-    floating?: boolean; // set by Kiri for a window that is not tiled
+    floating?: boolean; // set by Kabochon for a window that is not tiled
     focusRing?: { enabled?: boolean, width?: number, useAccent?: boolean, activeColor?: string, inactiveColor?: string, urgentColor?: string, activeGradient?: string, inactiveGradient?: string, urgentGradient?: string };
     border?: { enabled?: boolean, width?: number, useAccent?: boolean, activeColor?: string, inactiveColor?: string, urgentColor?: string, activeGradient?: string, inactiveGradient?: string, urgentGradient?: string };
     shadow?: { enabled?: boolean, offsetX?: number, offsetY?: number, softness?: number, spread?: number, drawBehindWindow?: boolean, color?: string, inactiveColor?: string };
@@ -270,11 +270,11 @@ function sendTabIndicators() {
     }
 }
 
-// where Kiri wants a window painted during KWin's interactive resize (id -> [x, y])
+// where Kabochon wants a window painted during KWin's interactive resize (id -> [x, y])
 const visualPositions = new Map<string, [number, number]>();
 let lastVisualPositionsJson = "{}";
 
-// where Kiri wants a full-screen X11 window painted while its real geometry is parked at the screen's corner (id -> [x, y])
+// where Kabochon wants a full-screen X11 window painted while its real geometry is parked at the screen's corner (id -> [x, y])
 const parkedPositions = new Map<string, [number, number]>();
 let lastParkedPositionsJson = "{}";
 
@@ -308,7 +308,7 @@ function sendWindowOutputs() {
     }
 }
 
-// how much Kiri dims a window (id -> opacity below 1: the off-screen opacity times an opacity rule), painted by the
+// how much Kabochon dims a window (id -> opacity below 1: the off-screen opacity times an opacity rule), painted by the
 // decorations effect after KWin's blur: KWin's own window opacity fades the blur behind the window as well
 const windowOpacities = new Map<string, number>();
 let lastWindowOpacitiesJson = "{}";
@@ -420,13 +420,13 @@ function setInsertHint(rect: { x: number, y: number, width: number, height: numb
     }
 }
 
-// the compiled effect kiri_overview is driven through main.qml with JSON calls {m, a, n}; answers come back through
-// Kiri.overviewPoll()
+// the compiled effect kabochon_overview is driven through main.qml with JSON calls {m, a, n}; answers come back through
+// Kabochon.overviewPoll()
 let overviewCallSeq = 0;
 const overviewCalls: { member: string, arg: string }[] = [];
 let overviewPollingFlag = false;
 
-// the compiled effect kiri_swipe paints a raw swipe itself: the script tells it how the swipe scrolls and settles
+// the compiled effect kabochon_swipe paints a raw swipe itself: the script tells it how the swipe scrolls and settles
 let swipeCallSeq = 0;
 const swipeCalls: { member: string, arg: string }[] = [];
 let swipeVisualForTests = true;
@@ -603,7 +603,7 @@ function flushCursorWarp() {
     }
 }
 
-// starts Kiri's settings window; only the compiled effect can start programs, so without it nothing happens
+// starts Kabochon's settings window; only the compiled effect can start programs, so without it nothing happens
 let settingsOpenedForTests = 0;
 function openSettingsWindow() {
     if (typeof qmlBase === "undefined") {
@@ -643,7 +643,7 @@ function warpPointerTo(x: number, y: number) {
 
 // true when a pointer move is probably the echo of our own warp, which must not run focus-follows-mouse: niri's warp
 // is no pointer motion. The echo is known by where it lands, as the windows there may not have taken their new places
-// yet (a window that changes size keeps its old frame until it commits); the active window is looked up where Kiri
+// yet (a window that changes size keeps its old frame until it commits); the active window is looked up where Kabochon
 // put it for the same reason
 function recentlyWarped(pos: Readonly<QmlPoint>) {
     const sinceWarp = Date.now() - lastWarpTime;
@@ -714,7 +714,7 @@ function queryX11Window(kwinClient: KwinClient, callback: (x11: boolean) => void
     (qmlBase as any).queryX11Window(String(kwinClient.internalId), callback);
 }
 
-class Kiri {
+class Kabochon {
     private world: World;
     private configJson: string;
     private focusFollowsMouse: FocusFollowsMouse | null;
@@ -844,7 +844,7 @@ class Kiri {
                 namedDesktops: Array.isArray(data.namedDesktops) ? data.namedDesktops.filter((id: unknown) => typeof id === "string") : [],
                 previousDesktop: typeof data.previousDesktop === "string" ? data.previousDesktop : undefined,
                 ownFrames: Array.isArray(data.ownFrames) ? data.ownFrames.filter((f: any) => f !== null && typeof f.id === "string" && Array.isArray(f.own) && Array.isArray(f.tile) && typeof f.at === "number") : [],
-                rememberedColumns: Kiri.parseRememberedColumns(data.rememberedColumns),
+                rememberedColumns: Kabochon.parseRememberedColumns(data.rememberedColumns),
             };
         } catch (error: any) {
             log("the saved state is not valid:", error);
@@ -914,7 +914,7 @@ function resetModuleStateForTests() {
     cursorWarpHolds = 0;
     showingDesktopFlag = false;
     plasmaEditModeFlag = false;
-    kiriSwitchOutput = null;
+    kabochonSwitchOutput = null;
     kwinSwitch = null;
     desktopCause = null;
     shortcutEvent = null;

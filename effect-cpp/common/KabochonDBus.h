@@ -1,5 +1,5 @@
 #pragma once
-// The D-Bus object every kiri_* effect offers to the Kiri script (/KiriDecorations, /KiriOverview, ...).
+// The D-Bus object every kabochon_* effect offers to the Kabochon script (/KabochonDecorations, /KabochonOverview, ...).
 //
 // An effect that is unloaded and loaded again right away (a mode switch) has its new instance built before the old one is
 // deleted. Registering then fails (the path is taken), or the old instance's destructor unregisters the path the new one
@@ -12,7 +12,7 @@
 #include <QObject>
 #include <QString>
 
-namespace KiriDBus {
+namespace KabochonDBus {
 
 inline QHash<QString, QObject *> &owners()
 {
@@ -45,4 +45,4 @@ inline int newGeneration()
     return int(QDateTime::currentMSecsSinceEpoch() & 0x3fffffff);
 }
 
-} // namespace KiriDBus
+} // namespace KabochonDBus

@@ -1,10 +1,10 @@
-// tools/niri2kiri.py --karousel: Karousel's karousel-* keys in kglobalshortcutsrc become Kiri's key fields
-tests.register("niri2kiri --karousel: shortcuts of Karousel", 1, () => {
+// tools/niri2kabochon.py --karousel: Karousel's karousel-* keys in kglobalshortcutsrc become Kabochon's key fields
+tests.register("niri2kabochon --karousel: shortcuts of Karousel", 1, () => {
     let out = "";
     try {
-        out = require("child_process").execFileSync("python3", ["-I", "tools/niri2kiri.py", "--karousel", "src/tests/fixtures/karousel-kglobalshortcutsrc"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }) });
+        out = require("child_process").execFileSync("python3", ["-I", "tools/niri2kabochon.py", "--karousel", "src/tests/fixtures/karousel-kglobalshortcutsrc"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }) });
     } catch (error: any) {
-        console.log("python3 is not usable here, skipped the tools/niri2kiri.py --karousel test:", String(error).substring(0, 100));
+        console.log("python3 is not usable here, skipped the tools/niri2kabochon.py --karousel test:", String(error).substring(0, 100));
         return;
     }
     const fields: Record<string, string> = {};
@@ -19,8 +19,8 @@ tests.register("niri2kiri --karousel: shortcuts of Karousel", 1, () => {
         key1_focus_3: "Meta+Alt+3", // numbered
         key1_focus_left: "Meta+H", // two keys, tab separated
         key2_focus_left: "Meta+Left",
-        key1_screen_switch: "Meta+Ctrl+Return", // still Karousel's default, but Kiri has no key for it
-        key1_window_move_down: "Meta+K", // vim keys that Kiri's focus-up / focus-down hold
+        key1_screen_switch: "Meta+Ctrl+Return", // still Karousel's default, but Kabochon has no key for it
+        key1_window_move_down: "Meta+K", // vim keys that Kabochon's focus-up / focus-down hold
         key2_window_move_down: "Meta+J",
         key1_focus_down: "none", // loses its only key
         key2_focus_down: "",
@@ -30,7 +30,7 @@ tests.register("niri2kiri --karousel: shortcuts of Karousel", 1, () => {
 
     Assert.assert(out.includes("focus-up: Meta+K taken by window-move-down, removed"), { message: out });
 
-    // every name written is a Kiri action
+    // every name written is a Kabochon action
     const names = new Set(getShortcuts({} as any, {} as any).map(shortcut => `key1_${shortcut.name.replace(/-/g, "_")}`));
     for (const key of Object.keys(fields)) {
         Assert.assert(names.has(key.replace(/^key2_/, "key1_")), { message: key });

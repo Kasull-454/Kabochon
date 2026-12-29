@@ -15,7 +15,7 @@
 namespace KWin
 {
 
-inline Q_LOGGING_CATEGORY(KIRI_TOUCHPAD, "kiri.touchpad", QtWarningMsg)
+inline Q_LOGGING_CATEGORY(KABOCHON_TOUCHPAD, "kabochon.touchpad", QtWarningMsg)
 
 struct TouchpadConfig
 {
@@ -39,7 +39,7 @@ struct TouchpadConfig
             const QVariant flat = device->property("pointerAccelerationProfileFlat");
             const QVariant speed = device->property("pointerAcceleration");
             const QVariant natural = device->property("naturalScroll");
-            qCDebug(KIRI_TOUCHPAD) << "touchpad" << device->name() << "natural" << natural << "flat" << flat << "speed" << speed;
+            qCDebug(KABOCHON_TOUCHPAD) << "touchpad" << device->name() << "natural" << natural << "flat" << flat << "speed" << speed;
             // acceleration comes from the first usable pad; natural scrolling is on if any usable pad has it on
             if (first) {
                 if (flat.isValid()) {
@@ -54,7 +54,7 @@ struct TouchpadConfig
                 c.natural = true;
             }
         }
-        qCDebug(KIRI_TOUCHPAD) << "touchpad config: natural" << c.natural << "flat" << c.flat << "speed" << c.speed;
+        qCDebug(KABOCHON_TOUCHPAD) << "touchpad config: natural" << c.natural << "flat" << c.flat << "speed" << c.speed;
         return c;
     }
 };

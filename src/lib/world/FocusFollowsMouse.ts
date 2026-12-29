@@ -1,4 +1,4 @@
-// niri's focus-follows-mouse, done by Kiri (KWin is set to click-to-focus); not while a Plasma popup or KRunner is open,
+// niri's focus-follows-mouse, done by Kabochon (KWin is set to click-to-focus); not while a Plasma popup or KRunner is open,
 // Plasma's edit mode is on, a Plasma dialog (panel settings, widget explorer) has the focus, or a button is held
 class FocusFollowsMouse {
     // where the pointer was at the previous event; the window "left" is looked up with the layout as it is now, like niri
@@ -55,7 +55,7 @@ class FocusFollowsMouse {
             if (!showing && buttons === 0 && !FocusFollowsMouse.windowDragged() && this.modifierHeld(modifiers) && !overviewActive() && window !== Workspace.activeWindow && Workspace.activeWindow === activeAtEvent &&
                 FocusFollowsMouse.topWindowAt(Workspace.cursorPos) === window) {
                 if (this.minVisible > 0 && FocusFollowsMouse.visiblePercent(window) >= this.minVisible) {
-                    KiriFocus.holdView(window);
+                    KabochonFocus.holdView(window);
                 }
                 activateWindow(window, "focus-follows-mouse");
             }
@@ -129,7 +129,7 @@ class FocusFollowsMouse {
         // the cheap geometry test comes first
         const stack = Workspace.stackingOrder;
         // a panel wins wherever it is, like a niri layer surface: a full-screen game can be stacked above it (KWin's active
-        // layer) while Kiri shows it elsewhere, and the pointer on the panel (on its way to the hot corner) must not focus it
+        // layer) while Kabochon shows it elsewhere, and the pointer on the panel (on its way to the hot corner) must not focus it
         for (const window of stack) {
             const g = window.frameGeometry;
             if (window.dock && !window.minimized && !window.hidden && point.x >= g.x && point.x < g.x + g.width && point.y >= g.y && point.y < g.y + g.height) {

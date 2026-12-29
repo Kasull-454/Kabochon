@@ -1,15 +1,15 @@
-# Ukrainian translations for kiri package.
-# Copyright (C) 2026 Kiri
-# This file is distributed under the same license as the kiri package.
+# Ukrainian translations for kabochon package.
+# Copyright (C) 2026 Kabochon
+# This file is distributed under the same license as the kabochon package.
 # Translators: texts like "Focus: column left" are "group: what it does"; keep the colon and the space after the group.
 # Texts with {} get a number there. Never translate niri words (focus-workspace, set-workspace-name ...), %1 and the like.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: kiri 1.3\n"
-"Report-Msgid-Bugs-To: https://github.com/SeniorMatt/kiri/issues\n"
+"Project-Id-Version: kabochon 1.3\n"
+"Report-Msgid-Bugs-To: https://github.com/Kasull-454/Kabochon/issues\n"
 "PO-Revision-Date: 2026-12-05 12:00+0000\n"
-"Last-Translator: Kiri contributors\n"
+"Last-Translator: Kabochon contributors\n"
 "Language-Team: uk\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
@@ -22,13 +22,13 @@ msgstr ""
 msgid "Remove"
 msgstr "Вилучити"
 
-#: KiriConfig.cpp:444 effect-cpp/config/KiriConfig.cpp:410
+#: KabochonConfig.cpp:444 effect-cpp/config/KabochonConfig.cpp:410
 msgid "Error loading the settings page: %1"
 msgstr "Не вдалося завантажити сторінку налаштувань: %1"
 
 #: PointerBindEditor.h:368 effect-cpp/config/GestureEditor.h:325
-msgid "This row could not be written as a valid line (%1), so Kiri ignores it."
-msgstr "Цей рядок не вдалося записати як правильний рядок (%1), тому Kiri його пропускає."
+msgid "This row could not be written as a valid line (%1), so Kabochon ignores it."
+msgstr "Цей рядок не вдалося записати як правильний рядок (%1), тому Kabochon його пропускає."
 
 #: PointerBindEditor.h:400 effect-cpp/config/AnimationEditor.h:517
 msgid " ms"
@@ -219,8 +219,8 @@ msgid "kept: %1 = %2"
 msgstr "збережено: %1 = %2"
 
 #: effect-cpp/config/JsonEditCommon.h:393
-msgid "Kiri does not edit this value here; it stays as it is"
-msgstr "Kiri не змінює це значення тут; воно лишається як є"
+msgid "Kabochon does not edit this value here; it stays as it is"
+msgstr "Kabochon не змінює це значення тут; воно лишається як є"
 
 #: effect-cpp/config/JsonEditCommon.h:476
 msgid "no"
@@ -258,119 +258,119 @@ msgstr "Почати заново (очистить)"
 msgid "kept: "
 msgstr "збережено: "
 
-#: effect-cpp/config/KiriConfig.cpp:386
-msgid "Could not locate the Kiri package"
-msgstr "Не вдалося знайти пакунок Kiri"
+#: effect-cpp/config/KabochonConfig.cpp:386
+msgid "Could not locate the Kabochon package"
+msgstr "Не вдалося знайти пакунок Kabochon"
 
-#: effect-cpp/config/KiriConfig.cpp:393
+#: effect-cpp/config/KabochonConfig.cpp:393
 msgid ""
 "Could not read %1\n"
 "\n"
-"This happens when Kiri is installed from the source code instead of a release.\n"
-"Install kiri_<version>.tar.gz from https://github.com/SeniorMatt/kiri/releases with ./install.sh."
+"This happens when Kabochon is installed from the source code instead of a release.\n"
+"Install kabochon_<version>.tar.gz from https://github.com/Kasull-454/Kabochon/releases with ./install.sh."
 msgstr ""
 "Не вдалося прочитати %1\n"
 "\n"
-"Так буває, коли Kiri встановлено з початкового коду, а не з випуску.\n"
-"Встановіть kiri_<версія>.tar.gz з https://github.com/SeniorMatt/kiri/releases за допомогою ./install.sh."
+"Так буває, коли Kabochon встановлено з початкового коду, а не з випуску.\n"
+"Встановіть kabochon_<версія>.tar.gz з https://github.com/Kasull-454/Kabochon/releases за допомогою ./install.sh."
 
-#: effect-cpp/config/KiriConfig.cpp:938
+#: effect-cpp/config/KabochonConfig.cpp:938
 msgid "No shortcut matches"
 msgstr "Немає відповідних скорочень"
 
-#: effect-cpp/config/KiriConfig.cpp:940
+#: effect-cpp/config/KabochonConfig.cpp:940
 msgid "%1 more matches, type more to narrow them down"
 msgstr "Ще збігів: %1, уточніть запит"
 
-#: effect-cpp/config/KiriConfig.cpp:1123
+#: effect-cpp/config/KabochonConfig.cpp:1123
 msgid "Programs with a shortcut in System Settings. The hotkey overlay lists the ones with a Meta key as \"Spawn <name>\"; tick or untick one to change that."
 msgstr "Програми зі скороченням у системних параметрах. У списку гарячих клавіш ті з них, що мають Meta, показано як «Запустити <назва>»; позначте або зніміть позначку, щоб це змінити."
 
-#: effect-cpp/config/KiriConfig.cpp:1128
+#: effect-cpp/config/KabochonConfig.cpp:1128
 msgid "Program"
 msgstr "Програма"
 
-#: effect-cpp/config/KiriConfig.cpp:1153
+#: effect-cpp/config/KabochonConfig.cpp:1153
 msgid "Programs"
 msgstr "Програми"
 
-#: effect-cpp/config/KiriConfig.cpp:1223
+#: effect-cpp/config/KabochonConfig.cpp:1223
 msgid "Windows of these classes are never tiled."
 msgstr "Вікна цих класів ніколи не розміщуються в плитках."
 
-#: effect-cpp/config/KiriConfig.cpp:1226
+#: effect-cpp/config/KabochonConfig.cpp:1226
 msgid "Windows of these classes are always tiled."
 msgstr "Вікна цих класів завжди розміщуються в плитках."
 
-#: effect-cpp/config/KiriConfig.cpp:1230
+#: effect-cpp/config/KabochonConfig.cpp:1230
 msgid "Desktops that always exist, at the top, in this order."
 msgstr "Стільниці, що існують завжди, угорі, у цьому порядку."
 
-#: effect-cpp/config/KiriConfig.cpp:1233
+#: effect-cpp/config/KabochonConfig.cpp:1233
 msgid "The first name is what \"Desktop: focus named 1\" goes to, the second is for 2, and so on."
 msgstr "Перша назва — та, на яку переходить «Стільниця: перейти на іменовану 1», друга — для 2 і так далі."
 
-#: effect-cpp/config/KiriConfig.cpp:1309
+#: effect-cpp/config/KabochonConfig.cpp:1309
 msgid "Import niri config..."
 msgstr "Імпорт конфігурації niri…"
 
-#: effect-cpp/config/KiriConfig.cpp:1310
-msgid "Convert a niri config.kdl into this dialog's settings, shortcuts and window rules, once. Nothing is saved until you press Apply. Things Kiri has no use for are listed afterwards."
-msgstr "Один раз перетворює config.kdl з niri на налаштування, скорочення та правила вікон цього вікна. Нічого не зберігається, доки ви не натиснете «Застосувати». Усе, що Kiri не використовує, буде перелічено після."
+#: effect-cpp/config/KabochonConfig.cpp:1310
+msgid "Convert a niri config.kdl into this dialog's settings, shortcuts and window rules, once. Nothing is saved until you press Apply. Things Kabochon has no use for are listed afterwards."
+msgstr "Один раз перетворює config.kdl з niri на налаштування, скорочення та правила вікон цього вікна. Нічого не зберігається, доки ви не натиснете «Застосувати». Усе, що Kabochon не використовує, буде перелічено після."
 
-#: effect-cpp/config/KiriConfig.cpp:1345
-msgid "The converter niri2kiri was not found. It is installed by Kiri's install.sh (as ~/.local/bin/niri2kiri); run ./install.sh again from the release, or copy tools/niri2kiri.py to ~/.local/bin/niri2kiri."
-msgstr "Перетворювач niri2kiri не знайдено. Його встановлює install.sh з Kiri (як ~/.local/bin/niri2kiri); запустіть ./install.sh з випуску ще раз або скопіюйте tools/niri2kiri.py до ~/.local/bin/niri2kiri."
+#: effect-cpp/config/KabochonConfig.cpp:1345
+msgid "The converter niri2kabochon was not found. It is installed by Kabochon's install.sh (as ~/.local/bin/niri2kabochon); run ./install.sh again from the release, or copy tools/niri2kabochon.py to ~/.local/bin/niri2kabochon."
+msgstr "Перетворювач niri2kabochon не знайдено. Його встановлює install.sh з Kabochon (як ~/.local/bin/niri2kabochon); запустіть ./install.sh з випуску ще раз або скопіюйте tools/niri2kabochon.py до ~/.local/bin/niri2kabochon."
 
-#: effect-cpp/config/KiriConfig.cpp:1353
+#: effect-cpp/config/KabochonConfig.cpp:1353
 msgid "Import the config pasted in the box below (Yes), or choose a file (No)?"
 msgstr "Імпортувати конфігурацію, вставлену в поле нижче (Так), чи вибрати файл (Ні)?"
 
-#: effect-cpp/config/KiriConfig.cpp:1362
+#: effect-cpp/config/KabochonConfig.cpp:1362
 msgid "Choose a niri config"
 msgstr "Виберіть конфігурацію niri"
 
-#: effect-cpp/config/KiriConfig.cpp:1363
+#: effect-cpp/config/KabochonConfig.cpp:1363
 msgid "niri config (*.kdl);;All files (*)"
 msgstr "Конфігурація niri (*.kdl);;Усі файли (*)"
 
-#: effect-cpp/config/KiriConfig.cpp:1371
+#: effect-cpp/config/KabochonConfig.cpp:1371
 msgid ""
-"niri2kiri failed:\n"
+"niri2kabochon failed:\n"
 "%1"
 msgstr ""
-"Помилка niri2kiri:\n"
+"Помилка niri2kabochon:\n"
 "%1"
 
-#: effect-cpp/config/KiriConfig.cpp:1377
-msgid "niri2kiri printed something unexpected (%1)."
-msgstr "niri2kiri повернув щось несподіване (%1)."
+#: effect-cpp/config/KabochonConfig.cpp:1377
+msgid "niri2kabochon printed something unexpected (%1)."
+msgstr "niri2kabochon повернув щось несподіване (%1)."
 
-#: effect-cpp/config/KiriConfig.cpp:1454
+#: effect-cpp/config/KabochonConfig.cpp:1454
 msgid "Filled in %1 settings and %2 shortcut keys in this dialog (%3 of them already had that value). Press Apply to save them."
 msgstr "У цьому вікні заповнено налаштувань: %1, клавіш скорочень: %2 (з них уже мали це значення: %3). Натисніть «Застосувати», щоб зберегти."
 
-#: effect-cpp/config/KiriConfig.cpp:1457
+#: effect-cpp/config/KabochonConfig.cpp:1457
 msgid ""
 "\n"
 "\n"
-"%1 binds that start programs were not imported. To turn them into Plasma shortcuts, run: niri2kiri --apply <your config.kdl>"
+"%1 binds that start programs were not imported. To turn them into Plasma shortcuts, run: niri2kabochon --apply <your config.kdl>"
 msgstr ""
 "\n"
 "\n"
-"Програми, що запускаються прив’язками (%1), не імпортовано. Щоб зробити з них скорочення Plasma, виконайте: niri2kiri --apply <ваш config.kdl>"
+"Програми, що запускаються прив’язками (%1), не імпортовано. Щоб зробити з них скорочення Plasma, виконайте: niri2kabochon --apply <ваш config.kdl>"
 
-#: effect-cpp/config/KiriConfig.cpp:1459
+#: effect-cpp/config/KabochonConfig.cpp:1459
 msgid ""
 "\n"
 "\n"
-"Skipped: %1 things Kiri has no use for (details below)."
+"Skipped: %1 things Kabochon has no use for (details below)."
 msgstr ""
 "\n"
 "\n"
-"Пропущено: %1 (Kiri вони не потрібні), подробиці нижче."
+"Пропущено: %1 (Kabochon вони не потрібні), подробиці нижче."
 
-#: effect-cpp/config/KiriConfig.cpp:1460
+#: effect-cpp/config/KabochonConfig.cpp:1460
 msgid ""
 "\n"
 "\n"
@@ -380,39 +380,39 @@ msgstr ""
 "\n"
 "Параметр «Використовувати цю конфігурацію niri» було вимкнено, тому вставлений текст більше не перевизначає ваші налаштування."
 
-#: effect-cpp/config/KiriConfig.cpp:1464
+#: effect-cpp/config/KabochonConfig.cpp:1464
 msgid "%1: no setting on this page"
 msgstr "%1: на цій сторінці немає такого налаштування"
 
-#: effect-cpp/config/KiriConfig.cpp:1488
+#: effect-cpp/config/KabochonConfig.cpp:1488
 msgid "focus=false only for numbers up to %1"
 msgstr "focus=false лише для номерів до %1"
 
-#: effect-cpp/config/KiriConfig.cpp:1492
+#: effect-cpp/config/KabochonConfig.cpp:1492
 msgid "more than %1 different sizes"
 msgstr "понад %1 різних розмірів"
 
-#: effect-cpp/config/KiriConfig.cpp:1622
+#: effect-cpp/config/KabochonConfig.cpp:1622
 msgid "The key System Settings has for this action"
 msgstr "Клавіша для цієї дії в системних параметрах"
 
-#: effect-cpp/config/KiriConfig.cpp:1732
+#: effect-cpp/config/KabochonConfig.cpp:1732
 msgid "%1 is also %2"
 msgstr "%1 також використовується для «%2»"
 
-#: effect-cpp/config/KiriConfig.cpp:1748
+#: effect-cpp/config/KabochonConfig.cpp:1748
 msgid "Both actions use this key; only one of them gets it. Change one of them in System Settings > Shortcuts."
 msgstr "Цю клавішу використовують обидві дії; вона дістанеться лише одній. Змініть одну з них у «Системні параметри» > «Скорочення»."
 
-#: effect-cpp/config/KiriConfig.cpp:1840
+#: effect-cpp/config/KabochonConfig.cpp:1840
 msgid "Reset page"
 msgstr "Скинути сторінку"
 
-#: effect-cpp/config/KiriConfig.cpp:1841
+#: effect-cpp/config/KabochonConfig.cpp:1841
 msgid "Reset every setting on this page to its default"
 msgstr "Скинути всі налаштування на цій сторінці до типових значень"
 
-#: effect-cpp/config/KiriConfig.cpp:1867
+#: effect-cpp/config/KabochonConfig.cpp:1867
 msgid "Reset to default"
 msgstr "Скинути до типового значення"
 
@@ -697,8 +697,8 @@ msgid "Window class (regex)"
 msgstr "Клас вікна (regex)"
 
 #: effect-cpp/config/WindowRulesEditor.h:19
-msgid "Kiri's own regex for the whole caption"
-msgstr "Власний регулярний вираз Kiri для всього заголовка"
+msgid "Kabochon's own regex for the whole caption"
+msgstr "Власний регулярний вираз Kabochon для всього заголовка"
 
 #: effect-cpp/config/WindowRulesEditor.h:19
 msgid "Window title, whole (regex)"
@@ -749,8 +749,8 @@ msgid "Is a screen cast target"
 msgstr "Ціль трансляції екрана"
 
 #: effect-cpp/config/WindowRulesEditor.h:28
-msgid "Only within the first 60 seconds after Kiri starts"
-msgstr "Лише в перші 60 секунд після запуску Kiri"
+msgid "Only within the first 60 seconds after Kabochon starts"
+msgstr "Лише в перші 60 секунд після запуску Kabochon"
 
 #: effect-cpp/config/WindowRulesEditor.h:28
 msgid "Opened at startup"
@@ -950,10 +950,10 @@ msgstr "Немає відповідних клавіш"
 msgid "No hotkeys"
 msgstr "Немає гарячих клавіш"
 
-#. i18n: the title of the popup in the KDE Store version of Kiri
+#. i18n: the title of the popup in the KDE Store version of Kabochon
 #: package/contents/ui/LightInstall.qml:151
-msgid "This is the light version of Kiri"
-msgstr "Це полегшена версія Kiri"
+msgid "This is the light version of Kabochon"
+msgstr "Це полегшена версія Kabochon"
 
 #. i18n: the popup of the KDE Store version; the full version has these effects, built for the user's KWin
 #: package/contents/ui/LightInstall.qml:160
@@ -962,8 +962,8 @@ msgstr "У ній немає огляду, жестів тачпада та оф
 
 #. i18n: the popup of the KDE Store version; %1 is a version number such as 1.3. A terminal opens, so the user sees every step
 #: package/contents/ui/LightInstall.qml:168
-msgid "A terminal opens that downloads Kiri %1 from GitHub, checks it and runs its installer."
-msgstr "Відкриється термінал: він завантажить Kiri %1 з GitHub, перевірить завантаження і запустить встановлювач."
+msgid "A terminal opens that downloads Kabochon %1 from GitHub, checks it and runs its installer."
+msgstr "Відкриється термінал: він завантажить Kabochon %1 з GitHub, перевірить завантаження і запустить встановлювач."
 
 #. i18n: a button of the popup of the KDE Store version: install the full version now
 #: package/contents/ui/LightInstall.qml:177
@@ -1437,8 +1437,8 @@ msgid "Empty uses the focus ring colors"
 msgstr "Якщо порожньо, використовуються кольори рамки фокуса"
 
 #: package/contents/ui/config.ui
-msgid "Enjoying Kiri? <a href=\"https://ko-fi.com/seniormatthew\">Support it on Ko-fi</a> &lt;3"
-msgstr "Подобається Kiri? <a href=\"https://ko-fi.com/seniormatthew\">Підтримайте його на Ko-fi</a> &lt;3"
+msgid "Enjoying Kabochon? <a href=\"https://ko-fi.com/seniormatthew\">Support it on Ko-fi</a> &lt;3"
+msgstr "Подобається Kabochon? <a href=\"https://ko-fi.com/seniormatthew\">Підтримайте його на Ko-fi</a> &lt;3"
 
 #: package/contents/ui/config.ui
 msgid "Equalize visible columns"
@@ -1831,16 +1831,16 @@ msgid "Key step"
 msgstr "Крок клавіш"
 
 #: package/contents/ui/config.ui
-msgid "Keys set here override Shortcuts > Kiri in System Settings. An empty row uses the keys System Settings has for it (shown in grey)."
-msgstr "Клавіші, задані тут, перевизначають «Скорочення» > Kiri у системних параметрах. Порожній рядок використовує клавіші з системних параметрів (показано сірим)."
+msgid "Keys set here override Shortcuts > Kabochon in System Settings. An empty row uses the keys System Settings has for it (shown in grey)."
+msgstr "Клавіші, задані тут, перевизначають «Скорочення» > Kabochon у системних параметрах. Порожній рядок використовує клавіші з системних параметрів (показано сірим)."
 
 #: package/contents/ui/config.ui
-msgid "Kiri"
-msgstr "Kiri"
+msgid "Kabochon"
+msgstr "Kabochon"
 
 #: package/contents/ui/config.ui
-msgid "Kiri applies the pasted config on top of the other tabs."
-msgstr "Kiri застосовує вставлений конфіг поверх інших вкладок."
+msgid "Kabochon applies the pasted config on top of the other tabs."
+msgstr "Kabochon застосовує вставлений конфіг поверх інших вкладок."
 
 #: package/contents/ui/config.ui
 msgid "Last column"
@@ -1911,16 +1911,16 @@ msgid "Like niri's hotkey-overlay hide-not-bound: actions without a key are left
 msgstr "Як hotkey-overlay hide-not-bound у niri: дії без клавіші не потрапляють у список гарячих клавіш замість напису «not bound»"
 
 #: package/contents/ui/config.ui
-msgid "Like niri's hotkey-overlay skip-at-startup: on, the list of important hotkeys (Meta+Shift+/) shows only once, at Kiri's first start; off, it shows every time Kiri starts. The overlay's \"Show at startup\" box changes this too"
-msgstr "Як hotkey-overlay skip-at-startup у niri: увімкнено — список важливих гарячих клавіш (Meta+Shift+/) показується лише раз, під час першого запуску Kiri; вимкнено — під час кожного запуску Kiri. Прапорець «Показувати під час запуску» в самому списку теж це змінює"
+msgid "Like niri's hotkey-overlay skip-at-startup: on, the list of important hotkeys (Meta+Shift+/) shows only once, at Kabochon's first start; off, it shows every time Kabochon starts. The overlay's \"Show at startup\" box changes this too"
+msgstr "Як hotkey-overlay skip-at-startup у niri: увімкнено — список важливих гарячих клавіш (Meta+Shift+/) показується лише раз, під час першого запуску Kabochon; вимкнено — під час кожного запуску Kabochon. Прапорець «Показувати під час запуску» в самому списку теж це змінює"
 
 #: package/contents/ui/config.ui
 msgid "Like niri's max-scroll-amount: do not focus a window that needs more scrolling than this to be fully shown, in percent of the screen width"
 msgstr "Як max-scroll-amount у niri: не давати фокус вікну, для повного показу якого потрібне прокручування більше за це, у відсотках ширини екрана"
 
 #: package/contents/ui/config.ui
-msgid "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kiri's corners and ring look the same on every window. Needs the Kiri decorations effect; a window rule can set it per window"
-msgstr "Як tiled-state у niri: повідомляти вікнам, що вони в плитках, щоб програми з власним заголовком (GTK, libadwaita) мали прямі кути без власної тіні, а кути й кільце Kiri виглядали однаково на всіх вікнах. Потрібен ефект Kiri decorations; правило вікна може задати це для окремого вікна"
+msgid "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kabochon's corners and ring look the same on every window. Needs the Kabochon decorations effect; a window rule can set it per window"
+msgstr "Як tiled-state у niri: повідомляти вікнам, що вони в плитках, щоб програми з власним заголовком (GTK, libadwaita) мали прямі кути без власної тіні, а кути й кільце Kabochon виглядали однаково на всіх вікнах. Потрібен ефект Kabochon decorations; правило вікна може задати це для окремого вікна"
 
 #: package/contents/ui/config.ui
 msgid "Like niri's workspaces: there is always one empty desktop at the bottom, and empty desktops are removed when you leave them. Moving a window or column down from the last desktop opens a new one"
@@ -1939,12 +1939,12 @@ msgid "Like niri: pushing the pointer into a hot corner of the screen toggles th
 msgstr "Як у niri: переміщення вказівника в активний кут екрана вмикає й вимикає огляд. Якщо вимкнено, усі кути вимкнені"
 
 #: package/contents/ui/config.ui
-msgid "Like niri: the window under the mouse gets the focus, except while a Plasma popup such as the launcher is open. Kiri sets KWin's focus policy to \"Click to focus\" when installing"
-msgstr "Як у niri: вікно під мишею отримує фокус, окрім випадків, коли відкрито спливне вікно Plasma, наприклад меню запуску. Під час встановлення Kiri задає в KWin політику фокуса «Фокус за клацанням»"
+msgid "Like niri: the window under the mouse gets the focus, except while a Plasma popup such as the launcher is open. Kabochon sets KWin's focus policy to \"Click to focus\" when installing"
+msgstr "Як у niri: вікно під мишею отримує фокус, окрім випадків, коли відкрито спливне вікно Plasma, наприклад меню запуску. Під час встановлення Kabochon задає в KWin політику фокуса «Фокус за клацанням»"
 
 #: package/contents/ui/config.ui
-msgid "Like niri: tiled windows lose their title bar and frame (the focus ring is the outline). They get them back when they float or Kiri stops"
-msgstr "Як у niri: вікна в плитках втрачають заголовок і рамку (контуром слугує рамка фокуса). Вони повертаються, коли вікно стає рухомим або Kiri зупиняється"
+msgid "Like niri: tiled windows lose their title bar and frame (the focus ring is the outline). They get them back when they float or Kabochon stops"
+msgstr "Як у niri: вікна в плитках втрачають заголовок і рамку (контуром слугує рамка фокуса). Вони повертаються, коли вікно стає рухомим або Kabochon зупиняється"
 
 #: package/contents/ui/config.ui
 msgid "Make a single column full width"
@@ -2343,8 +2343,8 @@ msgid "Paints the desktop in one color instead of the wallpaper. Empty keeps the
 msgstr "Заливає стільницю одним кольором замість шпалер. Якщо порожньо, лишаються шпалери"
 
 #: package/contents/ui/config.ui
-msgid "Paste your niri config.kdl; Kiri applies it on top of the other tabs"
-msgstr "Вставте свій niri config.kdl; Kiri застосовує його поверх інших вкладок"
+msgid "Paste your niri config.kdl; Kabochon applies it on top of the other tabs"
+msgstr "Вставте свій niri config.kdl; Kabochon застосовує його поверх інших вкладок"
 
 #: package/contents/ui/config.ui
 msgid "Pin to the left edge"
@@ -2468,8 +2468,8 @@ msgid "Rounds the corners of each desktop in the overview: its wallpaper and its
 msgstr "Заокруглює в огляді кути кожної стільниці: її шпалери та її тінь, а також повноекранне вікно на ній. У пікселях звичайного вигляду, тож він зменшується разом із масштабом, як кути вікон; 0 залишає їх прямими"
 
 #: package/contents/ui/config.ui
-msgid "Rounds window corners, needs the Kiri decorations effect (0 = square, like niri's default)"
-msgstr "Заокруглює кути вікон, потрібен ефект Kiri decorations (0 = прямі, як у niri за замовчуванням)"
+msgid "Rounds window corners, needs the Kabochon decorations effect (0 = square, like niri's default)"
+msgstr "Заокруглює кути вікон, потрібен ефект Kabochon decorations (0 = прямі, як у niri за замовчуванням)"
 
 #: package/contents/ui/config.ui
 msgid "Rules"
@@ -3076,8 +3076,8 @@ msgid "Window classes can be regular expressions. To find a window's class, run:
 msgstr "Класи вікон можуть бути регулярними виразами. Щоб дізнатися клас вікна, виконайте: qdbus6 org.kde.KWin /KWin org.kde.KWin.queryWindowInfo і клацніть вікно"
 
 #: package/contents/ui/config.ui
-msgid "Window classes that are always tiled, even if Kiri would float them. One per line"
-msgstr "Класи вікон, які завжди розміщуються в плитках, навіть якщо Kiri зробив би їх рухомими. По одному в рядку"
+msgid "Window classes that are always tiled, even if Kabochon would float them. One per line"
+msgstr "Класи вікон, які завжди розміщуються в плитках, навіть якщо Kabochon зробив би їх рухомими. По одному в рядку"
 
 #: package/contents/ui/config.ui
 msgid "Window classes that are never tiled. One per line, regular expressions are allowed"
@@ -3266,12 +3266,12 @@ msgid "same as color"
 msgstr "як колір"
 
 #: package/contents/ui/config.ui
-msgid "the \"Heights to set\" list in Kiri's Layout settings"
-msgstr "список «Висоти для встановлення» в налаштуваннях розкладки Kiri"
+msgid "the \"Heights to set\" list in Kabochon's Layout settings"
+msgstr "список «Висоти для встановлення» в налаштуваннях розкладки Kabochon"
 
 #: package/contents/ui/config.ui
-msgid "the \"Widths to set\" list in Kiri's Layout settings"
-msgstr "список «Ширини для встановлення» в налаштуваннях розкладки Kiri"
+msgid "the \"Widths to set\" list in Kabochon's Layout settings"
+msgstr "список «Ширини для встановлення» в налаштуваннях розкладки Kabochon"
 
 #: package/contents/ui/config.ui
 msgid "wallpaper"
@@ -3281,20 +3281,20 @@ msgstr "шпалери"
 msgid "window's own width"
 msgstr "власна ширина вікна"
 
-#. i18n: a notification; the name in the text is the setting of the same name in Kiri's settings, translate it the same way
+#. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
 #: package/contents/ui/main.qml:1198
-msgid "Your Tiled Desktops regex is malformed, please review your Kiri configuration"
-msgstr "Регулярний вираз у параметрі «Плиткові стільниці» некоректний. Перевірте налаштування Kiri."
+msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
+msgstr "Регулярний вираз у параметрі «Плиткові стільниці» некоректний. Перевірте налаштування Kabochon."
 
-#. i18n: a notification; the name in the text is the setting of the same name in Kiri's settings, translate it the same way
+#. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
 #: package/contents/ui/main.qml:1209
-msgid "Your Window Rules JSON is malformed, please review your Kiri configuration"
-msgstr "JSON у параметрі «Правила вікон» некоректний. Перевірте налаштування Kiri."
+msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
+msgstr "JSON у параметрі «Правила вікон» некоректний. Перевірте налаштування Kabochon."
 
-#. i18n: a notification; the name in the text is the setting of the same name in Kiri's settings, translate it the same way
+#. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
 #: package/contents/ui/main.qml:1220
-msgid "Your preset widths are malformed, please review your Kiri configuration"
-msgstr "Задані ширини стовпців некоректні. Перевірте налаштування Kiri."
+msgid "Your preset widths are malformed, please review your Kabochon configuration"
+msgstr "Задані ширини стовпців некоректні. Перевірте налаштування Kabochon."
 
 #: src/lib/hotkeyOverlay/hotkeyOverlay.ts:25
 msgid "Show Important Hotkeys"
@@ -3374,36 +3374,36 @@ msgid "Window: toggle floating"
 msgstr "Вікно: рухоме чи плиткове"
 
 #: src/lib/keyBindings/definition.ts:13
-msgid "Kiri internal: insert hint of a gesture (consume left, don't bind)"
-msgstr "Kiri (службове): підказка жесту (втягнути ліворуч, не призначати клавіші)"
+msgid "Kabochon internal: insert hint of a gesture (consume left, don't bind)"
+msgstr "Kabochon (службове): підказка жесту (втягнути ліворуч, не призначати клавіші)"
 
 #: src/lib/keyBindings/definition.ts:18
-msgid "Kiri internal: insert hint of a gesture (consume right, don't bind)"
-msgstr "Kiri (службове): підказка жесту (втягнути праворуч, не призначати клавіші)"
+msgid "Kabochon internal: insert hint of a gesture (consume right, don't bind)"
+msgstr "Kabochon (службове): підказка жесту (втягнути праворуч, не призначати клавіші)"
 
 #: src/lib/keyBindings/definition.ts:23
-msgid "Kiri internal: insert hint of a gesture (move up, don't bind)"
-msgstr "Kiri (службове): підказка жесту (вгору, не призначати клавіші)"
+msgid "Kabochon internal: insert hint of a gesture (move up, don't bind)"
+msgstr "Kabochon (службове): підказка жесту (вгору, не призначати клавіші)"
 
 #: src/lib/keyBindings/definition.ts:28
-msgid "Kiri internal: insert hint of a gesture (move down, don't bind)"
-msgstr "Kiri (службове): підказка жесту (вниз, не призначати клавіші)"
+msgid "Kabochon internal: insert hint of a gesture (move down, don't bind)"
+msgstr "Kabochon (службове): підказка жесту (вниз, не призначати клавіші)"
 
 #: src/lib/keyBindings/definition.ts:33
-msgid "Kiri internal: insert hint of a gesture (clear, don't bind)"
-msgstr "Kiri (службове): підказка жесту (прибрати, не призначати клавіші)"
+msgid "Kabochon internal: insert hint of a gesture (clear, don't bind)"
+msgstr "Kabochon (службове): підказка жесту (прибрати, не призначати клавіші)"
 
 #: src/lib/keyBindings/definition.ts:38
-msgid "Kiri internal: toggle floating while dragging (don't bind)"
-msgstr "Kiri (службове): рухомий режим під час перетягування (не призначати клавіші)"
+msgid "Kabochon internal: toggle floating while dragging (don't bind)"
+msgstr "Kabochon (службове): рухомий режим під час перетягування (не призначати клавіші)"
 
 #: src/lib/keyBindings/definition.ts:43
-msgid "Kiri internal: a click on an output focuses it (don't bind)"
-msgstr "Kiri (службове): клацання по моніторі дає йому фокус (не призначати клавіші)"
+msgid "Kabochon internal: a click on an output focuses it (don't bind)"
+msgstr "Kabochon (службове): клацання по моніторі дає йому фокус (не призначати клавіші)"
 
 #: src/lib/keyBindings/definition.ts:48
-msgid "Kiri internal: pointer drag of the view (don't bind)"
-msgstr "Kiri (службове): прокручування вигляду вказівником (не призначати клавіші)"
+msgid "Kabochon internal: pointer drag of the view (don't bind)"
+msgstr "Kabochon (службове): прокручування вигляду вказівником (не призначати клавіші)"
 
 #: src/lib/keyBindings/definition.ts:53
 msgid "Focus: switch between floating and tiled"
@@ -4022,12 +4022,12 @@ msgid "Overview: toggle"
 msgstr "Огляд: відкрити чи закрити"
 
 #: src/lib/keyBindings/definition.ts:912
-msgid "Kiri: Toggle settings"
-msgstr "Kiri: відкрити чи закрити налаштування"
+msgid "Kabochon: Toggle settings"
+msgstr "Kabochon: відкрити чи закрити налаштування"
 
 #: src/lib/keyBindings/definition.ts:918
-msgid "Kiri: Show hotkey overlay"
-msgstr "Kiri: показати список гарячих клавіш"
+msgid "Kabochon: Show hotkey overlay"
+msgstr "Kabochon: показати список гарячих клавіш"
 
 #: src/lib/keyBindings/definition.ts:924
 msgid "Overview: open"
@@ -4066,12 +4066,12 @@ msgid "Desktop: move window to {}"
 msgstr "Стільниця: вікно на {}"
 
 #: src/lib/keyBindings/definition.ts:1043
-msgid "Width: preset {} (the \"Widths to set\" list in Kiri's Layout settings)"
-msgstr "Ширина: варіант {} (список «Ширини для встановлення» в налаштуваннях розкладки Kiri)"
+msgid "Width: preset {} (the \"Widths to set\" list in Kabochon's Layout settings)"
+msgstr "Ширина: варіант {} (список «Ширини для встановлення» в налаштуваннях розкладки Kabochon)"
 
 #: src/lib/keyBindings/definition.ts:1053
-msgid "Height: preset {} (the \"Heights to set\" list in Kiri's Layout settings)"
-msgstr "Висота: варіант {} (список «Висоти для встановлення» в налаштуваннях розкладки Kiri)"
+msgid "Height: preset {} (the \"Heights to set\" list in Kabochon's Layout settings)"
+msgstr "Висота: варіант {} (список «Висоти для встановлення» в налаштуваннях розкладки Kabochon)"
 
 #: src/lib/keyBindings/definition.ts:1063
 msgid "Move: column to position {}, keep the focus in place"
@@ -4114,318 +4114,318 @@ msgctxt "The ISO code of the language of this translation, two letters, keep it 
 msgid "en"
 msgstr "uk"
 
-#: tools/kiri-mode:1096
-msgid "Kiri mode"
-msgstr "Режим Kiri"
+#: tools/kabochon-mode:1096
+msgid "Kabochon mode"
+msgstr "Режим Kabochon"
 
-#: tools/kiri-mode:1132
+#: tools/kabochon-mode:1132
 msgid "Plasma mode"
 msgstr "Режим Plasma"
 
-#: tools/kiri-update:524
+#: tools/kabochon-update:524
 msgid "Support"
 msgstr "Підтримати"
 
-#: tools/kiri-update:526
+#: tools/kabochon-update:526
 msgid "Later"
 msgstr "Пізніше"
 
-#: tools/kiri-update:526
+#: tools/kabochon-update:526
 msgid "Update"
 msgstr "Оновити"
 
-#: tools/kiri-update:532
-msgid "Run: kiri-update install"
-msgstr "Виконайте: kiri-update install"
+#: tools/kabochon-update:532
+msgid "Run: kabochon-update install"
+msgstr "Виконайте: kabochon-update install"
 
-#: tools/kiri-update:593
+#: tools/kabochon-update:593
 msgid "%1. Log: %2"
 msgstr "%1. Журнал: %2"
 
-#: tools/kiri-update:593
-msgid "Kiri update failed"
-msgstr "Не вдалося оновити Kiri"
+#: tools/kabochon-update:593
+msgid "Kabochon update failed"
+msgstr "Не вдалося оновити Kabochon"
 
-#: tools/kiri-update:617
-msgid "Kiri %1 needs install.sh"
-msgstr "Для Kiri %1 потрібен install.sh"
+#: tools/kabochon-update:617
+msgid "Kabochon %1 needs install.sh"
+msgstr "Для Kabochon %1 потрібен install.sh"
 
-#: tools/kiri-update:617
-msgid "Kiri %1 needs packages or a one-time cleanup that takes sudo. Run: cd %2 && ./install.sh"
-msgstr "Для Kiri %1 потрібні пакунки або одноразове очищення з правами sudo. Виконайте: cd %2 && ./install.sh"
+#: tools/kabochon-update:617
+msgid "Kabochon %1 needs packages or a one-time cleanup that takes sudo. Run: cd %2 && ./install.sh"
+msgstr "Для Kabochon %1 потрібні пакунки або одноразове очищення з правами sudo. Виконайте: cd %2 && ./install.sh"
 
-#: tools/kiri-update:624
-msgid "Kiri %1 is installed. Log out and in so KWin loads the new effects."
-msgstr "Kiri %1 встановлено. Вийдіть із сеансу й увійдіть знову, щоб KWin завантажив нові ефекти."
+#: tools/kabochon-update:624
+msgid "Kabochon %1 is installed. Log out and in so KWin loads the new effects."
+msgstr "Kabochon %1 встановлено. Вийдіть із сеансу й увійдіть знову, щоб KWin завантажив нові ефекти."
 
-#: tools/kiri-update:624
-msgid "Kiri updated"
-msgstr "Kiri оновлено"
+#: tools/kabochon-update:624
+msgid "Kabochon updated"
+msgstr "Kabochon оновлено"
 
-#: tools/kiri-update:643
+#: tools/kabochon-update:643
 msgid "KWin %1 needs packages that take sudo. Run: %2"
 msgstr "Для KWin %1 потрібні пакунки, що вимагають sudo. Виконайте: %2"
 
-#: tools/kiri-update:643
-msgid "Kiri's effects need a rebuild"
-msgstr "Ефекти Kiri потрібно перезібрати"
+#: tools/kabochon-update:643
+msgid "Kabochon's effects need a rebuild"
+msgstr "Ефекти Kabochon потрібно перезібрати"
 
-#: tools/kiri-update:648
-msgid "Kiri's effects were not rebuilt"
-msgstr "Не вдалося перезібрати ефекти Kiri"
+#: tools/kabochon-update:648
+msgid "Kabochon's effects were not rebuilt"
+msgstr "Не вдалося перезібрати ефекти Kabochon"
 
-#: tools/kiri-update:648
+#: tools/kabochon-update:648
 msgid "Rebuilding for KWin %1 failed. Log: %2"
 msgstr "Не вдалося перезібрати під KWin %1. Журнал: %2"
 
-#: tools/kiri-update:657
-msgid "Kiri's effects were rebuilt"
-msgstr "Ефекти Kiri перезібрано"
+#: tools/kabochon-update:657
+msgid "Kabochon's effects were rebuilt"
+msgstr "Ефекти Kabochon перезібрано"
 
-#: tools/kiri-update:657
-msgid "Kiri's effects were rebuilt for KWin %1, log out and in"
-msgstr "Ефекти Kiri перезібрано під KWin %1. Вийдіть із сеансу й увійдіть знову."
+#: tools/kabochon-update:657
+msgid "Kabochon's effects were rebuilt for KWin %1, log out and in"
+msgstr "Ефекти Kabochon перезібрано під KWin %1. Вийдіть із сеансу й увійдіть знову."
 
-#: tools/kiri-update:672
-msgid "Its script is gone, so Kiri's effects, commands and updater are being removed too."
-msgstr "Його скрипта більше немає, тому ефекти, команди та засіб оновлення Kiri теж видаляються."
+#: tools/kabochon-update:672
+msgid "Its script is gone, so Kabochon's effects, commands and updater are being removed too."
+msgstr "Його скрипта більше немає, тому ефекти, команди та засіб оновлення Kabochon теж видаляються."
 
-#: tools/kiri-update:672
-msgid "Kiri was removed"
-msgstr "Kiri видалено"
+#: tools/kabochon-update:672
+msgid "Kabochon was removed"
+msgstr "Kabochon видалено"
 
-#: tools/kiri-update:679
-msgid "Kiri could not be removed completely"
-msgstr "Kiri не вдалося видалити повністю"
+#: tools/kabochon-update:679
+msgid "Kabochon could not be removed completely"
+msgstr "Kabochon не вдалося видалити повністю"
 
-#: tools/kiri-update:679
+#: tools/kabochon-update:679
 msgid "Run the uninstaller yourself. Log: %1"
 msgstr "Запустіть деінсталятор самі. Журнал: %1"
 
-#: tools/kiri-update:683
-msgid "Kiri was removed completely"
-msgstr "Kiri видалено повністю"
+#: tools/kabochon-update:683
+msgid "Kabochon was removed completely"
+msgstr "Kabochon видалено повністю"
 
-#: tools/kiri-update:683
-msgid "Log out and in so KWin lets go of Kiri's effects."
-msgstr "Вийдіть із сеансу й увійдіть знову, щоб KWin відпустив ефекти Kiri."
+#: tools/kabochon-update:683
+msgid "Log out and in so KWin lets go of Kabochon's effects."
+msgstr "Вийдіть із сеансу й увійдіть знову, щоб KWin відпустив ефекти Kabochon."
 
-#: tools/kiri-update:704
-msgid "If you enjoyed using Kiri, consider supporting us! <3"
-msgstr "Якщо вам подобається Kiri, підтримайте нас! <3"
+#: tools/kabochon-update:704
+msgid "If you enjoyed using Kabochon, consider supporting us! <3"
+msgstr "Якщо вам подобається Kabochon, підтримайте нас! <3"
 
-#: tools/kiri-update:733
-msgid "Kiri %1 is out"
-msgstr "Вийшов Kiri %1"
+#: tools/kabochon-update:733
+msgid "Kabochon %1 is out"
+msgstr "Вийшов Kabochon %1"
 
-#: tools/kiri-update:733
-msgid "You have Kiri %1. Update now?"
-msgstr "У вас Kiri %1. Оновити зараз?"
+#: tools/kabochon-update:733
+msgid "You have Kabochon %1. Update now?"
+msgstr "У вас Kabochon %1. Оновити зараз?"
 
-#: tools/niri2kiri.py:231
-msgid "starts a program: a Plasma command shortcut (tools/niri2kiri.py --apply makes them)"
-msgstr "запускає програму: команда-скорочення Plasma (їх створює tools/niri2kiri.py --apply)"
+#: tools/niri2kabochon.py:231
+msgid "starts a program: a Plasma command shortcut (tools/niri2kabochon.py --apply makes them)"
+msgstr "запускає програму: команда-скорочення Plasma (їх створює tools/niri2kabochon.py --apply)"
 
-#: tools/niri2kiri.py:232 tools/niri2kiri.py:1148
+#: tools/niri2kabochon.py:232 tools/niri2kabochon.py:1148
 msgid "screenshots are Spectacle's"
 msgstr "знімки екрана — справа Spectacle"
 
-#: tools/niri2kiri.py:233
+#: tools/niri2kabochon.py:233
 msgid "session and hardware actions are Plasma's"
 msgstr "дії сеансу й обладнання належать Plasma"
 
-#: tools/niri2kiri.py:234
+#: tools/niri2kabochon.py:234
 msgid "keyboard layouts are Plasma's"
 msgstr "розкладки клавіатури належать Plasma"
 
-#: tools/niri2kiri.py:235
+#: tools/niri2kabochon.py:235
 msgid "KWin has its own shortcut inhibit key"
 msgstr "у KWin є власна клавіша блокування скорочень"
 
-#: tools/niri2kiri.py:236
+#: tools/niri2kabochon.py:236
 msgid "screencast targets are Plasma's"
 msgstr "цілі трансляції екрана належать Plasma"
 
-#: tools/niri2kiri.py:237
+#: tools/niri2kabochon.py:237
 msgid "niri renderer debugging"
 msgstr "налагодження малювання niri"
 
-#: tools/niri2kiri.py:238
+#: tools/niri2kabochon.py:238
 msgid "monitors are numbered by position, not named, and workspaces are not tied to a monitor (the nearest are focus-monitor-*, move-*-to-monitor-* and screen-switch)"
 msgstr "монітори нумеруються за положенням, а не за назвою, і стільниці не прив’язані до монітора (найближчі — focus-monitor-*, move-*-to-monitor-* та screen-switch)"
 
-#: tools/niri2kiri.py:239
+#: tools/niri2kabochon.py:239
 msgid "this workspace reference is not mapped (a name with focus=false, or more than 12 names)"
 msgstr "це посилання на стільницю не відображається (назва з focus=false або понад 12 назв)"
 
-#: tools/niri2kiri.py:240
+#: tools/niri2kabochon.py:240
 msgid "IPC and window switcher actions cannot be bound"
 msgstr "дії IPC та перемикача вікон не можна прив’язати"
 
-#: tools/niri2kiri.py:245
-msgid "Kiri has no such action"
-msgstr "у Kiri немає такої дії"
+#: tools/niri2kabochon.py:245
+msgid "Kabochon has no such action"
+msgstr "у Kabochon немає такої дії"
 
-#: tools/niri2kiri.py:251
+#: tools/niri2kabochon.py:251
 msgid "touchpad scrolling gives KWin no ticks to bind"
 msgstr "прокручування тачпадом не дає KWin подій для прив’язки"
 
-#: tools/niri2kiri.py:253
+#: tools/niri2kabochon.py:253
 msgid "stylus buttons have no KWin hook"
 msgstr "у кнопок стилуса немає зачіпки в KWin"
 
-#: tools/niri2kiri.py:255
+#: tools/niri2kabochon.py:255
 msgid "a modifier on its own cannot be bound"
 msgstr "модифікатор сам по собі прив’язати не можна"
 
-#: tools/niri2kiri.py:257
-msgid "media and hardware keys are Plasma's (tools/niri2kiri.py --apply makes command shortcuts of the spawn ones)"
-msgstr "мультимедійні й апаратні клавіші належать Plasma (для тих, що запускають програми, tools/niri2kiri.py --apply створює команди-скорочення)"
+#: tools/niri2kabochon.py:257
+msgid "media and hardware keys are Plasma's (tools/niri2kabochon.py --apply makes command shortcuts of the spawn ones)"
+msgstr "мультимедійні й апаратні клавіші належать Plasma (для тих, що запускають програми, tools/niri2kabochon.py --apply створює команди-скорочення)"
 
-#: tools/niri2kiri.py:258
-msgid "key or modifier Kiri does not know"
-msgstr "клавіша або модифікатор, яких Kiri не знає"
+#: tools/niri2kabochon.py:258
+msgid "key or modifier Kabochon does not know"
+msgstr "клавіша або модифікатор, яких Kabochon не знає"
 
-#: tools/niri2kiri.py:501
+#: tools/niri2kabochon.py:501
 msgid "release actions cannot be bound (kglobalaccel gets no key release)"
 msgstr "прив’язки на відпускання клавіші неможливі (kglobalaccel не отримує відпускання клавіші)"
 
-#: tools/niri2kiri.py:1144
-msgid "KWin scripts cannot read files (tools/niri2kiri.py follows includes)"
-msgstr "скрипти KWin не можуть читати файли (tools/niri2kiri.py обробляє include)"
+#: tools/niri2kabochon.py:1144
+msgid "KWin scripts cannot read files (tools/niri2kabochon.py follows includes)"
+msgstr "скрипти KWin не можуть читати файли (tools/niri2kabochon.py обробляє include)"
 
-#: tools/niri2kiri.py:1145
+#: tools/niri2kabochon.py:1145
 msgid "only its layout, background-color, backdrop-color and hot-corners are mapped; the display setup is Plasma's (Display settings)"
 msgstr "відображаються лише layout, background-color, backdrop-color та hot-corners; налаштування екранів — справа Plasma («Параметри екрана»)"
 
-#: tools/niri2kiri.py:1146 tools/niri2kiri.py:1147
+#: tools/niri2kabochon.py:1146 tools/niri2kabochon.py:1147
 msgid "programs start with Plasma's autostart"
 msgstr "програми запускаються автозапуском Plasma"
 
-#: tools/niri2kiri.py:1149
+#: tools/niri2kabochon.py:1149
 msgid "layer-shell surfaces (panels, wallpapers) are Plasma's"
 msgstr "поверхні layer-shell (панелі, шпалери) належать Plasma"
 
-#: tools/niri2kiri.py:1150
+#: tools/niri2kabochon.py:1150
 msgid "niri debug options"
 msgstr "параметри налагодження niri"
 
-#: tools/niri2kiri.py:1151
+#: tools/niri2kabochon.py:1151
 msgid "environment variables belong to Plasma (~/.config/plasma-workspace/env)"
 msgstr "змінні середовища належать Plasma (~/.config/plasma-workspace/env)"
 
-#: tools/niri2kiri.py:1152
+#: tools/niri2kabochon.py:1152
 msgid "the cursor theme is Plasma's"
 msgstr "тема курсора належить Plasma"
 
-#: tools/niri2kiri.py:1153
+#: tools/niri2kabochon.py:1153
 msgid "the clipboard is Klipper's"
 msgstr "буфер обміну — справа Klipper"
 
-#: tools/niri2kiri.py:1154
+#: tools/niri2kabochon.py:1154
 msgid "KWin runs XWayland itself"
 msgstr "XWayland запускає сам KWin"
 
-#: tools/niri2kiri.py:1155
+#: tools/niri2kabochon.py:1155
 msgid "KWin scripts get no switch events"
 msgstr "скрипти KWin не отримують подій перемикачів"
 
-#: tools/niri2kiri.py:1156 tools/niri2kiri.py:1172
+#: tools/niri2kabochon.py:1156 tools/niri2kabochon.py:1172
 msgid "Alt+Tab is KWin's Task Switcher"
 msgstr "Alt+Tab — це перемикач завдань KWin"
 
-#: tools/niri2kiri.py:1157
+#: tools/niri2kabochon.py:1157
 msgid "KWin scripts have no config reload notice"
 msgstr "у скриптів KWin немає сповіщення про перезавантаження конфігурації"
 
-#: tools/niri2kiri.py:1158
-msgid "Plasma's Keyboard settings (tools/niri2kiri.py --input writes them)"
-msgstr "налаштування клавіатури Plasma (їх записує tools/niri2kiri.py --input)"
+#: tools/niri2kabochon.py:1158
+msgid "Plasma's Keyboard settings (tools/niri2kabochon.py --input writes them)"
+msgstr "налаштування клавіатури Plasma (їх записує tools/niri2kabochon.py --input)"
 
-#: tools/niri2kiri.py:1159
-msgid "Plasma's Touchpad settings (tools/niri2kiri.py --input writes them)"
-msgstr "налаштування тачпада Plasma (їх записує tools/niri2kiri.py --input)"
+#: tools/niri2kabochon.py:1159
+msgid "Plasma's Touchpad settings (tools/niri2kabochon.py --input writes them)"
+msgstr "налаштування тачпада Plasma (їх записує tools/niri2kabochon.py --input)"
 
-#: tools/niri2kiri.py:1160 tools/niri2kiri.py:1161 tools/niri2kiri.py:1162
+#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161 tools/niri2kabochon.py:1162
 msgid "Plasma's Mouse settings"
 msgstr "налаштування миші Plasma"
 
-#: tools/niri2kiri.py:1163
+#: tools/niri2kabochon.py:1163
 msgid "Plasma's Touchscreen settings"
 msgstr "налаштування сенсорного екрана Plasma"
 
-#: tools/niri2kiri.py:1164
+#: tools/niri2kabochon.py:1164
 msgid "Plasma's Drawing Tablet settings"
 msgstr "налаштування графічного планшета Plasma"
 
-#: tools/niri2kiri.py:1165
+#: tools/niri2kabochon.py:1165
 msgid "only used when niri runs inside another window"
 msgstr "використовується, лише коли niri працює всередині іншого вікна"
 
-#: tools/niri2kiri.py:1166 tools/niri2kiri.py:1167 tools/niri2kiri.py:1168
+#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167 tools/niri2kabochon.py:1168
 msgid "not configurable yet"
 msgstr "поки не налаштовується"
 
-#: tools/niri2kiri.py:1169
+#: tools/niri2kabochon.py:1169
 msgid "KWin scripts have no config reload notice to animate"
 msgstr "у скриптів KWin немає сповіщення про перезавантаження конфігурації, яке можна було б анімувати"
 
-#: tools/niri2kiri.py:1170
-msgid "Kiri has no exit confirmation dialog"
-msgstr "у Kiri немає вікна підтвердження виходу"
+#: tools/niri2kabochon.py:1170
+msgid "Kabochon has no exit confirmation dialog"
+msgstr "у Kabochon немає вікна підтвердження виходу"
 
-#: tools/niri2kiri.py:1171
+#: tools/niri2kabochon.py:1171
 msgid "the screenshot UI is Spectacle's"
 msgstr "інтерфейс знімків екрана — справа Spectacle"
 
-#: tools/niri2kiri.py:1173
-msgid "Kiri has one layout for all screens"
-msgstr "у Kiri одна розкладка на всі екрани"
+#: tools/niri2kabochon.py:1173
+msgid "Kabochon has one layout for all screens"
+msgstr "у Kabochon одна розкладка на всі екрани"
 
-#: tools/niri2kiri.py:1174
+#: tools/niri2kabochon.py:1174
 msgid "KWin's focus stealing prevention decides"
 msgstr "вирішує захист KWin від перехоплення фокуса"
 
-#: tools/niri2kiri.py:1175
+#: tools/niri2kabochon.py:1175
 msgid "KWin cannot hide a window from screen casts"
 msgstr "KWin не вміє ховати вікно від трансляцій екрана"
 
-#: tools/niri2kiri.py:1176
+#: tools/niri2kabochon.py:1176
 msgid "adaptive sync is set per output in Plasma's Display settings"
 msgstr "адаптивна синхронізація налаштовується для кожного екрана в параметрах екрана Plasma"
 
-#: tools/niri2kiri.py:1177
+#: tools/niri2kabochon.py:1177
 msgid "Plasma's input settings; KWin has no per-window scroll scaling"
 msgstr "вхідні параметри Plasma; у KWin немає масштабування прокручування для окремих вікон"
 
-#: tools/niri2kiri.py:1178
+#: tools/niri2kabochon.py:1178
 msgid "Plasma's input settings"
 msgstr "вхідні параметри Plasma"
 
-#: tools/niri2kiri.py:1179
+#: tools/niri2kabochon.py:1179
 msgid "KWin gives scripts no xdg tiled state"
 msgstr "KWin не передає скриптам стан xdg tiled"
 
-#: tools/niri2kiri.py:1180
+#: tools/niri2kabochon.py:1180
 msgid "the blur effect has no per-window script setting"
 msgstr "у ефекту розмиття немає налаштування для окремих вікон у скрипті"
 
-#: tools/niri2kiri.py:1181
+#: tools/niri2kabochon.py:1181
 msgid "KWin draws popups itself"
 msgstr "спливні вікна малює сам KWin"
 
-#: tools/niri2kiri.py:1191
-msgid "not supported by Kiri"
-msgstr "не підтримується Kiri"
+#: tools/niri2kabochon.py:1191
+msgid "not supported by Kabochon"
+msgstr "не підтримується Kabochon"
 
-#: tools/niri2kiri.py:1298
-msgid "layout/struts: ignored without gaps (Kiri's gaps default is 16, niri's too, so add 'gaps 16' to use them)"
-msgstr "layout/struts: ігнорується без проміжків (типово в Kiri проміжки 16, як і в niri, тож додайте «gaps 16», щоб їх використати)"
+#: tools/niri2kabochon.py:1298
+msgid "layout/struts: ignored without gaps (Kabochon's gaps default is 16, niri's too, so add 'gaps 16' to use them)"
+msgstr "layout/struts: ігнорується без проміжків (типово в Kabochon проміжки 16, як і в niri, тож додайте «gaps 16», щоб їх використати)"
 
-#: tools/niri2kiri.py:1378
+#: tools/niri2kabochon.py:1378
 msgid "workspace blocks: open-on-output is not mapped (the names are)"
 msgstr "workspace blocks: open-on-output не відображається (назви відображаються)"
 
-#: tools/niri2kiri.py:1500
-msgid "could not read Kiri's default windowRules, yours replace them"
-msgstr "не вдалося прочитати типові windowRules Kiri, ваші замінюють їх"
+#: tools/niri2kabochon.py:1500
+msgid "could not read Kabochon's default windowRules, yours replace them"
+msgstr "не вдалося прочитати типові windowRules Kabochon, ваші замінюють їх"

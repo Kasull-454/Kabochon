@@ -47,7 +47,7 @@
             // a relayout while the keyboard is up
             qtMock.fireShortcut("focus-right");
             qtMock.fireShortcut("focus-left");
-            Assert.assert(keyboard.shrinks() < 10, { message: "Kiri and KWin do not fight over the window: " + keyboard.shrinks() });
+            Assert.assert(keyboard.shrinks() < 10, { message: "Kabochon and KWin do not fight over the window: " + keyboard.shrinks() });
             keyboard.close(restores);
             Assert.equalRects(client.getFrameGeometryCopy(), before, { message: "the whole height again" });
             qtMock.fireShortcut("focus-right");

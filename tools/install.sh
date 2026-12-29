@@ -1,38 +1,38 @@
 #!/bin/sh
-# Installs or updates Kiri on this machine. Run it from the extracted release (kiri_X.tar.gz) or a git checkout:
+# Installs or updates Kabochon on this machine. Run it from the extracted release (kabochon_X.tar.gz) or a git checkout:
 #   ./install.sh
 # It builds the compiled KWin effects against the KWin you have installed (so run it again after a KWin
-# update), installs the Kiri script for your user (and the kiri_animations effect if the build fails) and the
-# kiri-mode switch (Meta+Ctrl+Shift+K), and starts in Kiri mode. Plasma's own settings stay as they are in kwinrc.
-# If the build fails, Kiri still works: it draws its rings itself.
+# update), installs the Kabochon script for your user (and the kabochon_animations effect if the build fails) and the
+# kabochon-mode switch (Meta+Ctrl+Shift+K), and starts in Kabochon mode. Plasma's own settings stay as they are in kwinrc.
+# If the build fails, Kabochon still works: it draws its rings itself.
 # The effects go into ~/.local/lib/qt6/plugins on every distro and are made visible to KWin with QT_PLUGIN_PATH (a new
-# login is needed once), so Kiri can rebuild them without sudo when KWin changes. sudo is only used to install the build
+# login is needed once), so Kabochon can rebuild them without sudo when KWin changes. sudo is only used to install the build
 # packages and to remove effects an older install put into the system plugin folder.
 # On atomic distros (Kinoite, Bazzite, Aurora, Kalpa, KDE Linux; /usr is read-only) no sudo is needed at all: the
-# effects are built in a toolbox/distrobox container called kiri-build.
-# It also installs kiri-update (daily release check, rebuild of the effects after a KWin update; kiri-update off stops it)
-# and asks whether to turn it on, and adds ~/.local/bin to the session's PATH so every shell finds kiri-mode and kiri-update.
+# effects are built in a toolbox/distrobox container called kabochon-build.
+# It also installs kabochon-update (daily release check, rebuild of the effects after a KWin update; kabochon-update off stops it)
+# and asks whether to turn it on, and adds ~/.local/bin to the session's PATH so every shell finds kabochon-mode and kabochon-update.
 # It lists what it is going to do and asks first, and asks to log out at the end when KWin needs a new session.
 #   ./install.sh --no-build    skip the compiled effects
 #   ./install.sh --yes         no questions (automatic updates stay as they were: on for a first install)
 #   ./install.sh --updates / --no-updates   turn automatic updates on / off without asking
-#   ./install.sh --no-sudo     never use sudo; exit 4 if it would be needed (what kiri-update runs)
-#   ./install.sh --effects-only   only rebuild the effects for the current KWin (what kiri-update runs after a KWin update)
-# On NixOS it only points to the flake (README, "NixOS"). KIRI_SKIP_SYSTEM_CHECKS=1 builds there by hand anyway, inside
+#   ./install.sh --no-sudo     never use sudo; exit 4 if it would be needed (what kabochon-update runs)
+#   ./install.sh --effects-only   only rebuild the effects for the current KWin (what kabochon-update runs after a KWin update)
+# On NixOS it only points to the flake (README, "NixOS"). KABOCHON_SKIP_SYSTEM_CHECKS=1 builds there by hand anyway, inside
 # nix develop (or nix-shell) in a git checkout after make package: no /usr checks, the effects and shaders go under
-# ~/.local and kiri-update is left out (KIRI_NIXOS=1 or 0 overrides the NixOS guess).
+# ~/.local and kabochon-update is left out (KABOCHON_NIXOS=1 or 0 overrides the NixOS guess).
 set -e
 
 nixos=false
-case ${KIRI_NIXOS:-auto} in
+case ${KABOCHON_NIXOS:-auto} in
     1) nixos=true ;;
     0) ;;
     *) { [ -e /etc/NIXOS ] || [ -e /run/current-system ]; } && nixos=true ;;
 esac
-if $nixos && [ "${KIRI_SKIP_SYSTEM_CHECKS:-}" != 1 ]; then
-    echo "install.sh: this is NixOS, where Kiri is installed from its flake: it builds the effects against your KWin"
-    echo "and again after every KWin update. See https://github.com/SeniorMatt/kiri#nixos"
-    echo "To build it by hand anyway (in nix develop in a git checkout, after make package): KIRI_SKIP_SYSTEM_CHECKS=1 ./install.sh"
+if $nixos && [ "${KABOCHON_SKIP_SYSTEM_CHECKS:-}" != 1 ]; then
+    echo "install.sh: this is NixOS, where Kabochon is installed from its flake: it builds the effects against your KWin"
+    echo "and again after every KWin update. See https://github.com/Kasull-454/Kabochon#nixos"
+    echo "To build it by hand anyway (in nix develop in a git checkout, after make package): KABOCHON_SKIP_SYSTEM_CHECKS=1 ./install.sh"
     exit 1
 fi
 
@@ -40,12 +40,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$here
 [ -d "$root/package" ] || root=$(dirname "$here")
 
-# the version this install shows (About page, kiri-update, kiri-mode): the metadata.json one, plus +git.<sha> for a git
+# the version this install shows (About page, kabochon-update, kabochon-mode): the metadata.json one, plus +git.<sha> for a git
 # checkout that is not exactly the release tag (the tracked metadata.json only changes when a release is made, so a commit
-# after 1.3 would say 1.3). The release copy kept for kiri-update has no .git: it keeps what was stamped into it.
-# kiri-update strips the "+..." part wherever it compares versions.
+# after 1.3 would say 1.3). The release copy kept for kabochon-update has no .git: it keeps what was stamped into it.
+# kabochon-update strips the "+..." part wherever it compares versions.
 # git_build_version ROOT: prints the version
-# KIRI-VERSION-BEGIN
+# KABOCHON-VERSION-BEGIN
 git_build_version() {
     _gv=$(sed -n 's/.*"Version": *"\([^"]*\)".*/\1/p' "$1/package/metadata.json" 2>/dev/null | head -1)
     _gb=${_gv%%+*}
@@ -57,7 +57,7 @@ git_build_version() {
     fi
     printf '%s\n' "$_gv"
 }
-# KIRI-VERSION-END
+# KABOCHON-VERSION-END
 build_version=$(git_build_version "$root")
 # set_script_version FILE: writes build_version into a copy of metadata.json (never into the tracked one)
 set_script_version() {
@@ -68,8 +68,8 @@ set_script_version() {
 # GitHub's "Source code" downloads and git clones don't have the built script, settings or settings page
 for f in contents/code/main.js contents/config/main.xml contents/ui/config.ui; do
     if [ ! -f "$root/package/$f" ]; then
-        echo "install.sh: this is Kiri's source code, not a release (package/$f is missing)." >&2
-        echo "Download kiri_<version>.tar.gz from https://github.com/SeniorMatt/kiri/releases (not \"Source code\")," >&2
+        echo "install.sh: this is Kabochon's source code, not a release (package/$f is missing)." >&2
+        echo "Download kabochon_<version>.tar.gz from https://github.com/Kasull-454/Kabochon/releases (not \"Source code\")," >&2
         echo "or build it first with: make package" >&2
         exit 1
     fi
@@ -110,7 +110,7 @@ if $bar; then
     case $cols in ''|*[!0-9]*|0) cols=80 ;; esac
 fi
 barw=20
-builddir=${XDG_CACHE_HOME:-$HOME/.cache}/kiri-build
+builddir=${XDG_CACHE_HOME:-$HOME/.cache}/kabochon-build
 log=$builddir/log.txt
 
 bar_clear() { if $bar; then printf '\r\033[K'; fi; return 0; }
@@ -148,8 +148,8 @@ q() { if $bar; then "$@" >>"$log" 2>&1; else "$@"; fi; }
 # qx COMMAND: q, and stop with the end of the log if it fails
 qx() { rc=0; q "$@" || rc=$?; if [ $rc -ne 0 ]; then fail_log; exit $rc; fi; return 0; }
 # run_build ON COMMAND...: runs COMMAND with its output in the log. make prints "[ 45%]", ninja "[12/40]": those
-# drive the bar (10..85 %) and the target name is the label. ON=0: only start after a KIRI-PHASE build line (the
-# container script prints KIRI-PHASE deps/configure/build/install lines). Succeeds if COMMAND did.
+# drive the bar (10..85 %) and the target name is the label. ON=0: only start after a KABOCHON-PHASE build line (the
+# container script prints KABOCHON-PHASE deps/configure/build/install lines). Succeeds if COMMAND did.
 run_build() {
     on=$1; shift
     rcf=$builddir/rc
@@ -160,7 +160,7 @@ run_build() {
     } | tee -a "$log" | awk -v on="$on" '
         function emit(p, l,   s) { s = p "|" l; if (s != last) { print s; fflush(); last = s } }
         BEGIN { name = ""; if (on) emit(10, "Building the effects") }
-        /^KIRI-PHASE / {
+        /^KABOCHON-PHASE / {
             on = 0
             if ($2 == "deps") emit(4, "Installing the build packages in the container")
             else if ($2 == "configure") emit(8, "Configuring the build")
@@ -196,9 +196,9 @@ if [ -z "$qdbus" ]; then
 fi
 qd() { if [ -n "$qdbus" ]; then "$qdbus" "$@"; else return 127; fi; }
 
-# atomic distro: /usr is read-only and there is no compiler on the host (KIRI_ATOMIC=1 or 0 overrides the guess)
+# atomic distro: /usr is read-only and there is no compiler on the host (KABOCHON_ATOMIC=1 or 0 overrides the guess)
 atomic=false
-case ${KIRI_ATOMIC:-auto} in
+case ${KABOCHON_ATOMIC:-auto} in
     1) atomic=true ;;
     0) ;;
     *)
@@ -231,7 +231,7 @@ sysplugindir=$plugindir
 plugindir=$HOME/.local/lib/qt6/plugins
 $atomic && SUDO=
 effectdir=$plugindir/kwin/effects/plugins
-# the package a system file belongs to (the AUR's kwin-kiri, a distro package), empty when none: such files are not ours to delete
+# the package a system file belongs to (the AUR's kwin-kabochon, a distro package), empty when none: such files are not ours to delete
 pkg_owner() {
     if command -v pacman >/dev/null 2>&1; then
         pacman -Qqo "$1" 2>/dev/null || true
@@ -244,7 +244,7 @@ pkg_owner() {
 # effects and shaders of an older install in the system folders (removed once, with sudo; two copies would load twice)
 sys_old=
 if ! $atomic && ! $nixos; then
-    sys_old=$(find "$sysplugindir/kwin/effects/plugins" "$sysplugindir/kwin/effects/configs" /usr/lib/qt6/plugins/kwin/effects /usr/lib64/qt6/plugins/kwin/effects /usr/lib/*/qt6/plugins/kwin/effects /usr/share/kwin/shaders /usr/local/share/kwin/shaders \( -name 'kiri_*' -o -name 'kcm_kiri.so' \) 2>/dev/null | sort -u) || sys_old=
+    sys_old=$(find "$sysplugindir/kwin/effects/plugins" "$sysplugindir/kwin/effects/configs" /usr/lib/qt6/plugins/kwin/effects /usr/lib64/qt6/plugins/kwin/effects /usr/lib/*/qt6/plugins/kwin/effects /usr/share/kwin/shaders /usr/local/share/kwin/shaders \( -name 'kabochon_*' -o -name 'kcm_kabochon.so' \) 2>/dev/null | sort -u) || sys_old=
 fi
 sys_pkgs=
 if [ -n "$sys_old" ]; then
@@ -260,13 +260,13 @@ if [ -n "$sys_old" ]; then
     done
     sys_old=$unowned
 fi
-[ -z "$sys_pkgs" ] || echo "install.sh: Kiri's effects are also installed by the package $sys_pkgs; they are left alone, remove the package so the effects don't load twice." >&2
+[ -z "$sys_pkgs" ] || echo "install.sh: Kabochon's effects are also installed by the package $sys_pkgs; they are left alone, remove the package so the effects don't load twice." >&2
 
 # which package manager line installs the build dependencies
 distro=
 [ -r /etc/os-release ] && distro=$(. /etc/os-release; echo "$ID $ID_LIKE")
 dep_hint() {
-    $nixos && { echo "nix develop (or nix-shell) in a git checkout of Kiri, then KIRI_SKIP_SYSTEM_CHECKS=1 ./install.sh"; return; }
+    $nixos && { echo "nix develop (or nix-shell) in a git checkout of Kabochon, then KABOCHON_SKIP_SYSTEM_CHECKS=1 ./install.sh"; return; }
     case " $distro " in
         *" arch "*|*" cachyos "*|*" manjaro "*|*" endeavouros "*)
             echo "sudo pacman -S --needed base-devel cmake extra-cmake-modules kwin libepoxy qt6-base qt6-tools kconfig kconfigwidgets kcmutils kcoreaddons kglobalaccel ki18n kxmlgui kwindowsystem qt6-declarative wayland libdrm vulkan-headers" ;;
@@ -301,7 +301,7 @@ if [ -z "$kwinver" ] && $atomic; then
     kwinver=$({ kwin_wayland --version 2>/dev/null || /usr/bin/kwin_wayland --version 2>/dev/null; } | sed -n 's/^kwin[a-z_]* \([0-9][0-9.]*\).*/\1/p' | head -1)
 fi
 if [ -n "$kwinver" ] && [ "$(printf '%s\n6.6.0\n' "$kwinver" | sort -V | head -1)" != 6.6.0 ]; then
-    echo "KWin $kwinver is older than 6.6 (Plasma 6.6): skipping the compiled effects; Kiri draws its rings itself." >&2
+    echo "KWin $kwinver is older than 6.6 (Plasma 6.6): skipping the compiled effects; Kabochon draws its rings itself." >&2
     build=false
 fi
 
@@ -309,7 +309,7 @@ fi
 # The toolbox container has the distro's KWin (Arch's), never the git KWin of KDE Linux, and an effect built for another KWin
 # is refused by the 153 check; the headers on the host are exactly the running KWin's. Only taken when they say the same version.
 hostbuild=false
-if $atomic && $build && [ -d "$cpp" ] && ! $nixos && [ "${KIRI_HOSTBUILD:-auto}" != 0 ]; then
+if $atomic && $build && [ -d "$cpp" ] && ! $nixos && [ "${KABOCHON_HOSTBUILD:-auto}" != 0 ]; then
     hostver=
     for c in /usr/lib*/cmake/KWin/KWinConfigVersion.cmake /usr/lib/*/cmake/KWin/KWinConfigVersion.cmake; do
         [ -f "$c" ] && { hostver=$(sed -n 's/^set(PACKAGE_VERSION "\(.*\)")/\1/p' "$c" | head -1); break; }
@@ -328,11 +328,11 @@ fi
 # git) that no distro container has (Arch's is 6.8.4 while KDE Linux runs 6.8.80): skip at once instead of after a 1 GB download
 if $atomic && $build && [ -d "$cpp" ] && [ -n "$kwinver" ] && [ "${kwinver##*.}" -ge 80 ] 2>/dev/null &&
     case " $distro " in *" kde-linux "*|*" kdelinux "*|*" arch "*) true ;; *) false ;; esac; then
-    echo "KWin $kwinver is a development build and this system has no headers for it (no container has them either): skipping the compiled effects; Kiri draws its rings itself." >&2
+    echo "KWin $kwinver is a development build and this system has no headers for it (no container has them either): skipping the compiled effects; Kabochon draws its rings itself." >&2
     build=false
 fi
 
-# the KWin the effects are built for, as recorded for kiri-update (the running binary's version, else the headers')
+# the KWin the effects are built for, as recorded for kabochon-update (the running binary's version, else the headers')
 running_kwin() {
     v=$({ kwin_wayland --version 2>/dev/null || /usr/bin/kwin_wayland --version 2>/dev/null; } | sed -n 's/^kwin[a-z_]* \([0-9][0-9.]*\).*/\1/p' | head -1)
     echo "${v:-$kwinver}"
@@ -342,7 +342,7 @@ tty=false
 [ -r /dev/tty ] && (: </dev/tty) 2>/dev/null && tty=true
 
 # the container the effects are built in on atomic distros: toolbox for Fedora-based ones, distrobox for the rest
-box=kiri-build
+box=kabochon-build
 boxtool=
 boximage=
 if $atomic && $build && [ -d "$cpp" ]; then
@@ -361,9 +361,9 @@ fi
 
 missing=
 if $atomic && $build && [ -d "$cpp" ]; then
-    [ -n "$KIRI_BUILD_CMD" ] && boxtool=custom
+    [ -n "$KABOCHON_BUILD_CMD" ] && boxtool=custom
     [ -n "$boxtool" ] || missing="$missing toolbox-or-distrobox"
-    [ -n "$boximage" ] || [ -n "$KIRI_BUILD_CMD" ] || missing="$missing a-known-distro-image"
+    [ -n "$boximage" ] || [ -n "$KABOCHON_BUILD_CMD" ] || missing="$missing a-known-distro-image"
     [ -n "$kwinver" ] || missing="$missing the-KWin-version"
 elif $build && [ -d "$cpp" ] && $nixos; then
     # nothing is in /usr: the nix shell has the build packages; an effect built for another KWin can crash it
@@ -389,49 +389,49 @@ elif $build && [ -d "$cpp" ]; then
     done
 fi
 # effects of an earlier install: KWin keeps the loaded ones until the next login
-old_effects=$(find "$effectdir" -name 'kiri_*.so' 2>/dev/null | head -1)
+old_effects=$(find "$effectdir" -name 'kabochon_*.so' 2>/dev/null | head -1)
 [ -n "$sys_old" ] && old_effects=$sys_old
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 
-# kiri-update runs with --no-sudo: when this install would need sudo it stops before changing anything
+# kabochon-update runs with --no-sudo: when this install would need sudo it stops before changing anything
 if $nosudo && $build && [ -d "$cpp" ] && [ -n "$missing$sys_old" ]; then
     [ -z "$missing" ] || echo "install.sh: needs the build packages (missing:$missing); run install.sh yourself once to install them." >&2
-    [ -z "$sys_old" ] || echo "install.sh: effects of an older Kiri sit in the system folders; run install.sh yourself once to move them (sudo)." >&2
+    [ -z "$sys_old" ] || echo "install.sh: effects of an older Kabochon sit in the system folders; run install.sh yourself once to move them (sudo)." >&2
     exit 4
 fi
 $effects_only && ! $build && exit 0
 
 # ---- what is going to happen ---------------------------------------------------------------------------
-if [ -d "$data/kwin/scripts/kiri" ]; then echo "This updates Kiri. It will:"; else echo "This installs Kiri. It will:"; fi
+if [ -d "$data/kwin/scripts/kabochon" ]; then echo "This updates Kabochon. It will:"; else echo "This installs Kabochon. It will:"; fi
 if $build && [ -d "$cpp" ] && $atomic && [ -z "$missing" ]; then
     boxname=$boxtool
     [ "$boxtool" = custom ] && boxname=build
-    echo "  - build Kiri's effects for your KWin $kwinver inside a $boxname container named $box (about 1 GB download the"
+    echo "  - build Kabochon's effects for your KWin $kwinver inside a $boxname container named $box (about 1 GB download the"
     echo "    first time, kept for later updates; your system is not touched, no sudo) and put them in $plugindir/kwin"
 elif $build && [ -d "$cpp" ] && ! $atomic && { [ -z "$missing" ] || command -v pacman >/dev/null 2>&1; }; then
     [ -n "$missing" ] && echo "  - install the build tools and KWin headers it needs with pacman (sudo)"
-    echo "  - build Kiri's effects (borders, animations, gestures, overview, desktop switch, settings page) for your KWin"
+    echo "  - build Kabochon's effects (borders, animations, gestures, overview, desktop switch, settings page) for your KWin"
     echo "    and put them in $plugindir/kwin (no sudo)"
 elif $build && [ -d "$cpp" ]; then
-    echo "  - skip Kiri's compiled effects, these are missing:$missing"
+    echo "  - skip Kabochon's compiled effects, these are missing:$missing"
 fi
 if $build && [ -d "$cpp" ] && { [ -z "$missing" ] || { ! $atomic && command -v pacman >/dev/null 2>&1; }; }; then
-    [ -n "$sys_old" ] && echo "  - remove the Kiri effects an older install put into the system folders (sudo), so they don't load twice"
-    echo "  - add ~/.config/environment.d/kiri.conf so KWin and System Settings find the effects (needs one new login)"
+    [ -n "$sys_old" ] && echo "  - remove the Kabochon effects an older install put into the system folders (sudo), so they don't load twice"
+    echo "  - add ~/.config/environment.d/kabochon.conf so KWin and System Settings find the effects (needs one new login)"
 fi
-echo "  - install the Kiri KWin script into $data/kwin/scripts/kiri"
-$effects_only || $nixos || echo "  - add kiri-update (daily check for a new Kiri, rebuild of the effects after a KWin update; kiri-update off stops it)"
-echo "  - add the kiri-mode command to ~/.local/bin and a \"Switch Kiri / Plasma\" shortcut (Meta+Ctrl+Shift+K)"
-$effects_only || echo "  - add ~/.local/bin to your session's PATH (~/.config/environment.d/kiri-path.conf), so every shell finds them"
-echo "  - switch to Kiri mode. Your Plasma settings stay as they are; Kiri's own apply only in Kiri mode,"
-echo "    and kiri-mode plasma (or uninstall.sh) brings Plasma's back"
+echo "  - install the Kabochon KWin script into $data/kwin/scripts/kabochon"
+$effects_only || $nixos || echo "  - add kabochon-update (daily check for a new Kabochon, rebuild of the effects after a KWin update; kabochon-update off stops it)"
+echo "  - add the kabochon-mode command to ~/.local/bin and a \"Switch Kabochon / Plasma\" shortcut (Meta+Ctrl+Shift+K)"
+$effects_only || echo "  - add ~/.local/bin to your session's PATH (~/.config/environment.d/kabochon-path.conf), so every shell finds them"
+echo "  - switch to Kabochon mode. Your Plasma settings stay as they are; Kabochon's own apply only in Kabochon mode,"
+echo "    and kabochon-mode plasma (or uninstall.sh) brings Plasma's back"
 if ! $yes && $tty; then
     printf 'Go on? [Y/n] '
     read -r answer </dev/tty || answer=
     case $answer in [nN]*) echo "Nothing changed."; exit 0 ;; esac
     if [ -z "$updates" ] && ! $effects_only; then
-        echo "Automatic updates: once a day kiri-update looks for a new Kiri release and asks before installing it,"
-        echo "and after a KWin update it rebuilds Kiri's effects so they keep working. kiri-update off/on changes it later."
+        echo "Automatic updates: once a day kabochon-update looks for a new Kabochon release and asks before installing it,"
+        echo "and after a KWin update it rebuilds Kabochon's effects so they keep working. kabochon-update off/on changes it later."
         printf 'Turn on automatic updates? [Y/n] '
         read -r answer </dev/tty || answer=
         case $answer in [nN]*) updates=off ;; *) updates=on ;; esac
@@ -441,8 +441,8 @@ echo
 rm -rf "$builddir"
 mkdir -p "$builddir"
 # test hook (tools/test-mode.sh): start from the build tree of an earlier run at the same paths, so only what changed is compiled
-if [ -d "${KIRI_BUILD_SEED:-}" ]; then
-    cp -a "$KIRI_BUILD_SEED/." "$builddir/" && rm -rf "$builddir/old" "$builddir/log.txt" "$builddir/rc"
+if [ -d "${KABOCHON_BUILD_SEED:-}" ]; then
+    cp -a "$KABOCHON_BUILD_SEED/." "$builddir/" && rm -rf "$builddir/old" "$builddir/log.txt" "$builddir/rc"
 fi
 step 2 "Checking the dependencies"
 
@@ -471,9 +471,9 @@ use_plugin_path() {
     envd=${XDG_CONFIG_HOME:-$HOME/.config}/environment.d
     mkdir -p "$envd" "${XDG_CONFIG_HOME:-$HOME/.config}/plasma-workspace/env"
     # shellcheck disable=SC2016
-    printf 'QT_PLUGIN_PATH=%s${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}\n' "$1" >"$envd/kiri.conf"
+    printf 'QT_PLUGIN_PATH=%s${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}\n' "$1" >"$envd/kabochon.conf"
     # shellcheck disable=SC2016
-    printf 'case ":$QT_PLUGIN_PATH:" in *":%s:"*) ;; *) export QT_PLUGIN_PATH="%s${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}" ;; esac\n' "$1" "$1" >"${XDG_CONFIG_HOME:-$HOME/.config}/plasma-workspace/env/kiri.sh"
+    printf 'case ":$QT_PLUGIN_PATH:" in *":%s:"*) ;; *) export QT_PLUGIN_PATH="%s${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}" ;; esac\n' "$1" "$1" >"${XDG_CONFIG_HOME:-$HOME/.config}/plasma-workspace/env/kabochon.sh"
     case ":$QT_PLUGIN_PATH:" in *":$1:"*) ;; *) need_login=true ;; esac
 }
 need_login=false
@@ -491,7 +491,7 @@ box_create() {
         distrobox) distrobox create --yes --name "$box" --image "$boximage" ;;
     esac
 }
-# only ever removes the container called $box (kiri-build), never another one
+# only ever removes the container called $box (kabochon-build), never another one
 box_remove() {
     case $boxtool in
         toolbox) toolbox rm --force "$box" >/dev/null 2>&1 || podman rm -f "$box" >/dev/null 2>&1 || true ;;
@@ -502,12 +502,12 @@ build_in_box() {
     case $boxtool in
         toolbox) boxrun="toolbox run --container $box" ;;
         distrobox) boxrun="distrobox enter --name $box --" ;;
-        custom) boxrun=$KIRI_BUILD_CMD ;;
+        custom) boxrun=$KABOCHON_BUILD_CMD ;;
     esac
     if [ "$boxtool" != custom ]; then
         box_exists || box_create || return 1
         # a container made by an older toolbox ("too old and no longer supported") or a broken one cannot be entered:
-        # recreate kiri-build once; the new one has the same name, so kiri-update finds it later
+        # recreate kabochon-build once; the new one has the same name, so kabochon-update finds it later
         if ! $boxrun true >/dev/null 2>&1; then
             echo "The container $box cannot be entered, recreating it ..."
             box_remove
@@ -524,7 +524,7 @@ family=$1 want=$2 src=$3 bd=$4 plug=$5 hostrel=${6:-}
 ulimit -c 0
 S=sudo
 [ "$(id -u)" = 0 ] && S=
-echo KIRI-PHASE deps
+echo KABOCHON-PHASE deps
 case $family in
     fedora)
         pkgs="cmake gcc-c++ make extra-cmake-modules kdecoration-devel kf6-kconfig-devel kf6-kconfigwidgets-devel kf6-kcmutils-devel kf6-kcoreaddons-devel kf6-kglobalaccel-devel kf6-ki18n-devel kf6-kxmlgui-devel libepoxy-devel libdrm-devel qt6-qtbase-devel qt6-qttools-devel kf6-kpackage"
@@ -557,14 +557,14 @@ for c in /usr/lib*/cmake/KWin/KWinConfigVersion.cmake /usr/lib/*/cmake/KWin/KWin
     [ -f "$c" ] && { have=$(sed -n 's/^set(PACKAGE_VERSION "\(.*\)")/\1/p' "$c" | head -1); break; }
 done
 if [ "$have" != "$want" ]; then
-    echo "KIRI-VERSION-MISMATCH container=$have host=$want"
+    echo "KABOCHON-VERSION-MISMATCH container=$have host=$want"
     exit 3
 fi
-echo KIRI-PHASE configure
+echo KABOCHON-PHASE configure
 cmake -S "$src" -B "$bd" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local" -DKDE_INSTALL_QTPLUGINDIR="$plug"
-echo KIRI-PHASE build
+echo KABOCHON-PHASE build
 cmake --build "$bd" -j "$(nproc)"
-echo KIRI-PHASE install
+echo KABOCHON-PHASE install
 DESTDIR="$bd/stage" cmake --install "$bd"
 BOXSCRIPT
     # shellcheck disable=SC2086
@@ -588,18 +588,18 @@ if $build && [ -d "$cpp" ]; then
         step 88 "Installing the effects"
         if [ -n "$sys_old" ]; then bar_clear; echo "Removing the effects of an older install from the system folders (sudo) ..."; fi
         # let KWin let go of the old plugins before replacing the files
-        for e in kiri_decorations kiri_desktop_switch kiri_motion kiri_swipe kiri_mirror kiri_overview; do
+        for e in kabochon_decorations kabochon_desktop_switch kabochon_motion kabochon_swipe kabochon_mirror kabochon_overview; do
             qd org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect $e >/dev/null 2>&1 || true
         done
         # move the old ones away first (a new file instead of overwriting one KWin may have mapped); they come back if the
         # install fails
         mkdir -p "$builddir/old"
-        for f in "$effectdir"/kiri_*.so "$plugindir/kwin/effects/configs/kcm_kiri.so"; do
+        for f in "$effectdir"/kabochon_*.so "$plugindir/kwin/effects/configs/kcm_kabochon.so"; do
             [ -f "$f" ] && mv -f "$f" "$builddir/old/$(basename "$f")"
         done
         restore_old() {
-            for f in "$builddir"/old/kiri_*.so; do [ -f "$f" ] && mv -f "$f" "$effectdir/"; done
-            [ -f "$builddir/old/kcm_kiri.so" ] && mv -f "$builddir/old/kcm_kiri.so" "$plugindir/kwin/effects/configs/"
+            for f in "$builddir"/old/kabochon_*.so; do [ -f "$f" ] && mv -f "$f" "$effectdir/"; done
+            [ -f "$builddir/old/kcm_kabochon.so" ] && mv -f "$builddir/old/kcm_kabochon.so" "$plugindir/kwin/effects/configs/"
             return 0
         }
         # a failing sudo (no terminal, no rights) must not leave the install half done
@@ -615,25 +615,25 @@ if $build && [ -d "$cpp" ]; then
         use_plugin_path "$plugindir"
         compiled=true
         bar_clear
-        echo "Built and installed the compiled effects (kiri_decorations, kiri_desktop_switch, kiri_motion, kiri_swipe, kiri_mirror, kiri_overview)."
-    elif $atomic && grep -q KIRI-VERSION-MISMATCH "$log"; then
+        echo "Built and installed the compiled effects (kabochon_decorations, kabochon_desktop_switch, kabochon_motion, kabochon_swipe, kabochon_mirror, kabochon_overview)."
+    elif $atomic && grep -q KABOCHON-VERSION-MISMATCH "$log"; then
         bar_clear
         echo "The $boxtool container has $(grep -o 'container=[^ ]*' "$log" | head -1 | cut -d= -f2) but your KWin is $kwinver: an effect built for another KWin can crash it, so none was installed." >&2
-        echo "Kiri still works without the compiled effects (it draws its rings itself). Try again after your system or the container image catches up." >&2
+        echo "Kabochon still works without the compiled effects (it draws its rings itself). Try again after your system or the container image catches up." >&2
     else
         fail_log
-        echo "Building the compiled effects failed ($(grep -m1 -i 'error' "$log" | cut -c1-150)), see $log. Kiri still works without them." >&2
+        echo "Building the compiled effects failed ($(grep -m1 -i 'error' "$log" | cut -c1-150)), see $log. Kabochon still works without them." >&2
     fi
 fi
 
-# what kiri-update compares: the KWin these effects were built for
-statedir=$data/kiri
+# what kabochon-update compares: the KWin these effects were built for
+statedir=$data/kabochon
 mkdir -p "$statedir"
 if $compiled; then
     running_kwin >"$statedir/kwin-version"
     rm -f "$statedir/kwin-failed" "$statedir/effects-off"
 elif $asked_no_build && [ -z "$old_effects" ]; then
-    : >"$statedir/effects-off" # kiri-update leaves the effects alone until a full install builds them
+    : >"$statedir/effects-off" # kabochon-update leaves the effects alone until a full install builds them
 fi
 if $effects_only; then
     bar_clear
@@ -646,101 +646,101 @@ w() { kwriteconfig6 --file kwinrc --group "$1" --key "$2" "$3"; }
 d() { kwriteconfig6 --file kwinrc --group "$1" --key "$2" --delete; }
 
 # ---- the script and the animation effect ---------------------------------------------------------------
-step 92 "Installing the Kiri script"
+step 92 "Installing the Kabochon script"
 kpackagetool6 --type=KWin/Script --upgrade "$root/package" >/dev/null 2>&1 || qx kpackagetool6 --type=KWin/Script --install "$root/package"
 # an upgrade that left the old files (System Settings then still shows the old version on the About page): reinstall
 want_version=$build_version
-have_version=$(sed -n 's/.*"Version": *"\([^"]*\)".*/\1/p' "$data/kwin/scripts/kiri/metadata.json" 2>/dev/null | head -1)
+have_version=$(sed -n 's/.*"Version": *"\([^"]*\)".*/\1/p' "$data/kwin/scripts/kabochon/metadata.json" 2>/dev/null | head -1)
 if [ -n "$want_version" ] && [ "$want_version" != "$have_version" ]; then
-    kpackagetool6 --type=KWin/Script --remove kiri >/dev/null 2>&1 || true
+    kpackagetool6 --type=KWin/Script --remove kabochon >/dev/null 2>&1 || true
     qx kpackagetool6 --type=KWin/Script --install "$root/package"
 fi
 # a git build shows 1.3+git.abc1234 on the About page; only the installed copy gets it
-set_script_version "$data/kwin/scripts/kiri/metadata.json"
+set_script_version "$data/kwin/scripts/kabochon/metadata.json"
 # the settings page with reset buttons is a compiled plugin; without it KWin's generic page shows the same settings
-if [ -f "$data/kwin/scripts/kiri/metadata.json" ]; then
-    if [ ! -f "$plugindir/kwin/effects/configs/kcm_kiri.so" ]; then
-        sed -i 's#kwin/effects/configs/kcm_kiri#kwin/effects/configs/kcm_kwin4_genericscripted#' "$data/kwin/scripts/kiri/metadata.json"
+if [ -f "$data/kwin/scripts/kabochon/metadata.json" ]; then
+    if [ ! -f "$plugindir/kwin/effects/configs/kcm_kabochon.so" ]; then
+        sed -i 's#kwin/effects/configs/kcm_kabochon#kwin/effects/configs/kcm_kwin4_genericscripted#' "$data/kwin/scripts/kabochon/metadata.json"
     else
         # a full path, so System Settings finds the page even before QT_PLUGIN_PATH reaches the session
-        sed -i "s#\"kwin/effects/configs/kcm_kiri\"#\"$plugindir/kwin/effects/configs/kcm_kiri\"#" "$data/kwin/scripts/kiri/metadata.json"
+        sed -i "s#\"kwin/effects/configs/kcm_kabochon\"#\"$plugindir/kwin/effects/configs/kcm_kabochon\"#" "$data/kwin/scripts/kabochon/metadata.json"
     fi
 fi
-# System Settings > KWin Scripts deletes the whole [Script-kiri] group when a script called kiri is removed (the one from
-# the KDE Store too); Kiri keeps a copy in ~/.config/kiri-settings-backup and puts it back when no setting is left
+# System Settings > KWin Scripts deletes the whole [Script-kabochon] group when a script called kabochon is removed (the one from
+# the KDE Store too); Kabochon keeps a copy in ~/.config/kabochon-settings-backup and puts it back when no setting is left
 cfgdir=${XDG_CONFIG_HOME:-$HOME/.config}
-backup=$cfgdir/kiri-settings-backup
-if [ -f "$backup" ] && ! awk '/^\[/{g=($0=="[Script-kiri]");next} g&&/^[^#;]*=/{f=1} END{exit !f}' "$cfgdir/kwinrc" 2>/dev/null; then
-    n=$(awk '/^\[/{g=($0=="[Script-kiri]");next} g&&/^[^#;]*=/{n++} END{print n+0}' "$backup")
+backup=$cfgdir/kabochon-settings-backup
+if [ -f "$backup" ] && ! awk '/^\[/{g=($0=="[Script-kabochon]");next} g&&/^[^#;]*=/{f=1} END{exit !f}' "$cfgdir/kwinrc" 2>/dev/null; then
+    n=$(awk '/^\[/{g=($0=="[Script-kabochon]");next} g&&/^[^#;]*=/{n++} END{print n+0}' "$backup")
     if [ "$n" -gt 0 ]; then
-        { echo; echo "[Script-kiri]"; awk '/^\[/{g=($0=="[Script-kiri]");next} g&&/^[^#;]*=/' "$backup"; } >>"$cfgdir/kwinrc"
-        echo "Restored $n Kiri settings from $backup"
+        { echo; echo "[Script-kabochon]"; awk '/^\[/{g=($0=="[Script-kabochon]");next} g&&/^[^#;]*=/' "$backup"; } >>"$cfgdir/kwinrc"
+        echo "Restored $n Kabochon settings from $backup"
     fi
 fi
 step 94 "Installing the animation effect"
 if $compiled; then
-    # kiri_motion replaces the kiri_animations script effect; with both on every window animates twice, so the
+    # kabochon_motion replaces the kabochon_animations script effect; with both on every window animates twice, so the
     # fallback is not installed at all and doesn't show up in Desktop Effects
-    kpackagetool6 --type=KWin/Effect --remove kiri_animations >/dev/null 2>&1 || true
-    kwriteconfig6 --file kwinrc --group Plugins --key kiri_animationsEnabled --delete
+    kpackagetool6 --type=KWin/Effect --remove kabochon_animations >/dev/null 2>&1 || true
+    kwriteconfig6 --file kwinrc --group Plugins --key kabochon_animationsEnabled --delete
 else
     kpackagetool6 --type=KWin/Effect --upgrade "$effect" >/dev/null 2>&1 || qx kpackagetool6 --type=KWin/Effect --install "$effect"
 fi
 
 step 96 "Writing the settings"
 # 0.10.3: Spectacle is not tiled by default; a saved list of window rules (changed in the settings) gets the rule once
-if [ "$(kreadconfig6 --file kwinrc --group Kiri-install --key spectacleRule)" != done ]; then
-    rules=$(kreadconfig6 --file kwinrc --group Script-kiri --key windowRules)
+if [ "$(kreadconfig6 --file kwinrc --group Kabochon-install --key spectacleRule)" != done ]; then
+    rules=$(kreadconfig6 --file kwinrc --group Script-kabochon --key windowRules)
     if [ -n "$rules" ] && ! printf '%s' "$rules" | grep -qi spectacle; then
         rules=$(printf '%s' "$rules" | sed '0,/\[/s//[\n    {\n        "class": "(org\\\\.kde\\\\.)?spectacle",\n        "tile": false\n    },/')
-        w Script-kiri windowRules "$rules"
+        w Script-kabochon windowRules "$rules"
     fi
-    w Kiri-install spectacleRule done
+    w Kabochon-install spectacleRule done
 fi
 # 1.3: dynamic desktops are on by default; the "off" that 0.10.4 wrote for everyone is removed once, so the default applies
-if [ "$(kreadconfig6 --file kwinrc --group Kiri-install --key dynamicDesktopsOn)" != done ]; then
-    d Script-kiri dynamicDesktops
-    w Kiri-install dynamicDesktopsOn done
+if [ "$(kreadconfig6 --file kwinrc --group Kabochon-install --key dynamicDesktopsOn)" != done ]; then
+    d Script-kabochon dynamicDesktops
+    w Kabochon-install dynamicDesktopsOn done
 fi
 # 1.0: the wheel and mouse button binds are one per line in the settings; a saved list from before is converted once
-binds=$(kreadconfig6 --file kwinrc --group Script-kiri --key pointerBinds)
+binds=$(kreadconfig6 --file kwinrc --group Script-kabochon --key pointerBinds)
 case "$binds" in
-    *\;*) w Script-kiri pointerBinds "$(printf '%s' "$binds" | tr ';' '\n' | sed 's/^ *//; s/ *$//; /^$/d')" ;;
+    *\;*) w Script-kabochon pointerBinds "$(printf '%s' "$binds" | tr ';' '\n' | sed 's/^ *//; s/ *$//; /^$/d')" ;;
 esac
 # ---- 0.10.6: the mode switch -----------------------------------------------------------------------------
-# Up to 0.10.5 install.sh wrote Kiri's choices into kwinrc: Plasma's effects off, the kiri_* effects on, the focus
-# policy, wrap-around and rows. Now kwinrc keeps the user's settings and Kiri mode applies its own at runtime
-# (kiri-mode), so those entries go: Plasma's effects are back at their defaults (we can't know which ones the user
-# had off before Kiri) and the kiri_* effects are no longer switched on in kwinrc, the script loads them.
+# Up to 0.10.5 install.sh wrote Kabochon's choices into kwinrc: Plasma's effects off, the kabochon_* effects on, the focus
+# policy, wrap-around and rows. Now kwinrc keeps the user's settings and Kabochon mode applies its own at runtime
+# (kabochon-mode), so those entries go: Plasma's effects are back at their defaults (we can't know which ones the user
+# had off before Kabochon) and the kabochon_* effects are no longer switched on in kwinrc, the script loads them.
 old_install=false
 for k in effectsEnabled motionEnabled swipeEnabled overviewEnabled decorations010 focusPolicyBefore rollOverBefore; do
-    [ -n "$(kreadconfig6 --file kwinrc --group Kiri-install --key $k)" ] && old_install=true
+    [ -n "$(kreadconfig6 --file kwinrc --group Kabochon-install --key $k)" ] && old_install=true
 done
-if [ "$(kreadconfig6 --file kwinrc --group Kiri-install --key modeSwitch)" != done ]; then
-    if $old_install; then for e in slide overview kwin4_effect_geometry_change fade scale glide maximize kiri_animations kiri_decorations kiri_desktop_switch kiri_motion kiri_swipe kiri_mirror kiri_overview; do
+if [ "$(kreadconfig6 --file kwinrc --group Kabochon-install --key modeSwitch)" != done ]; then
+    if $old_install; then for e in slide overview kwin4_effect_geometry_change fade scale glide maximize kabochon_animations kabochon_decorations kabochon_desktop_switch kabochon_motion kabochon_swipe kabochon_mirror kabochon_overview; do
         d Plugins ${e}Enabled
     done; fi
-    # the values saved by older versions are the user's, now kept in [Kiri-mode]
-    policy=$(kreadconfig6 --file kwinrc --group Kiri-install --key focusPolicyBefore)
+    # the values saved by older versions are the user's, now kept in [Kabochon-mode]
+    policy=$(kreadconfig6 --file kwinrc --group Kabochon-install --key focusPolicyBefore)
     if [ -n "$policy" ]; then
-        w Kiri-mode focusPolicy "$policy"
-        w Kiri-mode focusPolicyApplied ClickToFocus
+        w Kabochon-mode focusPolicy "$policy"
+        w Kabochon-mode focusPolicyApplied ClickToFocus
     fi
-    rollover=$(kreadconfig6 --file kwinrc --group Kiri-install --key rollOverBefore)
+    rollover=$(kreadconfig6 --file kwinrc --group Kabochon-install --key rollOverBefore)
     if [ -n "$rollover" ]; then
-        w Kiri-mode rollOver "$rollover"
-        w Kiri-mode rollOverApplied false
+        w Kabochon-mode rollOver "$rollover"
+        w Kabochon-mode rollOverApplied false
     fi
-    d Kiri-install focusPolicyBefore
-    d Kiri-install rollOverBefore
+    d Kabochon-install focusPolicyBefore
+    d Kabochon-install rollOverBefore
     for k in effectsEnabled motionEnabled swipeEnabled overviewEnabled decorations010; do
-        d Kiri-install $k
+        d Kabochon-install $k
     done
-    w Kiri-install modeSwitch done
+    w Kabochon-install modeSwitch done
 fi
 
 # ---- translations -----------------------------------------------------------------------------------------------------
-# kiri.mo of every language goes to the user's locale folder: KWin's ki18n finds it there for the script (i18nd "kiri"), and
+# kabochon.mo of every language goes to the user's locale folder: KWin's ki18n finds it there for the script (i18nd "kabochon"), and
 # the effects and settings page that use the same domain. A release has them compiled in locale/; a git checkout (after make
 # package) has them too, else they are compiled from po/ when msgfmt is there.
 if ! $effects_only; then
@@ -752,38 +752,38 @@ if ! $effects_only; then
             [ -f "$po" ] || continue
             l=$(basename "$po" .po)
             mkdir -p "$locale_src/$l/LC_MESSAGES"
-            msgfmt -o "$locale_src/$l/LC_MESSAGES/kiri.mo" "$po" 2>/dev/null || true
+            msgfmt -o "$locale_src/$l/LC_MESSAGES/kabochon.mo" "$po" 2>/dev/null || true
         done
     fi
-    for mo in "$locale_src"/*/LC_MESSAGES/kiri.mo; do
+    for mo in "$locale_src"/*/LC_MESSAGES/kabochon.mo; do
         [ -f "$mo" ] || continue
         l=$(basename "$(dirname "$(dirname "$mo")")")
         mkdir -p "$data/locale/$l/LC_MESSAGES"
-        install -m 644 "$mo" "$data/locale/$l/LC_MESSAGES/kiri.mo"
+        install -m 644 "$mo" "$data/locale/$l/LC_MESSAGES/kabochon.mo"
     done
     if [ "$locale_src" != "$root/locale" ]; then rm -rf "$locale_src"; fi
 fi
 
-# ---- the switch: kiri-mode and its shortcut ------------------------------------------------------------------
-step 98 "Adding the kiri-mode command and its shortcut"
+# ---- the switch: kabochon-mode and its shortcut ------------------------------------------------------------------
+step 98 "Adding the kabochon-mode command and its shortcut"
 bin=$HOME/.local/bin
 apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 mkdir -p "$bin" "$apps"
-install -m 755 "$here/kiri-mode" "$bin/kiri-mode" 2>/dev/null || install -m 755 "$root/tools/kiri-mode" "$bin/kiri-mode"
+install -m 755 "$here/kabochon-mode" "$bin/kabochon-mode" 2>/dev/null || install -m 755 "$root/tools/kabochon-mode" "$bin/kabochon-mode"
 # the converter the settings page's "Import niri config..." button runs
-install -m 755 "$here/niri2kiri.py" "$bin/niri2kiri" 2>/dev/null || install -m 755 "$root/tools/niri2kiri.py" "$bin/niri2kiri" 2>/dev/null || true
+install -m 755 "$here/niri2kabochon.py" "$bin/niri2kabochon" 2>/dev/null || install -m 755 "$root/tools/niri2kabochon.py" "$bin/niri2kabochon" 2>/dev/null || true
 # Meta+Ctrl+Shift+K, unless something else already has it (kglobalacceld takes the shortcut from a .desktop file with X-KDE-Shortcuts)
 shortcut=Meta+Ctrl+Shift+K
-if [ ! -f "$apps/kiri-mode.desktop" ] && grep -rqs -- "$shortcut" "${XDG_CONFIG_HOME:-$HOME/.config}/kglobalshortcutsrc"; then
+if [ ! -f "$apps/kabochon-mode.desktop" ] && grep -rqs -- "$shortcut" "${XDG_CONFIG_HOME:-$HOME/.config}/kglobalshortcutsrc"; then
     shortcut=
 fi
-cat >"$apps/kiri-mode.desktop" <<DESKTOP
+cat >"$apps/kabochon-mode.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Switch Kiri / Plasma
-Comment=Switch between Kiri mode and Plasma mode
-Icon=kiri
-Exec="$bin/kiri-mode" toggle
+Name=Switch Kabochon / Plasma
+Comment=Switch between Kabochon mode and Plasma mode
+Icon=kabochon
+Exec="$bin/kabochon-mode" toggle
 Terminal=false
 StartupNotify=false
 Categories=Utility;
@@ -797,21 +797,21 @@ if ! $effects_only; then
     cfg=${XDG_CONFIG_HOME:-$HOME/.config}
     mkdir -p "$cfg/environment.d" "$cfg/plasma-workspace/env"
     # shellcheck disable=SC2016
-    printf 'PATH=%s${PATH:+:$PATH}\n' "$bin" >"$cfg/environment.d/kiri-path.conf"
+    printf 'PATH=%s${PATH:+:$PATH}\n' "$bin" >"$cfg/environment.d/kabochon-path.conf"
     # shellcheck disable=SC2016
-    printf 'case ":$PATH:" in *":%s:"*) ;; *) export PATH="%s${PATH:+:$PATH}" ;; esac\n' "$bin" "$bin" >"$cfg/plasma-workspace/env/kiri-path.sh"
+    printf 'case ":$PATH:" in *":%s:"*) ;; *) export PATH="%s${PATH:+:$PATH}" ;; esac\n' "$bin" "$bin" >"$cfg/plasma-workspace/env/kabochon-path.sh"
 fi
 
-# ---- kiri-update: daily release check, rebuild of the effects after a KWin update ----------------------------------
+# ---- kabochon-update: daily release check, rebuild of the effects after a KWin update ----------------------------------
 # not on NixOS: it can't rebuild outside the nix shell (run this again in it after a KWin update)
 if ! $nixos; then
-step 99 "Adding kiri-update"
+step 99 "Adding kabochon-update"
 # the file of the tarball (next to this script) or of the git checkout (tools/)
 src_file() { if [ -e "$here/$1" ]; then echo "$here/$1"; else echo "$root/tools/$1"; fi; }
-install -m 755 "$(src_file kiri-update)" "$bin/kiri-update"
+install -m 755 "$(src_file kabochon-update)" "$bin/kabochon-update"
 sysd=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
 mkdir -p "$sysd"
-for u in kiri-update.service kiri-update.timer kiri-update-kwin.service kiri-update-login.service kiri-update-gone.service; do
+for u in kabochon-update.service kabochon-update.timer kabochon-update-kwin.service kabochon-update-login.service kabochon-update-gone.service; do
     install -m 644 "$(src_file systemd/$u)" "$sysd/$u"
 done
 # the path unit watches the KWin binary and its plugin folder, wherever this distro keeps them
@@ -821,25 +821,25 @@ for c in "$(command -v kwin_wayland 2>/dev/null)" /usr/bin/kwin_wayland "$sysplu
     printf '%s' "$watch" | grep -qxF "PathChanged=$c" || watch="${watch}PathChanged=$c
 "
 done
-cat >"$sysd/kiri-update-kwin.path" <<UNIT
+cat >"$sysd/kabochon-update-kwin.path" <<UNIT
 [Unit]
-Description=Rebuild Kiri's effects after a KWin update
+Description=Rebuild Kabochon's effects after a KWin update
 
 [Path]
-${watch}Unit=kiri-update-kwin.service
+${watch}Unit=kabochon-update-kwin.service
 
 [Install]
 WantedBy=default.target
 UNIT
 # System Settings > KWin Scripts and the KDE Store's "Get New" page remove only the script folder: this unit notices when
-# it is gone and runs uninstall.sh for the rest (kiri-update gone). It does not depend on the automatic updates being on.
-cat >"$sysd/kiri-update-gone.path" <<UNIT
+# it is gone and runs uninstall.sh for the rest (kabochon-update gone). It does not depend on the automatic updates being on.
+cat >"$sysd/kabochon-update-gone.path" <<UNIT
 [Unit]
-Description=Remove the rest of Kiri when its script is deleted
+Description=Remove the rest of Kabochon when its script is deleted
 
 [Path]
 PathChanged=$data/kwin/scripts
-Unit=kiri-update-gone.service
+Unit=kabochon-update-gone.service
 
 [Install]
 WantedBy=default.target
@@ -848,15 +848,15 @@ UNIT
 xdg_data=${XDG_DATA_HOME:-$HOME/.local/share}
 xdg_conf=${XDG_CONFIG_HOME:-$HOME/.config}
 mkdir -p "$xdg_data/man/man1" "$xdg_data/bash-completion/completions" "$xdg_data/zsh/site-functions" "$xdg_conf/fish/completions"
-for t in kiri-mode kiri-update niri2kiri; do
+for t in kabochon-mode kabochon-update niri2kabochon; do
     install -m 644 "$(src_file man/$t.1)" "$xdg_data/man/man1/$t.1" 2>/dev/null || true
     [ -x "$bin/$t" ] || continue
-    if [ "$t" = niri2kiri ]; then sub=--completion; else sub=completion; fi
+    if [ "$t" = niri2kabochon ]; then sub=--completion; else sub=completion; fi
     "$bin/$t" $sub bash >"$xdg_data/bash-completion/completions/$t" 2>/dev/null || rm -f "$xdg_data/bash-completion/completions/$t"
     "$bin/$t" $sub zsh >"$xdg_data/zsh/site-functions/_$t" 2>/dev/null || rm -f "$xdg_data/zsh/site-functions/_$t"
     "$bin/$t" $sub fish >"$xdg_conf/fish/completions/$t.fish" 2>/dev/null || rm -f "$xdg_conf/fish/completions/$t.fish"
 done
-# a copy of this release: kiri-update rebuilds the effects from it without downloading anything
+# a copy of this release: kabochon-update rebuilds the effects from it without downloading anything
 version=$build_version
 rel=$statedir/release
 if [ "$root" != "$rel" ] && [ "$here" != "$rel" ]; then
@@ -867,57 +867,57 @@ if [ "$root" != "$rel" ] && [ "$here" != "$rel" ]; then
     rm -rf "$rel.new/effect-cpp/build"
     set_script_version "$rel.new/package/metadata.json"
     cp -r "$(src_file man)" "$rel.new/man" 2>/dev/null || true
-    for f in install.sh uninstall.sh kiri-mode niri2kiri.py kiri-update; do cp "$(src_file "$f")" "$rel.new/$f"; done
-    cp "$sysd"/kiri-update.service "$sysd"/kiri-update.timer "$sysd"/kiri-update-kwin.service "$sysd"/kiri-update-login.service "$sysd"/kiri-update-gone.service "$rel.new/systemd/"
+    for f in install.sh uninstall.sh kabochon-mode niri2kabochon.py kabochon-update; do cp "$(src_file "$f")" "$rel.new/$f"; done
+    cp "$sysd"/kabochon-update.service "$sysd"/kabochon-update.timer "$sysd"/kabochon-update-kwin.service "$sysd"/kabochon-update-login.service "$sysd"/kabochon-update-gone.service "$rel.new/systemd/"
     rm -rf "$rel"
     mv "$rel.new" "$rel"
 fi
 [ -n "$version" ] && echo "$version" >"$statedir/version"
 case $updates in
-    on) "$bin/kiri-update" on >/dev/null 2>&1 || true ;;
-    off) "$bin/kiri-update" off >/dev/null 2>&1 || true ;;
-    *) if [ ! -e "$statedir/updates-off" ]; then "$bin/kiri-update" on >/dev/null 2>&1 || true; fi ;;
+    on) "$bin/kabochon-update" on >/dev/null 2>&1 || true ;;
+    off) "$bin/kabochon-update" off >/dev/null 2>&1 || true ;;
+    *) if [ ! -e "$statedir/updates-off" ]; then "$bin/kabochon-update" on >/dev/null 2>&1 || true; fi ;;
 esac
 if command -v systemctl >/dev/null 2>&1 && systemctl --user list-units >/dev/null 2>&1; then
     systemctl --user daemon-reload >/dev/null 2>&1 || true
-    systemctl --user enable --now kiri-update-gone.path >/dev/null 2>&1 || true
+    systemctl --user enable --now kabochon-update-gone.path >/dev/null 2>&1 || true
 fi
 fi
 
-# ---- start in Kiri mode (settings and effects switch at runtime where KWin allows it) ----------------------------
-step 99 "Starting Kiri mode"
+# ---- start in Kabochon mode (settings and effects switch at runtime where KWin allows it) ----------------------------
+step 99 "Starting Kabochon mode"
 applied=false
 if qd org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1; then
     applied=true
-    for e in kiri_animations kiri_decorations kiri_desktop_switch kiri_motion kiri_swipe kiri_mirror kiri_overview; do
+    for e in kabochon_animations kabochon_decorations kabochon_desktop_switch kabochon_motion kabochon_swipe kabochon_mirror kabochon_overview; do
         qd org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect $e >/dev/null 2>&1 || true
     done
-    # a new version of the script: stop the running one, kiri-mode starts it again
-    qd org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript kiri >/dev/null 2>&1 || true
-    # KWin deletes it a moment later: until then kiri-mode would take it for the running one
+    # a new version of the script: stop the running one, kabochon-mode starts it again
+    qd org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript kabochon >/dev/null 2>&1 || true
+    # KWin deletes it a moment later: until then kabochon-mode would take it for the running one
     for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
-        [ "$(qd org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded kiri 2>/dev/null)" = true ] || break
+        [ "$(qd org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded kabochon 2>/dev/null)" = true ] || break
         sleep 0.1
     done
-    q "$bin/kiri-mode" kiri || true
+    q "$bin/kabochon-mode" kabochon || true
 else
-    w Plugins kiriEnabled true
+    w Plugins kabochonEnabled true
 fi
 
-# the Shortcuts page looks up an icon named after the shortcut group, "kiri"
+# the Shortcuts page looks up an icon named after the shortcut group, "kabochon"
 icons=${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor
 for kwin_icon in /usr/share/icons/breeze/apps/48/kwin.svg /usr/share/icons/hicolor/scalable/apps/kwin.svg; do
     if [ -f "$kwin_icon" ]; then
         mkdir -p "$icons/scalable/apps"
-        ln -sf "$kwin_icon" "$icons/scalable/apps/kiri.svg"
+        ln -sf "$kwin_icon" "$icons/scalable/apps/kabochon.svg"
         break
     fi
 done
-if [ ! -e "$icons/scalable/apps/kiri.svg" ]; then
+if [ ! -e "$icons/scalable/apps/kabochon.svg" ]; then
     kwin_icon=$(find /usr/share/icons/hicolor -name 'kwin.png' 2>/dev/null | sort -V | tail -1)
     if [ -n "$kwin_icon" ]; then
         mkdir -p "$icons/48x48/apps"
-        ln -sf "$kwin_icon" "$icons/48x48/apps/kiri.png"
+        ln -sf "$kwin_icon" "$icons/48x48/apps/kabochon.png"
     fi
 fi
 
@@ -927,21 +927,21 @@ $applied || relogin=true
 $compiled && [ -n "$old_effects" ] && relogin=true
 $need_login && relogin=true
 if $need_login && $compiled; then
-    echo "KWin needs a new login to find the effects in $plugindir. Until then Kiri's settings show KWin's plain page;"
+    echo "KWin needs a new login to find the effects in $plugindir. Until then Kabochon's settings show KWin's plain page;"
     echo "after logging in, run ./install.sh again to get the settings page with the reset buttons."
 fi
 if $nixos && $compiled; then
-    echo "NixOS: KWin finds the effects through QT_PLUGIN_PATH=$plugindir (set in environment.d/kiri.conf and"
-    echo "plasma-workspace/env/kiri.sh of ${XDG_CONFIG_HOME:-$HOME/.config}) and the shaders in $data/kwin/shaders. There is no"
-    echo "kiri-update here: after a KWin update run this again in a nix shell with the new KWin (or use the flake)."
+    echo "NixOS: KWin finds the effects through QT_PLUGIN_PATH=$plugindir (set in environment.d/kabochon.conf and"
+    echo "plasma-workspace/env/kabochon.sh of ${XDG_CONFIG_HOME:-$HOME/.config}) and the shaders in $data/kwin/shaders. There is no"
+    echo "kabochon-update here: after a KWin update run this again in a nix shell with the new KWin (or use the flake)."
 fi
 if $applied; then
-    echo "Kiri installed and running. Switch between Kiri and Plasma with Meta+Ctrl+Shift+K or: kiri-mode toggle"
+    echo "Kabochon installed and running. Switch between Kabochon and Plasma with Meta+Ctrl+Shift+K or: kabochon-mode toggle"
 fi
 # zsh and fish don't add ~/.local/bin to PATH by themselves
 case ":$PATH:" in
     *":$bin:"*) ;;
-    *) echo "Note: terminals find kiri-mode and kiri-update after your next login. Until then run them as $bin/kiri-update." ;;
+    *) echo "Note: terminals find kabochon-mode and kabochon-update after your next login. Until then run them as $bin/kabochon-update." ;;
 esac
 $relogin || exit 0
 if $applied; then

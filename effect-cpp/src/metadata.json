@@ -4,19 +4,19 @@
             { "Name": "Senior Matthew" }
         ],
         "Category": "Window Management",
-        "Description": "Rounds window corners and draws Kiri's focus ring and borders as part of the window, so they follow its animations",
-        "Description[zh_CN]": "将窗口角变圆，并把 Kiri 的焦点环和边框作为窗口的一部分绘制，使其跟随窗口动画",
-        "Description[ru]": "Скругляет углы окон и рисует рамку фокуса и границы Kiri как часть окна, поэтому они следуют за его анимацией",
-        "Description[uk]": "Заокруглює кути вікон і малює рамку фокуса та межі Kiri як частину вікна, тож вони йдуть за його анімацією",
-        "Description[de]": "Rundet Fensterecken ab und zeichnet Kiris Fokusring und Rahmen als Teil des Fensters, damit sie dessen Animationen folgen",
+        "Description": "Rounds window corners and draws Kabochon's focus ring and borders as part of the window, so they follow its animations",
+        "Description[zh_CN]": "将窗口角变圆，并把 Kabochon 的焦点环和边框作为窗口的一部分绘制，使其跟随窗口动画",
+        "Description[ru]": "Скругляет углы окон и рисует рамку фокуса и границы Kabochon как часть окна, поэтому они следуют за его анимацией",
+        "Description[uk]": "Заокруглює кути вікон і малює рамку фокуса та межі Kabochon як частину вікна, тож вони йдуть за його анімацією",
+        "Description[de]": "Rundet Fensterecken ab und zeichnet Kabochons Fokusring und Rahmen als Teil des Fensters, damit sie dessen Animationen folgen",
         "EnabledByDefault": false,
         "License": "GPL-3.0",
-        "Name": "Kiri decorations",
-        "Name[zh_CN]": "Kiri 窗口装饰",
-        "Name[ru]": "Kiri: оформление окон",
-        "Name[uk]": "Kiri: оформлення вікон",
-        "Name[de]": "Kiri-Fensterdekoration",
+        "Name": "Kabochon decorations",
+        "Name[zh_CN]": "Kabochon 窗口装饰",
+        "Name[ru]": "Kabochon: оформление окон",
+        "Name[uk]": "Kabochon: оформлення вікон",
+        "Name[de]": "Kabochon-Fensterdekoration",
         "Version": "1.6",
-        "Website": "https://github.com/SeniorMatt/kiri"
+        "Website": "https://github.com/Kasull-454/Kabochon"
     }
 }

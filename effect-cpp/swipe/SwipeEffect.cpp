@@ -1,8 +1,8 @@
 /*
-    Kiri touchpad swipe. License: GPL-3.0-or-later.
+    Kabochon touchpad swipe. License: GPL-3.0-or-later.
 */
 #include "SwipeEffect.h"
-#include "KiriPark.h"
+#include "KabochonPark.h"
 
 #include "input.h"
 #include "input_event.h"
@@ -27,7 +27,7 @@
 #include <effect/effecthandler.h>
 #include <effect/effectwindow.h>
 
-#include "KiriDBus.h"
+#include "KabochonDBus.h"
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QJsonArray>
@@ -41,14 +41,14 @@
 #include <limits>
 #include <cmath>
 
-Q_LOGGING_CATEGORY(KIRI_SWIPE, "kiri.swipe", QtWarningMsg)
+Q_LOGGING_CATEGORY(KABOCHON_SWIPE, "kabochon.swipe", QtWarningMsg)
 
 namespace KWin
 {
 
 // niri: "Threshold copied from GNOME Shell."
 static constexpr double AxisLockDistance = 16.0;
-// kiri_decorations paints a parked full-screen X11 window (see its setParkedPositions) somewhere else than its real
+// kabochon_decorations paints a parked full-screen X11 window (see its setParkedPositions) somewhere else than its real
 // place and
 // publishes the offset as window data; the swipe moves the window from where it is painted
 static constexpr int ParkedOffsetRole = 0x4B495250;
@@ -57,22 +57,22 @@ static double paintedX(const EffectWindow *w)
     const QVariant offset = w->data(ParkedOffsetRole);
     return w->frameGeometry().x() + (offset.isValid() ? offset.toPointF().x() : 0.0);
 }
-// The script moves a column it parks below the screens sideways too, to keep it below its own output (KiriPark.h). Where
+// The script moves a column it parks below the screens sideways too, to keep it below its own output (KabochonPark.h). Where
 // the window is in the strip is what the view scrolls and what the layout moves; where it is painted from stays its frame.
 static double frameStripX(const EffectWindow *w)
 {
-    return w->frameGeometry().x() - KiriPark::parkShift(w->frameGeometry()).x();
+    return w->frameGeometry().x() - KabochonPark::parkShift(w->frameGeometry()).x();
 }
 static double stripX(const EffectWindow *w)
 {
-    return paintedX(w) - KiriPark::parkShift(w->frameGeometry()).x();
+    return paintedX(w) - KabochonPark::parkShift(w->frameGeometry()).x();
 }
 // how far a window is painted from its frame when the swipe has no say over it: not at all, but a parked one belongs to
 // its place in the strip, out of view, and not to the frame the script moved sideways, which can be in the middle of the
 // screen once the window is painted at its height in view (issue 183)
 static double restOffset(const EffectWindow *w)
 {
-    return -KiriPark::parkShift(w->frameGeometry()).x();
+    return -KabochonPark::parkShift(w->frameGeometry()).x();
 }
 // the release has to arrive from the script within this, or the picture is dropped
 static constexpr double HeldTimeout = 0.5;
@@ -88,11 +88,11 @@ static double catchUpTime()
     return CatchUpSeconds * NiriAnim::gestureTimeFactor();
 }
 
-// the windows' moves in the next moments are the gesture's (kiri_motion plays them on the gestures' clock, whatever the
+// the windows' moves in the next moments are the gesture's (kabochon_motion plays them on the gestures' clock, whatever the
 // animation settings say): the property holds the time they last count until, in ms since the epoch
 void SwipeEffect::markGestureRelayout()
 {
-    effects->setProperty("kiriGestureUntil", qint64(QDateTime::currentMSecsSinceEpoch() + 1500));
+    effects->setProperty("kabochonGestureUntil", qint64(QDateTime::currentMSecsSinceEpoch() + 1500));
 }
 
 static QString plainId(const QString &id)
@@ -156,7 +156,7 @@ private:
     SwipeEffect *m_effect;
 };
 
-// The swipes of the discrete binds (kiri_swipe runs those itself): KWin's own gesture on the same fingers must not also
+// The swipes of the discrete binds (kabochon_swipe runs those itself): KWin's own gesture on the same fingers must not also
 // fire, so the filter sits before KWin's GlobalShortcut filter (TabBox is the weight just below it) and consumes them.
 // The direction is not known at the start: the filter holds the swipe back (the effect's spy part counts 16 units, like
 // niri) and then either consumes it or replays what it held to the filters behind it, so a swipe of another direction,
@@ -213,7 +213,7 @@ bool SwipeEffect::filterSwipe(int kind, const QPointF &delta, std::chrono::micro
         return false;
     }
     bool consumed = false;
-    const KiriGestures::Settings &binds = NiriAnim::gestures();
+    const KabochonGestures::Settings &binds = NiriAnim::gestures();
     if (kind != 0 && m_swipeSwallowed) {
         // the rest of a touch that already ended a gesture of ours: nothing of it runs, nothing of it reaches KWin
         m_swipeSwallowed = kind < 2;
@@ -223,12 +223,12 @@ bool SwipeEffect::filterSwipe(int kind, const QPointF &delta, std::chrono::micro
     if (kind == 0) {
         m_hold = Hold::None;
         m_held.clear();
-        m_swipeSwallowed = KiriGestures::swallowsGesture(fingers);
+        m_swipeSwallowed = KabochonGestures::swallowsGesture(fingers);
         if (m_swipeSwallowed) {
             m_dbgConsumed.append(true);
             return true;
         }
-        if (KiriGestures::hasDiscrete(binds.binds, fingers, m_mods)) {
+        if (KabochonGestures::hasDiscrete(binds.binds, fingers, m_mods)) {
             m_hold = Hold::Holding;
             m_heldFingers = fingers;
             m_heldTime = time;
@@ -280,12 +280,12 @@ bool SwipeEffect::filterPinch(int kind, double scale, double angle, const QPoint
     if (kind == 0) {
         m_pinchHold = Hold::None;
         m_heldPinch.clear();
-        m_pinchSwallowed = KiriGestures::swallowsGesture(fingers);
+        m_pinchSwallowed = KabochonGestures::swallowsGesture(fingers);
         if (m_pinchSwallowed) {
             m_dbgConsumed.append(true);
             return true;
         }
-        if (KiriGestures::hasPinch(NiriAnim::gestures().binds, fingers, m_mods)) {
+        if (KabochonGestures::hasPinch(NiriAnim::gestures().binds, fingers, m_mods)) {
             m_pinchHold = Hold::Holding;
             m_heldFingers = fingers;
             m_heldTime = time;
@@ -337,8 +337,8 @@ static constexpr double PinchLock = 0.03;
 void SwipeEffect::pinchGestureBegin(PointerPinchGestureBeginEvent *event)
 {
     // a gesture done while Meta is held must not open the launcher when Meta is let go (KWin only cancels that for keys and buttons)
-    KiriModifierOnly::cancel();
-    if (KiriGestures::swallowsGesture(event->fingerCount)) {
+    KabochonModifierOnly::cancel();
+    if (KabochonGestures::swallowsGesture(event->fingerCount)) {
         m_pinchPhase = PinchPhase::Idle;
         m_pinchBind.reset();
         return;
@@ -350,7 +350,7 @@ void SwipeEffect::pinchGestureBegin(PointerPinchGestureBeginEvent *event)
     m_pinchBind.reset();
     m_pinchScale = 1.0;
     m_pinchFingers = event->fingerCount;
-    m_pinchPhase = KiriGestures::hasPinch(NiriAnim::gestures().binds, event->fingerCount, m_mods) ? PinchPhase::Pending : PinchPhase::Idle;
+    m_pinchPhase = KabochonGestures::hasPinch(NiriAnim::gestures().binds, event->fingerCount, m_mods) ? PinchPhase::Pending : PinchPhase::Idle;
 }
 
 void SwipeEffect::pinchGestureUpdate(PointerPinchGestureUpdateEvent *event)
@@ -358,7 +358,7 @@ void SwipeEffect::pinchGestureUpdate(PointerPinchGestureUpdateEvent *event)
     m_pinchScale = event->scale;
     if (m_pinchPhase == PinchPhase::Pending && std::abs(event->scale - 1.0) >= PinchLock) {
         const bool in = event->scale < 1.0;
-        const KiriGestures::Bind *bind = KiriGestures::findPinch(NiriAnim::gestures().binds, m_pinchFingers, m_mods, in);
+        const KabochonGestures::Bind *bind = KabochonGestures::findPinch(NiriAnim::gestures().binds, m_pinchFingers, m_mods, in);
         if (bind) {
             m_pinchBind = *bind;
             m_pinchPhase = PinchPhase::Locked;
@@ -375,7 +375,7 @@ void SwipeEffect::pinchGestureUpdate(PointerPinchGestureUpdateEvent *event)
         }
     }
     if (m_pinchPhase == PinchPhase::Locked && m_pinchBind) {
-        const double p = KiriGestures::pinchProgress(m_pinchBind->trigger == KiriGestures::Trigger::PinchIn, event->scale, NiriAnim::gestures().threshold);
+        const double p = KabochonGestures::pinchProgress(m_pinchBind->trigger == KabochonGestures::Trigger::PinchIn, event->scale, NiriAnim::gestures().threshold);
         m_dbgEvents++;
         if (!m_pinchBind->immediate) {
             liveUpdate(p, event->time);
@@ -389,9 +389,9 @@ void SwipeEffect::pinchGestureUpdate(PointerPinchGestureUpdateEvent *event)
 
 void SwipeEffect::pinchGestureEnd(PointerPinchGestureEndEvent *event)
 {
-    KiriModifierOnly::cancel();
+    KabochonModifierOnly::cancel();
     if (m_pinchPhase == PinchPhase::Locked) {
-        KiriGestures::markGestureEnd(m_pinchFingers);
+        KabochonGestures::markGestureEnd(m_pinchFingers);
     }
     if (m_pinchPhase == PinchPhase::Locked && m_pinchBind && !m_pinchBind->immediate) {
         liveEnd(false, event->time);
@@ -404,7 +404,7 @@ void SwipeEffect::pinchGestureEnd(PointerPinchGestureEndEvent *event)
 void SwipeEffect::pinchGestureCancelled(PointerPinchGestureCancelEvent *event)
 {
     if (m_pinchPhase == PinchPhase::Locked) {
-        KiriGestures::markGestureEnd(m_pinchFingers);
+        KabochonGestures::markGestureEnd(m_pinchFingers);
     }
     if (m_pinchPhase == PinchPhase::Locked && m_pinchBind && !m_pinchBind->immediate) {
         liveEnd(true, event->time);
@@ -429,9 +429,9 @@ void SwipeEffect::replayHeld()
 
 SwipeEffect::SwipeEffect()
 {
-    KiriDBus::registerObject(QStringLiteral("/KiriSwipe"), this);
-    // kiri_overview asks where the picture is (viewState) so that its strip moves with the very same motion
-    effects->setProperty("kiriSwipeObject", QVariant::fromValue<QObject *>(this));
+    KabochonDBus::registerObject(QStringLiteral("/KabochonSwipe"), this);
+    // kabochon_overview asks where the picture is (viewState) so that its strip moves with the very same motion
+    effects->setProperty("kabochonSwipeObject", QVariant::fromValue<QObject *>(this));
     m_animWatch = NiriAnim::watch(this, [this] { animSettingsChanged(); });
     input()->installInputEventSpy(this);
     m_filter = std::make_unique<PointerFilter>(this);
@@ -523,11 +523,11 @@ void SwipeEffect::checkRelayout()
 SwipeEffect::~SwipeEffect()
 {
     if (m_visual != Visual::Off) {
-        effects->setProperty("kiriSwipeVisual", false);
-        effects->setProperty("kiriSwipeSettling", false);
+        effects->setProperty("kabochonSwipeVisual", false);
+        effects->setProperty("kabochonSwipeSettling", false);
         effects->addRepaintFull();
     }
-    effects->setProperty("kiriSwipeObject", QVariant());
+    effects->setProperty("kabochonSwipeObject", QVariant());
     input()->uninstallInputEventSpy(this);
     input()->uninstallInputEventFilter(m_filter.get());
     input()->uninstallInputEventFilter(m_gestureFilter.get());
@@ -535,7 +535,7 @@ SwipeEffect::~SwipeEffect()
     if (m_touch == Touch::Swiping) {
         touchSwipe(3, QPointF(), std::chrono::microseconds(0)); // do not leave the strip or overview mid-gesture
     }
-    KiriDBus::unregisterObject(QStringLiteral("/KiriSwipe"), this);
+    KabochonDBus::unregisterObject(QStringLiteral("/KabochonSwipe"), this);
 }
 
 void SwipeEffect::reconfigure(ReconfigureFlags)
@@ -571,8 +571,8 @@ bool SwipeEffect::supported()
 
 void SwipeEffect::swipeGestureBegin(PointerSwipeGestureBeginEvent *event)
 {
-    KiriModifierOnly::cancel();
-    if (KiriGestures::swallowsGesture(event->fingerCount)) {
+    KabochonModifierOnly::cancel();
+    if (KabochonGestures::swallowsGesture(event->fingerCount)) {
         // the rest of a touch that just ended a gesture of ours (a finger lifted early, libinput cancelled the swipe and
         // began another with the fingers left): not a gesture of its own; the filter consumes it. The swipe that was just
         // cancelled keeps its end for the script (it is not polled yet: cancel and begin come in one go), with the action it
@@ -596,17 +596,17 @@ void SwipeEffect::swipeGestureBegin(PointerSwipeGestureBeginEvent *event)
     if (m_heldButton != Qt::NoButton) {
         m_heldUsed = true;
     }
-    // the other kiri effects (the desktop switch) read the modifiers of this swipe from here
-    QCoreApplication::instance()->setProperty("kiriGestureMods", int(m_mods));
+    // the other kabochon effects (the desktop switch) read the modifiers of this swipe from here
+    QCoreApplication::instance()->setProperty("kabochonGestureMods", int(m_mods));
     m_action = Action::None;
     m_bind.reset();
     m_dbgEvents = 0;
     // a finger count without a bind is left alone (the script registers no handler for it either)
-    const QList<KiriGestures::Bind> &binds = NiriAnim::gestures().binds;
-    const bool wanted = KiriGestures::hasKind(binds, event->fingerCount, KiriGestures::Kind::ViewScroll)
-        || KiriGestures::hasKind(binds, event->fingerCount, KiriGestures::Kind::Overview)
-        || KiriGestures::hasKind(binds, event->fingerCount, KiriGestures::Kind::WindowDrag)
-        || KiriGestures::hasDiscrete(binds, event->fingerCount, m_mods);
+    const QList<KabochonGestures::Bind> &binds = NiriAnim::gestures().binds;
+    const bool wanted = KabochonGestures::hasKind(binds, event->fingerCount, KabochonGestures::Kind::ViewScroll)
+        || KabochonGestures::hasKind(binds, event->fingerCount, KabochonGestures::Kind::Overview)
+        || KabochonGestures::hasKind(binds, event->fingerCount, KabochonGestures::Kind::WindowDrag)
+        || KabochonGestures::hasDiscrete(binds, event->fingerCount, m_mods);
     if (wanted) {
         m_fingers = event->fingerCount;
         m_phase = Phase::Pending;
@@ -619,7 +619,7 @@ void SwipeEffect::swipeGestureBegin(PointerSwipeGestureBeginEvent *event)
 // the swipe's axis is known: which bind takes it
 void SwipeEffect::lockAction(bool horizontal, bool positive)
 {
-    using namespace KiriGestures;
+    using namespace KabochonGestures;
     m_action = Action::None;
     m_bind.reset();
     const Bind *bind = find(NiriAnim::gestures().binds, m_fingers, m_mods, horizontal, positive);
@@ -646,7 +646,7 @@ void SwipeEffect::lockAction(bool horizontal, bool positive)
             liveStart(*bind);
         }
     }
-    // desktop-switch: kiri_desktop_switch and the script's handlers take it
+    // desktop-switch: kabochon_desktop_switch and the script's handlers take it
 }
 
 void SwipeEffect::discreteStep(std::chrono::microseconds time)
@@ -684,7 +684,7 @@ static constexpr double BumpPixels = 28.0; // a slide with nothing to slide to o
 
 QObject *SwipeEffect::motion() const
 {
-    return effects->property("kiriMotionObject").value<QObject *>();
+    return effects->property("kabochonMotionObject").value<QObject *>();
 }
 
 // the close animation's progress for the gesture's p, with a rubber band beyond the threshold (the slope is continuous there)
@@ -868,15 +868,15 @@ void SwipeEffect::placeOffsets(EffectWindow *active, const QString &action)
     }
 }
 
-// Kiri's window corner radius (kwinrc [Script-kiri] cornerRadius), logical px
-static double kiriCornerRadius()
+// Kabochon's window corner radius (kwinrc [Script-kabochon] cornerRadius), logical px
+static double kabochonCornerRadius()
 {
     KSharedConfig::Ptr config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
     config->reparseConfiguration();
-    return config->group(QStringLiteral("Script-kiri")).readEntry("cornerRadius", 0.0);
+    return config->group(QStringLiteral("Script-kabochon")).readEntry("cornerRadius", 0.0);
 }
 
-void SwipeEffect::liveStart(const KiriGestures::Bind &bind)
+void SwipeEffect::liveStart(const KabochonGestures::Bind &bind)
 {
     m_live.on = true;
     m_live.p = 0.0;
@@ -910,7 +910,7 @@ void SwipeEffect::liveStart(const KiriGestures::Bind &bind)
     m_tile.family = familyOf(active);
     m_tile.since = nowSeconds();
     m_accent = PlasmaAccent::load();
-    m_radius = kiriCornerRadius();
+    m_radius = kabochonCornerRadius();
     m_live.window = active;
     if (action.startsWith(QLatin1String("window-tile-"))) {
         m_tile.kind = Preview::Tile;
@@ -1006,7 +1006,7 @@ void SwipeEffect::liveEnd(bool cancelled, std::chrono::microseconds time)
         const NiriAnim::Spec &spec = *m_tile.spec;
         m_tile.spring = NiriAnim::gestureSpring(spec, value, commit ? 1.0 : 0.0, v);
         // the zone goes on to its full size on a commit, and what has moved off its place (the window's lean, the slide)
-        // springs to nothing while the real change (kiri_motion animates the windows from where they were) carries them to
+        // springs to nothing while the real change (kabochon_motion animates the windows from where they were) carries them to
         // where they belong: the two add up to one continuous motion from where the preview was
         m_tile.lean = NiriAnim::gestureSpring(spec, value, 0.0, v);
         m_tile.state = commit ? Tile::State::Commit : Tile::State::Cancel;
@@ -1209,7 +1209,7 @@ static constexpr double DragGain = 3.3; // pixels per unit of finger travel: one
 // mouse does) takes the tile it is on, in the overview's scale, with its drop targets on the desktop rows
 void SwipeEffect::overviewTouch(const char *phase, const QPointF &delta)
 {
-    if (QObject *overview = effects->property("kiriOverviewObject").value<QObject *>()) {
+    if (QObject *overview = effects->property("kabochonOverviewObject").value<QObject *>()) {
         bool taken = false;
         QMetaObject::invokeMethod(overview, "touchDrag", Qt::DirectConnection, Q_RETURN_ARG(bool, taken), Q_ARG(QString, QString::fromLatin1(phase)), Q_ARG(double, delta.x()),
                                   Q_ARG(double, delta.y()));
@@ -1221,7 +1221,7 @@ void SwipeEffect::startDrag()
 {
     m_drag = DragVis();
     m_dragInOverview = false;
-    if (QObject *overview = effects->property("kiriOverviewObject").value<QObject *>()) {
+    if (QObject *overview = effects->property("kabochonOverviewObject").value<QObject *>()) {
         bool taken = false;
         QMetaObject::invokeMethod(overview, "touchDrag", Qt::DirectConnection, Q_RETURN_ARG(bool, taken), Q_ARG(QString, QStringLiteral("b")), Q_ARG(double, 0.0), Q_ARG(double, 0.0));
         if (taken) {
@@ -1261,7 +1261,7 @@ void SwipeEffect::releaseDrag(bool cancelled)
         m_drag = DragVis();
         return;
     }
-    // from where it is painted now back to its place: the script drops the window (or not) meanwhile, and kiri_motion carries
+    // from where it is painted now back to its place: the script drops the window (or not) meanwhile, and kabochon_motion carries
     // the real change from the old frame, so the offset that is left adds up to one continuous motion
     markGestureRelayout();
     m_drag.releaseOffset = dragOffset(m_drag.window);
@@ -1305,13 +1305,13 @@ void SwipeEffect::runDiscrete(const QString &action)
 
 void SwipeEffect::invokeShortcut(const QString &action)
 {
-    QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"), QStringLiteral("/component/kiri"),
+    QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"), QStringLiteral("/component/kabochon"),
                                                           QStringLiteral("org.kde.kglobalaccel.Component"), QStringLiteral("invokeShortcut"));
     message << action;
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [action](QDBusPendingCallWatcher *w) {
         if (w->isError()) {
-            qCWarning(KIRI_SWIPE) << "gesture bind: invoking" << action << "failed:" << w->error().message();
+            qCWarning(KABOCHON_SWIPE) << "gesture bind: invoking" << action << "failed:" << w->error().message();
         }
         w->deleteLater();
     });
@@ -1370,7 +1370,7 @@ void SwipeEffect::swipeGestureUpdate(PointerSwipeGestureUpdateEvent *event)
         const double dx = m_natural ? -ux : ux; // niri inverts the delta with natural scrolling
         m_queue.append({event->time.count() / 1000.0, dx});
         m_pos += dx;
-        qCDebug(KIRI_SWIPE) << "in" << std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count() << "pos" << m_pos << "shift" << shift();
+        qCDebug(KABOCHON_SWIPE) << "in" << std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count() << "pos" << m_pos << "shift" << shift();
         if (m_visual == Visual::Drag) {
             effects->addRepaintFull();
         }
@@ -1383,7 +1383,7 @@ void SwipeEffect::swipeGestureUpdate(PointerSwipeGestureUpdateEvent *event)
 
 // niri's SpatialMovementGrab for the view: Mod+middle button, then the pointer's travel. Below 8 px nothing happens (the
 // press is not a click either); then a horizontal drag scrolls the view 1:1 with the pointer (the view moves the other
-// way, as the content follows the pointer), a vertical one is the workspace switch (kiri_desktop_switch).
+// way, as the content follows the pointer), a vertical one is the workspace switch (kabochon_desktop_switch).
 void SwipeEffect::pointerButton(PointerButtonEvent *event)
 {
     if (event->button != Qt::MiddleButton) {
@@ -1415,7 +1415,7 @@ void SwipeEffect::pointerButton(PointerButtonEvent *event)
             m_phase = Phase::Idle;
             performClick(); // never got to 8 px: the click that the grab took from Plasma's window actions
         } else {
-            m_phase = Phase::Idle; // never got to 8 px, or went vertical (the workspace switch is kiri_desktop_switch's)
+            m_phase = Phase::Idle; // never got to 8 px, or went vertical (the workspace switch is kabochon_desktop_switch's)
         }
     }
 }
@@ -1465,7 +1465,7 @@ void SwipeEffect::pointerMotion(PointerMotionEvent *event)
             if (m_phase == Phase::Horizontal) {
                 lockVisual();
                 // the script is not polling for a pointer: wake it (it starts the poll timer)
-                QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"), QStringLiteral("/component/kiri"),
+                QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"), QStringLiteral("/component/kabochon"),
                                                                       QStringLiteral("org.kde.kglobalaccel.Component"), QStringLiteral("invokeShortcut"));
                 message << QStringLiteral("view-scroll-pointer");
                 QDBusConnection::sessionBus().asyncCall(message);
@@ -1494,15 +1494,15 @@ Qt::KeyboardModifiers SwipeEffect::currentMods() const
 {
     const Qt::KeyboardModifiers keys = Qt::MetaModifier | Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier;
     if (m_modsOverride) {
-        return *m_modsOverride & (keys | KiriGestures::buttonBits(Qt::LeftButton | Qt::RightButton | Qt::MiddleButton | Qt::BackButton | Qt::ForwardButton));
+        return *m_modsOverride & (keys | KabochonGestures::buttonBits(Qt::LeftButton | Qt::RightButton | Qt::MiddleButton | Qt::BackButton | Qt::ForwardButton));
     }
-    return (input()->keyboardModifiers() & keys) | KiriGestures::buttonBits(m_buttonsDown);
+    return (input()->keyboardModifiers() & keys) | KabochonGestures::buttonBits(m_buttonsDown);
 }
 
 bool SwipeEffect::consumesPointerButton(PointerButtonEvent *event)
 {
     // a mouse button that a gesture bind uses as its modifier ("MouseBack+3+SwipeLeft=focus-left"), like the pointerBinds chords
-    if (!m_replayingButton && (KiriGestures::modifierButtons(NiriAnim::gestures().binds) & event->button)) {
+    if (!m_replayingButton && (KabochonGestures::modifierButtons(NiriAnim::gestures().binds) & event->button)) {
         if (event->state == PointerButtonState::Pressed) {
             m_buttonsDown |= event->button;
             if (m_heldButton == Qt::NoButton || m_heldButton == event->button) {
@@ -1544,7 +1544,7 @@ void SwipeEffect::finish(std::chrono::microseconds time, bool cancelled)
         return;
     }
     if (m_action != Action::None && !m_pointerSwipe) {
-        KiriGestures::markGestureEnd(m_fingers);
+        KabochonGestures::markGestureEnd(m_fingers);
     }
     if (m_action == Action::Discrete) {
         if (m_bind && !m_bind->immediate) {
@@ -1567,7 +1567,7 @@ void SwipeEffect::finish(std::chrono::microseconds time, bool cancelled)
             return;
         }
     }
-    qCDebug(KIRI_SWIPE) << "end" << std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    qCDebug(KABOCHON_SWIPE) << "end" << std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
     // niri ends the view gesture on cancel as well
     m_queue.append({time.count() / 1000.0, 0.0});
     m_ended = true;
@@ -1582,7 +1582,7 @@ void SwipeEffect::finish(std::chrono::microseconds time, bool cancelled)
 
 void SwipeEffect::swipeGestureEnd(PointerSwipeGestureEndEvent *event)
 {
-    KiriModifierOnly::cancel();
+    KabochonModifierOnly::cancel();
     finish(event->time);
 }
 
@@ -1599,7 +1599,7 @@ QString SwipeEffect::snapshot(bool forceEnd) const
     static const char phases[] = {'i', 'p', 'h', 'v'};
     // a: what the script does with it, s view scroll or o overview (a swipe that is not locked yet, or nobody's, is the
     // one the finger count has a bind for)
-    const QList<KiriGestures::Bind> &binds = NiriAnim::gestures().binds;
+    const QList<KabochonGestures::Bind> &binds = NiriAnim::gestures().binds;
     QString action;
     if (m_pointerSwipe || m_action == Action::Scroll) {
         action = QStringLiteral("s");
@@ -1608,8 +1608,8 @@ QString SwipeEffect::snapshot(bool forceEnd) const
     } else if (m_action == Action::Drag) {
         action = m_dragInOverview ? QString() : QStringLiteral("w");
     } else if (m_action == Action::None) {
-        action = KiriGestures::hasKindFor(binds, m_fingers, KiriGestures::Kind::ViewScroll, m_mods) ? QStringLiteral("s")
-            : KiriGestures::hasKindFor(binds, m_fingers, KiriGestures::Kind::Overview, m_mods)      ? QStringLiteral("o")
+        action = KabochonGestures::hasKindFor(binds, m_fingers, KabochonGestures::Kind::ViewScroll, m_mods) ? QStringLiteral("s")
+            : KabochonGestures::hasKindFor(binds, m_fingers, KabochonGestures::Kind::Overview, m_mods)      ? QStringLiteral("o")
                                                                                            : QString();
     }
     QString out = QStringLiteral("{\"id\":%1,\"f\":%4,\"phase\":\"%2\",\"end\":%3,\"c\":%8,\"d0\":%5,\"ptr\":%6,\"a\":\"%7\",\"ev\":[")
@@ -1674,7 +1674,7 @@ bool SwipeEffect::isActive() const
 
 int SwipeEffect::requestedEffectChainPosition() const
 {
-    return 97; // before kiri_motion (98) and kiri_decorations (99), which then see the shifted windows
+    return 97; // before kabochon_motion (98) and kabochon_decorations (99), which then see the shifted windows
 }
 
 // the swipe locked horizontally: remember where the windows are, and where the picture is if it still settles
@@ -1721,7 +1721,7 @@ void SwipeEffect::lockVisual()
     if (m_began) {
         setCatchUp(painted);
     }
-    effects->setProperty("kiriSwipeVisual", true);
+    effects->setProperty("kabochonSwipeVisual", true);
 }
 
 void SwipeEffect::stopVisual()
@@ -1729,14 +1729,14 @@ void SwipeEffect::stopVisual()
     m_visual = Visual::Off;
     if (m_settlingFlag) {
         m_settlingFlag = false;
-        effects->setProperty("kiriSwipeSettling", false);
+        effects->setProperty("kabochonSwipeSettling", false);
     }
     m_g0.clear();
     m_catch.clear();
     m_glide.clear();
     m_seen.clear();
     m_began = false;
-    effects->setProperty("kiriSwipeVisual", false);
+    effects->setProperty("kabochonSwipeVisual", false);
     effects->addRepaintFull();
 }
 
@@ -1782,7 +1782,7 @@ double SwipeEffect::shiftAt(double frameTime) const
 
 bool SwipeEffect::scrolls(EffectWindow *w) const
 {
-    return m_ids.contains(plainId(w->internalId().toString())) || w->caption().startsWith(QLatin1String("kiri-ring-"));
+    return m_ids.contains(plainId(w->internalId().toString())) || w->caption().startsWith(QLatin1String("kabochon-ring-"));
 }
 
 // how far the window has to be painted from its frame: where the swipe says it belongs minus where it is
@@ -1818,7 +1818,7 @@ void SwipeEffect::setCatchUp(const QHash<EffectWindow *, double> &painted)
     }
 }
 
-// a window the script parked below the screens is painted at its height in view, clipped to its output by kiri_decorations
+// a window the script parked below the screens is painted at its height in view, clipped to its output by kabochon_decorations
 double SwipeEffect::parkLift(EffectWindow *w) const
 {
     if (m_park <= 0.0 || !m_g0.contains(w) || !scrolls(w)) {
@@ -1826,7 +1826,7 @@ double SwipeEffect::parkLift(EffectWindow *w) const
     }
     const auto screens = effects->virtualScreenGeometry();
     // (and the rows the sideways move of a parked window put it further down by)
-    return w->frameGeometry().top() >= screens.y() + screens.height() ? m_park + KiriPark::parkShift(w->frameGeometry()).y() : 0.0;
+    return w->frameGeometry().top() >= screens.y() + screens.height() ? m_park + KabochonPark::parkShift(w->frameGeometry()).y() : 0.0;
 }
 
 bool SwipeEffect::command(const QString &json)
@@ -1871,7 +1871,7 @@ bool SwipeEffect::command(const QString &json)
         for (const QJsonValue &v : o.value(QStringLiteral("ids")).toArray()) {
             m_ids.insert(plainId(v.toString()));
         }
-        const bool off = qEnvironmentVariableIsSet("KIRI_SWIPE_NOVISUAL"); // for measuring what the script alone does
+        const bool off = qEnvironmentVariableIsSet("KABOCHON_SWIPE_NOVISUAL"); // for measuring what the script alone does
         m_began = !off;
         m_known = !off;
         m_knownScreen = m_lockScreen;
@@ -1883,7 +1883,7 @@ bool SwipeEffect::command(const QString &json)
             // a window that scrolls now and did not, or the other way round, or another scale: no jump at the hand-over
             setCatchUp(painted);
         }
-        qCDebug(KIRI_SWIPE) << "begin" << m_scale << m_ids.size() << "catch-up" << m_catch.size();
+        qCDebug(KABOCHON_SWIPE) << "begin" << m_scale << m_ids.size() << "catch-up" << m_catch.size();
         effects->addRepaintFull();
         return !off;
     }
@@ -1894,7 +1894,7 @@ bool SwipeEffect::command(const QString &json)
             m_sEnd = shift();
         }
         markGestureRelayout();
-        qCDebug(KIRI_SWIPE) << "release" << std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+        qCDebug(KABOCHON_SWIPE) << "release" << std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
         // niri's horizontal-view-movement (a spring 1.0 / 800 / 0.0001 by default), slowed down or off like niri's clock
         // says
         // (the time factor is KWin's animation speed times niri's slowdown, like for every other animation)
@@ -1919,7 +1919,7 @@ bool SwipeEffect::command(const QString &json)
     return false;
 }
 
-void SwipeEffect::prePaintScreen(ScreenPrePaintData &data KIRI_PT_DECL)
+void SwipeEffect::prePaintScreen(ScreenPrePaintData &data KABOCHON_PT_DECL)
 {
     m_frameTime = nowSeconds();
     if (m_drag.state != DragVis::State::Off) {
@@ -1951,11 +1951,11 @@ void SwipeEffect::prePaintScreen(ScreenPrePaintData &data KIRI_PT_DECL)
         }
     }
     checkRelayout();
-    // kiri_motion animates what the layout changes besides the position (sizes, heights) once the view only settles
+    // kabochon_motion animates what the layout changes besides the position (sizes, heights) once the view only settles
     const bool settling = m_visual == Visual::Settle;
     if (settling != m_settlingFlag) {
         m_settlingFlag = settling;
-        effects->setProperty("kiriSwipeSettling", settling);
+        effects->setProperty("kabochonSwipeSettling", settling);
     }
     if (m_bridgeSince > 0.0 && m_frameTime - m_bridgeSince > BridgeTimeout) {
         // the script did not take this swipe over (Plasma mode, or a swipe it does not scroll): what the last begin said
@@ -1985,20 +1985,20 @@ void SwipeEffect::prePaintScreen(ScreenPrePaintData &data KIRI_PT_DECL)
         data.mask |= PAINT_SCREEN_WITH_TRANSFORMED_WINDOWS;
     }
     if (m_visual != Visual::Off) {
-        if (KIRI_SWIPE().isDebugEnabled()) {
+        if (KABOCHON_SWIPE().isDebugEnabled()) {
             QString line;
             for (auto it = m_g0.cbegin(); it != m_g0.cend(); ++it) {
                 if (scrolls(it.key())) {
                     line += QStringLiteral(" %1=%2/%3").arg(it.key()->caption().left(8)).arg(it.key()->frameGeometry().x() + (m_began ? windowOffset(it.key()) : 0.0), 0, 'f', 0).arg(it.key()->frameGeometry().x(), 0, 'f', 0);
                 }
             }
-            qCDebug(KIRI_SWIPE) << "paint" << std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count() / 1000 << line;
+            qCDebug(KABOCHON_SWIPE) << "paint" << std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count() / 1000 << line;
         }
     }
-    effects->prePaintScreen(data KIRI_PT_ARG);
+    effects->prePaintScreen(data KABOCHON_PT_ARG);
 }
 
-void SwipeEffect::prePaintWindow(RenderView *view, EffectWindow *w, WindowPrePaintData &data KIRI_PT_DECL)
+void SwipeEffect::prePaintWindow(RenderView *view, EffectWindow *w, WindowPrePaintData &data KABOCHON_PT_DECL)
 {
     if (m_drag.state != DragVis::State::Off && dragOffset(w) != QPointF()) {
         data.setTransformed();
@@ -2017,11 +2017,11 @@ void SwipeEffect::prePaintWindow(RenderView *view, EffectWindow *w, WindowPrePai
     if (m_visual != Visual::Off && m_began && (windowOffset(w) != 0.0 || parkLift(w) != 0.0)) {
         data.setTransformed();
     }
-    effects->prePaintWindow(view, w, data KIRI_PT_ARG);
+    effects->prePaintWindow(view, w, data KABOCHON_PT_ARG);
 }
 
 // Applied in paintWindow so that blur effects, which blur in drawWindow, see where the window is painted
-KIRI_PAINT_RET SwipeEffect::paintWindow(const RenderTarget &renderTarget, const RenderViewport &viewport, EffectWindow *w, int mask, const Region &deviceRegion, WindowPaintData &data)
+KABOCHON_PAINT_RET SwipeEffect::paintWindow(const RenderTarget &renderTarget, const RenderViewport &viewport, EffectWindow *w, int mask, const Region &deviceRegion, WindowPaintData &data)
 {
     {
         const QPointF carried = dragOffset(w);
@@ -2055,7 +2055,7 @@ KIRI_PAINT_RET SwipeEffect::paintWindow(const RenderTarget &renderTarget, const 
         data.setXTranslation(data.xTranslation() + windowOffset(w));
         data.setYTranslation(data.yTranslation() - parkLift(w));
     }
-    const bool result = KIRI_CALL(effects->paintWindow(renderTarget, viewport, w, mask, deviceRegion, data));
+    const bool result = KABOCHON_CALL(effects->paintWindow(renderTarget, viewport, w, mask, deviceRegion, data));
     if (m_recording && m_drag.state != DragVis::State::Off && w == m_drag.window) {
         const QPointF o = dragOffset(w);
         const double v = m_drag.state == DragVis::State::Carry ? 1.0 : std::clamp(m_drag.spring.value((m_frameTime - m_drag.since) * m_speed), 0.0, 1.0);
@@ -2065,7 +2065,7 @@ KIRI_PAINT_RET SwipeEffect::paintWindow(const RenderTarget &renderTarget, const 
         const QPointF o = previewOffset(w);
         m_recorded << QStringLiteral("[%1,\"%2\",%3,%4,%5,%6]").arg(m_frameTime, 0, 'f', 4).arg(QLatin1Char(m_tile.state == Tile::State::Drag ? 'd' : (m_tile.state == Tile::State::Commit ? 'c' : 'k'))).arg(tileValue(), 0, 'f', 5).arg(tileLean(), 0, 'f', 5).arg(o.x(), 0, 'f', 2).arg(o.y(), 0, 'f', 2);
     }
-    KIRI_RET(result);
+    KABOCHON_RET(result);
 }
 
 void SwipeEffect::postPaintScreen()
@@ -2216,7 +2216,7 @@ QString SwipeEffect::debugReport(const QString &before)
 QString SwipeEffect::debugRun(bool pinch, int fingers, const QString &spec, int modifiers)
 {
     // a whole synthetic gesture is its own touch: the one before it does not swallow it (the gest hooks keep the real rule)
-    QCoreApplication::instance()->setProperty("kiriGestureEndMs", QVariant());
+    QCoreApplication::instance()->setProperty("kabochonGestureEndMs", QVariant());
     debugProbes(fingers);
     probeHits().clear();
     m_dbgFired.clear();
@@ -2335,13 +2335,13 @@ QPointF SwipeEffect::touchCentroid() const
 // a finger count some bind of ours would take, with the modifiers held now
 bool SwipeEffect::fingersBound(int fingers)
 {
-    const QList<KiriGestures::Bind> &binds = NiriAnim::gestures().binds;
+    const QList<KabochonGestures::Bind> &binds = NiriAnim::gestures().binds;
     m_mods = currentMods();
-    return KiriGestures::hasKind(binds, fingers, KiriGestures::Kind::ViewScroll)
-        || KiriGestures::hasKind(binds, fingers, KiriGestures::Kind::Overview)
-        || KiriGestures::hasKind(binds, fingers, KiriGestures::Kind::DesktopSwitch)
-        || KiriGestures::hasKind(binds, fingers, KiriGestures::Kind::WindowDrag)
-        || KiriGestures::hasDiscrete(binds, fingers, m_mods);
+    return KabochonGestures::hasKind(binds, fingers, KabochonGestures::Kind::ViewScroll)
+        || KabochonGestures::hasKind(binds, fingers, KabochonGestures::Kind::Overview)
+        || KabochonGestures::hasKind(binds, fingers, KabochonGestures::Kind::DesktopSwitch)
+        || KabochonGestures::hasKind(binds, fingers, KabochonGestures::Kind::WindowDrag)
+        || KabochonGestures::hasDiscrete(binds, fingers, m_mods);
 }
 
 // kind: 0 begin, 1 update, 2 end, 3 cancel; the same events libinput's swipe gives, through KWin's own chain

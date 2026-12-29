@@ -1,4 +1,4 @@
-// Kiri's colour values, shared by the effects: niri's CSS colours, or a role of the Plasma colour scheme ("accent",
+// Kabochon's colour values, shared by the effects: niri's CSS colours, or a role of the Plasma colour scheme ("accent",
 // "text 20%") that follows the scheme when it changes.
 #pragma once
 #include "PlasmaAccent.h"
@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace KiriColor
+namespace KabochonColor
 {
 // role name -> its colour in the current colour scheme
 using Palette = QHash<QString, QColor>;

@@ -308,7 +308,7 @@ private:
     double m_from = 0, m_to = 0;
 };
 
-// One animation setting, as Kiri's config keeps it (the text that tools/niri2kiri.py and the importer write):
+// One animation setting, as Kabochon's config keeps it (the text that tools/niri2kabochon.py and the importer write):
 //   "off"
 //   "spring <damping-ratio> <stiffness> <epsilon>"
 //   "<linear|ease-out-quad|ease-out-cubic|ease-out-expo> <duration-ms>"
@@ -428,7 +428,7 @@ struct Spec
 
 // How fast an effect's clock has to run for the time factor (KWin's animation speed times niri's slowdown, 0 when the
 // animations are off): 1 / factor, and so fast that everything is over in the next frame when there is no time at all.
-// (A fallback of 1.0 for "off" once made the drag release of kiri_swipe animate at normal speed.)
+// (A fallback of 1.0 for "off" once made the drag release of kabochon_swipe animate at normal speed.)
 inline double clockSpeed(double timeFactor)
 {
     return timeFactor > 0 ? 1.0 / timeFactor : 1e6;
@@ -439,7 +439,7 @@ struct Config
 {
     bool off = false;       // niri: animations { off }
     double slowdown = 1.0;  // niri: animations { slowdown N }
-    // the touchpad gesture switches of Kiri's settings: a gesture that is off is not taken at all, KWin and tools such as
+    // the touchpad gesture switches of Kabochon's settings: a gesture that is off is not taken at all, KWin and tools such as
     // InputActions get it
     bool gestureScroll = true;        // 3 fingers horizontal
     bool gestureDesktopSwitch = true; // 3 fingers vertical

@@ -67,9 +67,9 @@ class MockWorkspace {
         return this.outputRects.get(output.name) ?? screen;
     }
 
-    // Where a window with this corner is in its strip: the corner itself, or for a column that Kiri parked below the outputs
+    // Where a window with this corner is in its strip: the corner itself, or for a column that Kabochon parked below the outputs
     // the place it was moved away from (Desktop.getParkShift). Worked out the way the effects do it (parkShift in
-    // KiriPark.h), from the outputs alone; y only loses the rows, not the park offset of its output.
+    // KabochonPark.h), from the outputs alone; y only loses the rows, not the park offset of its output.
     public placeInStrip(corner: { x: number, y: number }) {
         const rects = Array.from(this.outputRects.values());
         if (rects.length < 2) {

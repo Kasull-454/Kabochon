@@ -1,42 +1,42 @@
 #!/bin/sh
-# kiri-mode: switch between Kiri mode and Plasma mode without logging out.
-#   kiri-mode [OPTIONS] kiri | plasma | toggle | status | export | import | completion SHELL | help [COMMAND]
-# Run "kiri-mode --help" for the full description, or "man kiri-mode".
+# kabochon-mode: switch between Kabochon mode and Plasma mode without logging out.
+#   kabochon-mode [OPTIONS] kabochon | plasma | toggle | status | export | import | completion SHELL | help [COMMAND]
+# Run "kabochon-mode --help" for the full description, or "man kabochon-mode".
 #
-# Your Plasma settings stay the truth in kwinrc. Kiri mode loads the Kiri script and the kiri_* effects at runtime,
+# Your Plasma settings stay the truth in kwinrc. Kabochon mode loads the Kabochon script and the kabochon_* effects at runtime,
 # unloads Plasma's Slide, Overview, Geometry change, Fade, Scale, Glide and Maximize, and sets the few settings that have
-# no runtime switch (focus policy, desktop wrap-around, desktop rows, window snapping and edge tiling), keeping your values in [Kiri-mode] of kwinrc.
-# Plasma mode undoes all of that. The mode is "Plasma kiriEnabled" in kwinrc, so the next login starts in the
+# no runtime switch (focus policy, desktop wrap-around, desktop rows, window snapping and edge tiling), keeping your values in [Kabochon-mode] of kwinrc.
+# Plasma mode undoes all of that. The mode is "Plasma kabochonEnabled" in kwinrc, so the next login starts in the
 # same mode.
 #
 # Speed: a switch is a few dozen D-Bus calls and one write of kwinrc. Every call goes through dbus-send (a qdbus6 or
 # kwriteconfig6 process costs 15-40 ms each), the settings are read from kwinrc once and written back in one go, and
 # nothing waits a fixed time: where a step has to wait for KWin (a script that is still being stopped) it asks again
-# every 20 ms. KWin's full reconfigure is left out on the way into Kiri mode: the script sets those few settings
+# every 20 ms. KWin's full reconfigure is left out on the way into Kabochon mode: the script sets those few settings
 # itself when it starts, and a reconfigure would load Plasma's effects again that were just unloaded.
 set -e
 
-PROG=kiri-mode
+PROG=kabochon-mode
 
-# Texts shown in notifications are translated (po/, the "kiri" domain, installed as kiri.mo by install.sh):
+# Texts shown in notifications are translated (po/, the "kabochon" domain, installed as kabochon.mo by install.sh):
 #   i18n "text"          the translation of text, or text itself when there is none (or no gettext)
 #   i18nf "text %1" ARG   the same with %1, %2 ... filled in (so a translation can put them anywhere)
-# Looks in the user's data folder first, then in XDG_DATA_DIRS (a distribution package, NixOS). Takes the first one that has kiri.mo. Needs the user's locale to exist (LANGUAGE is only used by gettext then); nothing else changes when it does not.
+# Looks in the user's data folder first, then in XDG_DATA_DIRS (a distribution package, NixOS). Takes the first one that has kabochon.mo. Needs the user's locale to exist (LANGUAGE is only used by gettext then); nothing else changes when it does not.
 i18n() {
     command -v gettext >/dev/null 2>&1 || { printf '%s' "$1"; return; }
     _dir=
     _oldifs=$IFS; IFS=:
     for _d in "${XDG_DATA_HOME:-$HOME/.local/share}" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
-        # the first folder that has kiri.mo (the user's folder usually has a locale/ without it)
-        for _f in "$_d"/locale/*/LC_MESSAGES/kiri.mo; do
+        # the first folder that has kabochon.mo (the user's folder usually has a locale/ without it)
+        for _f in "$_d"/locale/*/LC_MESSAGES/kabochon.mo; do
             if [ -f "$_f" ]; then _dir=$_d/locale; break 2; fi
         done
     done
     IFS=$_oldifs
     if [ -n "$_dir" ]; then
-        TEXTDOMAINDIR=$_dir TEXTDOMAIN=kiri gettext "$1"
+        TEXTDOMAINDIR=$_dir TEXTDOMAIN=kabochon gettext "$1"
     else
-        TEXTDOMAIN=kiri gettext "$1"
+        TEXTDOMAIN=kabochon gettext "$1"
     fi
 }
 i18nf() {
@@ -47,11 +47,11 @@ i18nf() {
     done
     printf '%s' "$_t"
 }
-COMMANDS="kiri plasma toggle status export import completion help"
+COMMANDS="kabochon plasma toggle status export import completion help"
 
 # ---- command line ----
 tool_version() {
-    _v=$(cat "${XDG_DATA_HOME:-$HOME/.local/share}/kiri/version" 2>/dev/null) || _v=
+    _v=$(cat "${XDG_DATA_HOME:-$HOME/.local/share}/kabochon/version" 2>/dev/null) || _v=
     if [ -z "$_v" ]; then
         _d=$(dirname "$0")
         for _f in "$_d/../package/metadata.json" "$_d/package/metadata.json"; do
@@ -77,27 +77,27 @@ setup_color() {
 
 help_main() {
     cat <<HELP
-${B}Usage:${N} kiri-mode [OPTIONS] COMMAND
+${B}Usage:${N} kabochon-mode [OPTIONS] COMMAND
 
-Switch the running Plasma session between Kiri mode and Plasma mode without
-logging out. Kiri mode loads the Kiri KWin script and the kiri_* effects,
+Switch the running Plasma session between Kabochon mode and Plasma mode without
+logging out. Kabochon mode loads the Kabochon KWin script and the kabochon_* effects,
 unloads the Plasma effects they replace and sets the few window settings that
 have no runtime switch (focus policy, desktop wrap-around and rows, window
 snapping, edge tiling). Plasma mode undoes all of it. Your own values are kept
-in the [Kiri-mode] group of kwinrc, and the mode itself is stored there too, so
+in the [Kabochon-mode] group of kwinrc, and the mode itself is stored there too, so
 the next login starts in the mode you left.
 
 ${B}Commands:${N}
-  kiri                  Switch to Kiri mode.
+  kabochon                  Switch to Kabochon mode.
   plasma                Switch to Plasma mode.
   toggle                Switch to the other mode. This is what the shortcut
                         Meta+Ctrl+Shift+K runs.
-  status                Show the current mode, whether the Kiri script is
+  status                Show the current mode, whether the Kabochon script is
                         loaded and which effects are loaded.
-  export [FILE]         Save your Kiri settings to FILE (default: standard
+  export [FILE]         Save your Kabochon settings to FILE (default: standard
                         output).
-  import FILE           Load Kiri settings from a file saved by export.
-  import --karousel     Copy your Karousel settings to Kiri.
+  import FILE           Load Kabochon settings from a file saved by export.
+  import --karousel     Copy your Karousel settings to Kabochon.
   completion SHELL      Print a completion script for bash, zsh or fish.
   help [COMMAND]        Show this help, or the help of one command.
 
@@ -116,130 +116,130 @@ ${B}Options:${N}
 Options may come before or after the command; -- ends the options.
 
 ${B}JSON output${N} (status --json), one object on one line:
-  mode            "kiri" or "plasma"
-  script_loaded   true when KWin has the Kiri script loaded
-  effects_loaded  array of the Kiri and Plasma effects Kiri switches that are
+  mode            "kabochon" or "plasma"
+  script_loaded   true when KWin has the Kabochon script loaded
+  effects_loaded  array of the Kabochon and Plasma effects Kabochon switches that are
                   loaded now
 
 ${B}Examples:${N}
-  kiri-mode toggle              Switch to the other mode.
-  kiri-mode plasma --no-osd     Go back to Plasma without the message.
-  kiri-mode -q status && echo "in Kiri mode"
-  kiri-mode status --json       Machine-readable state.
-  kiri-mode export ~/kiri.conf  Back up your settings.
-  kiri-mode import ~/kiri.conf  Restore them (Kiri applies them at once).
-  kiri-mode import --karousel -n  See what Karousel's settings would change.
+  kabochon-mode toggle              Switch to the other mode.
+  kabochon-mode plasma --no-osd     Go back to Plasma without the message.
+  kabochon-mode -q status && echo "in Kabochon mode"
+  kabochon-mode status --json       Machine-readable state.
+  kabochon-mode export ~/kabochon.conf  Back up your settings.
+  kabochon-mode import ~/kabochon.conf  Restore them (Kabochon applies them at once).
+  kabochon-mode import --karousel -n  See what Karousel's settings would change.
 
 ${B}Exit status:${N}
-  0   Success. For status: Kiri mode is active.
+  0   Success. For status: Kabochon mode is active.
   1   A runtime failure (no D-Bus tool found, KWin not reachable). For import:
       nothing could be imported, or the file is missing.
   2   Usage error: unknown command or option, missing argument.
   3   Only for status: Plasma mode is active (like systemctl is-active).
 
 ${B}Files:${N}
-  ~/.config/kwinrc              Holds the mode (Plugins kiriEnabled), your
-                                saved values ([Kiri-mode]) and Kiri's settings
-                                ([Script-kiri]).
-  ~/.local/share/kiri/version   The installed Kiri version.
+  ~/.config/kwinrc              Holds the mode (Plugins kabochonEnabled), your
+                                saved values ([Kabochon-mode]) and Kabochon's settings
+                                ([Script-kabochon]).
+  ~/.local/share/kabochon/version   The installed Kabochon version.
 
 ${B}See also:${N}
-  kiri-update(1), niri2kiri(1)
-  https://github.com/SeniorMatt/kiri
+  kabochon-update(1), niri2kabochon(1)
+  https://github.com/Kasull-454/Kabochon
 HELP
 }
 
 help_command() { # command
     case $1 in
-        kiri)
+        kabochon)
             cat <<HELP
-${B}Usage:${N} kiri-mode [OPTIONS] kiri
+${B}Usage:${N} kabochon-mode [OPTIONS] kabochon
 
-Switch to Kiri mode: load the Kiri script and effects, unload the Plasma
-effects they replace, apply Kiri's window settings and remember yours.
-Does nothing visible when Kiri mode is already active.
+Switch to Kabochon mode: load the Kabochon script and effects, unload the Plasma
+effects they replace, apply Kabochon's window settings and remember yours.
+Does nothing visible when Kabochon mode is already active.
 
 ${B}Options:${N}
       --no-osd      Do not show the on-screen message.
 
 ${B}Exit status:${N}  0 done, 1 runtime failure, 2 usage error.
-${B}See also:${N}     kiri-mode plasma, kiri-mode --help
+${B}See also:${N}     kabochon-mode plasma, kabochon-mode --help
 HELP
             ;;
         plasma)
             cat <<HELP
-${B}Usage:${N} kiri-mode [OPTIONS] plasma
+${B}Usage:${N} kabochon-mode [OPTIONS] plasma
 
-Switch to Plasma mode: unload the Kiri script and effects, give back your
+Switch to Plasma mode: unload the Kabochon script and effects, give back your
 saved window settings, desktops and Plasma's own effects.
 
 ${B}Options:${N}
       --no-osd      Do not show the on-screen message.
 
 ${B}Exit status:${N}  0 done, 1 runtime failure, 2 usage error.
-${B}See also:${N}     kiri-mode kiri, kiri-mode --help
+${B}See also:${N}     kabochon-mode kabochon, kabochon-mode --help
 HELP
             ;;
         toggle)
             cat <<HELP
-${B}Usage:${N} kiri-mode [OPTIONS] toggle
+${B}Usage:${N} kabochon-mode [OPTIONS] toggle
 
-Switch to Plasma mode when Kiri mode is active, otherwise to Kiri mode. The
+Switch to Plasma mode when Kabochon mode is active, otherwise to Kabochon mode. The
 shortcut Meta+Ctrl+Shift+K runs this command.
 
 ${B}Options:${N}
       --no-osd      Do not show the on-screen message.
 
 ${B}Exit status:${N}  0 done, 1 runtime failure, 2 usage error.
-${B}See also:${N}     kiri-mode --help
+${B}See also:${N}     kabochon-mode --help
 HELP
             ;;
         status)
             cat <<HELP
-${B}Usage:${N} kiri-mode [OPTIONS] status
+${B}Usage:${N} kabochon-mode [OPTIONS] status
 
-Show the current mode, whether the Kiri script is loaded and which of the
-effects Kiri and Plasma switch are loaded. Nothing is changed.
+Show the current mode, whether the Kabochon script is loaded and which of the
+effects Kabochon and Plasma switch are loaded. Nothing is changed.
 
 ${B}Options:${N}
   -q, --quiet       Print nothing; only the exit status tells the mode.
-      --json        Print one JSON object: {"mode":"kiri"|"plasma",
+      --json        Print one JSON object: {"mode":"kabochon"|"plasma",
                     "script_loaded":true|false,"effects_loaded":[...]}.
       --color=WHEN  auto, always or never.
 
 ${B}Exit status:${N}
-  0   Kiri mode is active.
+  0   Kabochon mode is active.
   3   Plasma mode is active.
   1   Runtime failure.  2  Usage error.
 
-${B}See also:${N}     kiri-mode --help
+${B}See also:${N}     kabochon-mode --help
 HELP
             ;;
         export)
             cat <<HELP
-${B}Usage:${N} kiri-mode [OPTIONS] export [FILE]
+${B}Usage:${N} kabochon-mode [OPTIONS] export [FILE]
 
-Save all your Kiri settings (the [Script-kiri] group of kwinrc, shortcuts
+Save all your Kabochon settings (the [Script-kabochon] group of kwinrc, shortcuts
 included) as key=value lines, under a one-line comment. Without FILE they go
 to standard output, and the note on how many there are to standard error, so
-this works: kiri-mode export > kiri.conf
+this works: kabochon-mode export > kabochon.conf
 
-${B}Exit status:${N}  0 done, 1 no Kiri settings or FILE not writable, 2 usage.
-${B}See also:${N}     kiri-mode import, kiri-mode --help
+${B}Exit status:${N}  0 done, 1 no Kabochon settings or FILE not writable, 2 usage.
+${B}See also:${N}     kabochon-mode import, kabochon-mode --help
 HELP
             ;;
         import)
             cat <<HELP
-${B}Usage:${N} kiri-mode [OPTIONS] import FILE
-       kiri-mode [OPTIONS] import --karousel
+${B}Usage:${N} kabochon-mode [OPTIONS] import FILE
+       kabochon-mode [OPTIONS] import --karousel
 
-Write the settings in FILE (made by export; a [Script-kiri] snippet pasted
-from kwinrc works too) into kwinrc, then tell the running Kiri, which applies
+Write the settings in FILE (made by export; a [Script-kabochon] snippet pasted
+from kwinrc works too) into kwinrc, then tell the running Kabochon, which applies
 them at once. Comments and blank lines are ignored; a line that is not
 key=value is reported and skipped.
 
 With --karousel the source is the [Script-karousel] group of kwinrc. Karousel's
-stackColumnsByDefault, stackOffsetX and stackOffsetY are skipped: Kiri has no
+stackColumnsByDefault, stackOffsetX and stackOffsetY are skipped: Kabochon has no
 column stacking.
 
 ${B}Options:${N}
@@ -247,31 +247,31 @@ ${B}Options:${N}
       --karousel    Take the settings from Karousel instead of FILE.
 
 ${B}Exit status:${N}  0 done, 1 FILE missing or nothing imported, 2 usage.
-${B}See also:${N}     kiri-mode export, kiri-mode --help
+${B}See also:${N}     kabochon-mode export, kabochon-mode --help
 HELP
             ;;
         completion)
             cat <<HELP
-${B}Usage:${N} kiri-mode completion SHELL
+${B}Usage:${N} kabochon-mode completion SHELL
 
 Print a completion script for bash, zsh or fish on standard output.
 install.sh installs them for you. To do it by hand, save the output as:
 
-  bash   ~/.local/share/bash-completion/completions/kiri-mode
-  fish   ~/.config/fish/completions/kiri-mode.fish
-  zsh    ~/.local/share/zsh/site-functions/_kiri-mode
+  bash   ~/.local/share/bash-completion/completions/kabochon-mode
+  fish   ~/.config/fish/completions/kabochon-mode.fish
+  zsh    ~/.local/share/zsh/site-functions/_kabochon-mode
          and put that directory on fpath before compinit in ~/.zshrc:
          fpath=(~/.local/share/zsh/site-functions \$fpath)
 
 ${B}Exit status:${N}  0 done, 2 unknown shell or missing argument.
-${B}See also:${N}     kiri-mode --help
+${B}See also:${N}     kabochon-mode --help
 HELP
             ;;
         help)
             cat <<HELP
-${B}Usage:${N} kiri-mode help [COMMAND]
+${B}Usage:${N} kabochon-mode help [COMMAND]
 
-Show the main help, or the help of one command. kiri-mode COMMAND --help does
+Show the main help, or the help of one command. kabochon-mode COMMAND --help does
 the same.
 
 ${B}Exit status:${N}  0 done, 2 unknown command.
@@ -285,29 +285,29 @@ print_completion() { # shell
     case $1 in
         bash)
             cat <<'COMP'
-# bash completion for kiri-mode
-_kiri_mode() {
+# bash completion for kabochon-mode
+_kabochon_mode() {
     local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[COMP_CWORD-1]}
     case $prev in
         --color) mapfile -t COMPREPLY < <(compgen -W "auto always never" -- "$cur"); return ;;
         completion) mapfile -t COMPREPLY < <(compgen -W "bash zsh fish" -- "$cur"); return ;;
-        help) mapfile -t COMPREPLY < <(compgen -W "kiri plasma toggle status export import completion help" -- "$cur"); return ;;
+        help) mapfile -t COMPREPLY < <(compgen -W "kabochon plasma toggle status export import completion help" -- "$cur"); return ;;
         export | import) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
     esac
     if [[ $cur == -* ]]; then
         mapfile -t COMPREPLY < <(compgen -W "-q --quiet --no-osd -n --dry-run --karousel --json --color= -h --help -V --version" -- "$cur")
         [[ ${COMPREPLY[0]} == *= ]] && compopt -o nospace 2>/dev/null
     else
-        mapfile -t COMPREPLY < <(compgen -W "kiri plasma toggle status export import completion help" -- "$cur")
+        mapfile -t COMPREPLY < <(compgen -W "kabochon plasma toggle status export import completion help" -- "$cur")
     fi
 }
-complete -F _kiri_mode kiri-mode
+complete -F _kabochon_mode kabochon-mode
 COMP
             ;;
         zsh)
             cat <<'COMP'
-#compdef kiri-mode
-# zsh completion for kiri-mode
+#compdef kabochon-mode
+# zsh completion for kabochon-mode
 _arguments -s \
     '(-q --quiet)'{-q,--quiet}'[print nothing on standard output]' \
     '--no-osd[do not show the on-screen message]' \
@@ -317,14 +317,14 @@ _arguments -s \
     '--color=[colour the output]:when:(auto always never)' \
     '(- *)'{-h,--help}'[show help and exit]' \
     '(- *)'{-V,--version}'[show the version and exit]' \
-    '1:command:((kiri\:"switch to Kiri mode" plasma\:"switch to Plasma mode" toggle\:"switch to the other mode" status\:"show the current mode" export\:"save your Kiri settings" import\:"load Kiri settings" completion\:"print a completion script" help\:"show help"))' \
+    '1:command:((kabochon\:"switch to Kabochon mode" plasma\:"switch to Plasma mode" toggle\:"switch to the other mode" status\:"show the current mode" export\:"save your Kabochon settings" import\:"load Kabochon settings" completion\:"print a completion script" help\:"show help"))' \
     '*::argument:->args'
 case $state in
     args)
         case $words[1] in
             completion) _values shell bash zsh fish ;;
             export | import) _files ;;
-            help) _values command kiri plasma toggle status export import completion help ;;
+            help) _values command kabochon plasma toggle status export import completion help ;;
         esac
         ;;
 esac
@@ -332,27 +332,27 @@ COMP
             ;;
         fish)
             cat <<'COMP'
-# fish completion for kiri-mode
-complete -c kiri-mode -f
-complete -c kiri-mode -n __fish_use_subcommand -a kiri -d 'Switch to Kiri mode'
-complete -c kiri-mode -n __fish_use_subcommand -a plasma -d 'Switch to Plasma mode'
-complete -c kiri-mode -n __fish_use_subcommand -a toggle -d 'Switch to the other mode'
-complete -c kiri-mode -n __fish_use_subcommand -a status -d 'Show the current mode'
-complete -c kiri-mode -n __fish_use_subcommand -a export -d 'Save your Kiri settings'
-complete -c kiri-mode -n __fish_use_subcommand -a import -d 'Load Kiri settings'
-complete -c kiri-mode -n __fish_use_subcommand -a completion -d 'Print a completion script'
-complete -c kiri-mode -n __fish_use_subcommand -a help -d 'Show help'
-complete -c kiri-mode -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish'
-complete -c kiri-mode -n '__fish_seen_subcommand_from help' -a 'kiri plasma toggle status export import completion help'
-complete -c kiri-mode -n '__fish_seen_subcommand_from export import' -F
-complete -c kiri-mode -s n -l dry-run -d 'import: show what would change, write nothing'
-complete -c kiri-mode -l karousel -d 'import: take the settings from Karousel'
-complete -c kiri-mode -s q -l quiet -d 'Print nothing on standard output'
-complete -c kiri-mode -l no-osd -d 'No on-screen message'
-complete -c kiri-mode -l json -d 'Print the status as JSON'
-complete -c kiri-mode -l color -x -a 'auto always never' -d 'Colour the output'
-complete -c kiri-mode -s h -l help -d 'Show help and exit'
-complete -c kiri-mode -s V -l version -d 'Show the version and exit'
+# fish completion for kabochon-mode
+complete -c kabochon-mode -f
+complete -c kabochon-mode -n __fish_use_subcommand -a kabochon -d 'Switch to Kabochon mode'
+complete -c kabochon-mode -n __fish_use_subcommand -a plasma -d 'Switch to Plasma mode'
+complete -c kabochon-mode -n __fish_use_subcommand -a toggle -d 'Switch to the other mode'
+complete -c kabochon-mode -n __fish_use_subcommand -a status -d 'Show the current mode'
+complete -c kabochon-mode -n __fish_use_subcommand -a export -d 'Save your Kabochon settings'
+complete -c kabochon-mode -n __fish_use_subcommand -a import -d 'Load Kabochon settings'
+complete -c kabochon-mode -n __fish_use_subcommand -a completion -d 'Print a completion script'
+complete -c kabochon-mode -n __fish_use_subcommand -a help -d 'Show help'
+complete -c kabochon-mode -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish'
+complete -c kabochon-mode -n '__fish_seen_subcommand_from help' -a 'kabochon plasma toggle status export import completion help'
+complete -c kabochon-mode -n '__fish_seen_subcommand_from export import' -F
+complete -c kabochon-mode -s n -l dry-run -d 'import: show what would change, write nothing'
+complete -c kabochon-mode -l karousel -d 'import: take the settings from Karousel'
+complete -c kabochon-mode -s q -l quiet -d 'Print nothing on standard output'
+complete -c kabochon-mode -l no-osd -d 'No on-screen message'
+complete -c kabochon-mode -l json -d 'Print the status as JSON'
+complete -c kabochon-mode -l color -x -a 'auto always never' -d 'Colour the output'
+complete -c kabochon-mode -s h -l help -d 'Show help and exit'
+complete -c kabochon-mode -s V -l version -d 'Show the version and exit'
 COMP
             ;;
         '') usage_error "missing argument: completion needs a shell (bash, zsh or fish)" ;;
@@ -400,16 +400,16 @@ for _a in "$@"; do
     fi
 done
 setup_color
-if $want_version; then echo "kiri-mode $(tool_version)"; exit 0; fi
+if $want_version; then echo "kabochon-mode $(tool_version)"; exit 0; fi
 if $want_help; then
     if [ "$cmd" = help ] || [ -z "$cmd" ]; then help_main; else help_command "$cmd"; fi
     exit 0
 fi
 case $cmd in
     '')
-        printf 'Usage: kiri-mode [OPTIONS] COMMAND\n' >&2
-        printf 'Commands: kiri, plasma, toggle, status, export, import, completion, help\n' >&2
-        printf 'Try '"'"'kiri-mode --help'"'"' for more information.\n' >&2
+        printf 'Usage: kabochon-mode [OPTIONS] COMMAND\n' >&2
+        printf 'Commands: kabochon, plasma, toggle, status, export, import, completion, help\n' >&2
+        printf 'Try '"'"'kabochon-mode --help'"'"' for more information.\n' >&2
         exit 2
         ;;
     help)
@@ -417,7 +417,7 @@ case $cmd in
         exit 0
         ;;
     completion) print_completion "$arg1"; exit 0 ;;
-    kiri | plasma | toggle | status)
+    kabochon | plasma | toggle | status)
         [ "$nargs" -eq 0 ] || usage_error "unexpected argument '$arg1'"
         ;;
     export | import) ;;
@@ -425,7 +425,7 @@ case $cmd in
 esac
 if { $dry || $karousel; } && [ "$cmd" != import ]; then usage_error "--dry-run and --karousel only go with import"; fi
 
-# ---- export / import: the [Script-kiri] group of kwinrc as a plain key=value file ----
+# ---- export / import: the [Script-kabochon] group of kwinrc as a plain key=value file ----
 IO_KWINRC=${XDG_CONFIG_HOME:-$HOME/.config}/kwinrc
 # Lines of one source as records: "K<TAB>key<TAB>value" (value as KConfig reads it) or "W<TAB>warning". group: the kwinrc
 # group to take (a snippet header [group] of another group is skipped); all=1: lines before any header count (a plain file).
@@ -459,10 +459,10 @@ io_parse() { # file group all
         }
     ' "$1"
 }
-io_raw() { # lines of [Script-kiri] as they stand in kwinrc
-    awk '/^\[/ { on = ($0 == "[Script-kiri]"); next } on && /^[A-Za-z0-9_][A-Za-z0-9_.-]*=/' "$IO_KWINRC"
+io_raw() { # lines of [Script-kabochon] as they stand in kwinrc
+    awk '/^\[/ { on = ($0 == "[Script-kabochon]"); next } on && /^[A-Za-z0-9_][A-Za-z0-9_.-]*=/' "$IO_KWINRC"
 }
-io_reload() { # the running Kiri re-reads kwinrc itself (file watcher); this asks it at once, silently
+io_reload() { # the running Kabochon re-reads kwinrc itself (file watcher); this asks it at once, silently
     if command -v dbus-send >/dev/null 2>&1; then
         dbus-send --session --print-reply --dest=org.kde.KWin /Scripting org.kde.kwin.Scripting.start >/dev/null 2>&1 || true
     else
@@ -475,55 +475,55 @@ io_export() {
     _n=$(io_raw 2>/dev/null | wc -l) || _n=0
     _n=$((_n + 0))
     if [ "$_n" -eq 0 ]; then
-        echo "kiri-mode: no Kiri settings in $IO_KWINRC (Kiri runs on its defaults, nothing to export)" >&2
+        echo "kabochon-mode: no Kabochon settings in $IO_KWINRC (Kabochon runs on its defaults, nothing to export)" >&2
         exit 1
     fi
-    _head="# Kiri settings, $(date +%Y-%m-%d), kiri-mode import FILE to restore"
+    _head="# Kabochon settings, $(date +%Y-%m-%d), kabochon-mode import FILE to restore"
     if [ -z "$arg1" ] || [ "$arg1" = - ]; then
         { echo "$_head"; io_raw; }
-        echo "kiri-mode: exported $_n settings" >&2
+        echo "kabochon-mode: exported $_n settings" >&2
     else
-        { echo "$_head"; io_raw; } >"$arg1" || { echo "kiri-mode: can't write $arg1" >&2; exit 1; }
+        { echo "$_head"; io_raw; } >"$arg1" || { echo "kabochon-mode: can't write $arg1" >&2; exit 1; }
         $quiet || echo "Exported $_n settings to $arg1"
     fi
 }
 io_import() {
-    command -v kwriteconfig6 >/dev/null 2>&1 && command -v kreadconfig6 >/dev/null 2>&1 || { echo "kiri-mode: kwriteconfig6 and kreadconfig6 not found" >&2; exit 1; }
+    command -v kwriteconfig6 >/dev/null 2>&1 && command -v kreadconfig6 >/dev/null 2>&1 || { echo "kabochon-mode: kwriteconfig6 and kreadconfig6 not found" >&2; exit 1; }
     if $karousel; then
         [ -z "$arg1" ] || usage_error "--karousel takes no FILE"
         src=$IO_KWINRC from="the Karousel settings in kwinrc" initon=0 want=Script-karousel
-        [ -r "$src" ] || { echo "kiri-mode: no Karousel settings found ($src is missing)" >&2; exit 1; }
+        [ -r "$src" ] || { echo "kabochon-mode: no Karousel settings found ($src is missing)" >&2; exit 1; }
     else
         [ -n "$arg1" ] || usage_error "import needs a FILE (or --karousel)"
-        src=$arg1 from=$arg1 initon=1 want=Script-kiri
-        [ -f "$src" ] && [ -r "$src" ] || { echo "kiri-mode: can't read $src" >&2; exit 1; }
+        src=$arg1 from=$arg1 initon=1 want=Script-kabochon
+        [ -f "$src" ] && [ -r "$src" ] || { echo "kabochon-mode: can't read $src" >&2; exit 1; }
     fi
-    _tmp=$(mktemp "${TMPDIR:-/tmp}/kiri-mode.XXXXXX") || exit 1
+    _tmp=$(mktemp "${TMPDIR:-/tmp}/kabochon-mode.XXXXXX") || exit 1
     trap 'rm -f "$_tmp"' EXIT
     io_parse "$src" "$want" "$initon" >"$_tmp"
     if $karousel && ! grep -q '^K' "$_tmp"; then
-        echo "kiri-mode: no Karousel settings found (no [Script-karousel] group in kwinrc)" >&2
+        echo "kabochon-mode: no Karousel settings found (no [Script-karousel] group in kwinrc)" >&2
         exit 1
     fi
     _tab=$(printf '\t') n=0 changed=0 skipped=0
     while IFS=$_tab read -r _t _k _v; do
-        if [ "$_t" = W ]; then echo "kiri-mode: warning: $_k" >&2; continue; fi
+        if [ "$_t" = W ]; then echo "kabochon-mode: warning: $_k" >&2; continue; fi
         if $karousel; then
             case $_k in stackColumnsByDefault | stackOffsetX | stackOffsetY) skipped=$((skipped + 1)); continue ;; esac
         fi
         n=$((n + 1))
-        _old=$(kreadconfig6 --file kwinrc --group Script-kiri --key "$_k" --default "$MISSING_MARK")
+        _old=$(kreadconfig6 --file kwinrc --group Script-kabochon --key "$_k" --default "$MISSING_MARK")
         [ "$_old" = "$_v" ] && continue
         changed=$((changed + 1))
         if $dry; then
             [ "$_old" = "$MISSING_MARK" ] && _old="(unset)"
             echo "  $_k: $_old -> $_v"
         else
-            kwriteconfig6 --file kwinrc --group Script-kiri --key "$_k" "$_v" || { echo "kiri-mode: can't write $_k" >&2; exit 1; }
+            kwriteconfig6 --file kwinrc --group Script-kabochon --key "$_k" "$_v" || { echo "kabochon-mode: can't write $_k" >&2; exit 1; }
         fi
     done <"$_tmp"
-    $karousel && [ "$skipped" -gt 0 ] && echo "Skipped $skipped column stacking settings (stackColumnsByDefault, stackOffsetX, stackOffsetY): Kiri has no stacking." >&2
-    if [ "$n" -eq 0 ]; then echo "kiri-mode: no settings could be imported from $from" >&2; exit 1; fi
+    $karousel && [ "$skipped" -gt 0 ] && echo "Skipped $skipped column stacking settings (stackColumnsByDefault, stackOffsetX, stackOffsetY): Kabochon has no stacking." >&2
+    if [ "$n" -eq 0 ]; then echo "kabochon-mode: no settings could be imported from $from" >&2; exit 1; fi
     if $dry; then
         $quiet || echo "Dry run: $changed of $n settings from $from would change, nothing written."
     else
@@ -531,7 +531,7 @@ io_import() {
         $quiet || echo "Imported $n settings from $from ($changed changed)."
     fi
 }
-MISSING_MARK=__kiri_mode_missing__
+MISSING_MARK=__kabochon_mode_missing__
 case $cmd in
     export) io_export; exit 0 ;;
     import) io_import; exit 0 ;;
@@ -540,8 +540,8 @@ esac
 # two switches at once (the shortcut pressed twice quickly) would mix their steps: the second waits for the first
 if [ "$cmd" != status ] && command -v flock >/dev/null 2>&1; then
     # an unwritable lock file must not abort the switch (a failed exec redirection ends a non-interactive shell)
-    if (exec 9>"${XDG_RUNTIME_DIR:-/tmp}/kiri-mode.lock") 2>/dev/null; then
-        exec 9>"${XDG_RUNTIME_DIR:-/tmp}/kiri-mode.lock"
+    if (exec 9>"${XDG_RUNTIME_DIR:-/tmp}/kabochon-mode.lock") 2>/dev/null; then
+        exec 9>"${XDG_RUNTIME_DIR:-/tmp}/kabochon-mode.lock"
         flock -w 20 9 || true
     fi
 fi
@@ -557,9 +557,9 @@ if [ -z "$QDBUS" ]; then
 fi
 DBUS_SEND=false
 command -v dbus-send >/dev/null 2>&1 && DBUS_SEND=true
-$DBUS_SEND || [ -n "$QDBUS" ] || { echo "kiri-mode: dbus-send or qdbus6 (qdbus-qt6) not found" >&2; exit 1; }
-KIRI_EFFECTS="kiri_decorations kiri_desktop_switch kiri_motion kiri_swipe kiri_mirror kiri_overview kiri_animations"
-# Plasma effects Kiri replaces, with whether Plasma has them on by default
+$DBUS_SEND || [ -n "$QDBUS" ] || { echo "kabochon-mode: dbus-send or qdbus6 (qdbus-qt6) not found" >&2; exit 1; }
+KABOCHON_EFFECTS="kabochon_decorations kabochon_desktop_switch kabochon_motion kabochon_swipe kabochon_mirror kabochon_overview kabochon_animations"
+# Plasma effects Kabochon replaces, with whether Plasma has them on by default
 PLASMA_EFFECTS="slide:true overview:true kwin4_effect_geometry_change:true fade:false scale:true glide:false maximize:true fullscreen:true"
 
 # A call to KWin: path interface.member [type:argument ...], arguments as dbus-send takes them (string:x). The reply is
@@ -598,11 +598,11 @@ fi
 SLOW=$(printf '\001')
 TAB=$(printf '\t')
 PENDING=
-# the groups kiri-mode reads, as shell variables K_<group>__<key> (a "-" in a group name is a "_")
+# the groups kabochon-mode reads, as shell variables K_<group>__<key> (a "-" in a group name is a "_")
 load_rc() {
     eval "$(awk -v slow="$SLOW" -v sq="'" '
         function q(s,   out, i) { out = ""; while ((i = index(s, sq)) > 0) { out = out substr(s, 1, i - 1) sq "\\" sq sq; s = substr(s, i + 1) } return sq out s sq }
-        /^\[/ { g = $0; sub(/^\[/, "", g); sub(/\]$/, "", g); on = g ~ /^(Plugins|Windows|Desktops|Kiri-mode|Script-kiri)$/; gsub(/-/, "_", g); next }
+        /^\[/ { g = $0; sub(/^\[/, "", g); sub(/\]$/, "", g); on = g ~ /^(Plugins|Windows|Desktops|Kabochon-mode|Script-kabochon)$/; gsub(/-/, "_", g); next }
         on && /^[A-Za-z0-9_]+=/ {
             k = substr($0, 1, index($0, "=") - 1); v = substr($0, index($0, "=") + 1)
             if (v ~ /\\/) v = slow
@@ -614,8 +614,8 @@ $fast_rc && load_rc
 rc_var() { # group key: sets _var (empty when the group is not one load_rc reads)
     case $1 in
         Plugins|Windows|Desktops) _var=K_$1__$2 ;;
-        Kiri-mode) _var=K_Kiri_mode__$2 ;;
-        Script-kiri) _var=K_Script_kiri__$2 ;;
+        Kabochon-mode) _var=K_Kabochon_mode__$2 ;;
+        Script-kabochon) _var=K_Script_kabochon__$2 ;;
         *) _var= ;;
     esac
 }
@@ -684,7 +684,7 @@ flush() { # writes the kept changes to kwinrc
         PENDING=
         return 0
     fi
-    _tmp=$KWINRC.kiri-mode.$$
+    _tmp=$KWINRC.kabochon-mode.$$
     cp -p "$KWINRC" "$_tmp" 2>/dev/null || : >"$_tmp"
     printf '%s' "$PENDING" | awk -F "$TAB" '
         FNR == NR { k = $1 SUBSEP $2; if (!(k in op)) { order[++n] = k; grp[k] = $1; key[k] = $2 } op[k] = $3; next }
@@ -724,8 +724,8 @@ flush() { # writes the kept changes to kwinrc
 }
 reconfigure() { kcall /KWin org.kde.KWin.reconfigure >/dev/null || true; }
 
-current() { [ "$(r Plugins kiriEnabled)" = true ] && echo kiri || echo plasma; }
-script_loaded() { ktrue /Scripting org.kde.kwin.Scripting.isScriptLoaded string:"${1:-kiri}"; }
+current() { [ "$(r Plugins kabochonEnabled)" = true ] && echo kabochon || echo plasma; }
+script_loaded() { ktrue /Scripting org.kde.kwin.Scripting.isScriptLoaded string:"${1:-kabochon}"; }
 loaded_effects() { # one per line
     if $DBUS_SEND; then
         kcall /Effects org.freedesktop.DBus.Properties.Get string:org.kde.kwin.Effects string:loadedEffects |
@@ -747,53 +747,53 @@ wait_until() { # tries (20 ms each) command...: until the command succeeds
 }
 not_loaded() { ! script_loaded "$1"; }
 
-# Settings without a runtime switch: "name group key kiri-value". The user's value is kept in [Kiri-mode] under
-# "name". Coming from Plasma mode the current value is always the user's (even when it equals Kiri's, e.g. click to
-# focus), so it is saved. Already in Kiri mode (login), a saved value is replaced only when the current one is
-# not Kiri's: the user changed the setting in System Settings while in Kiri mode.
+# Settings without a runtime switch: "name group key kabochon-value". The user's value is kept in [Kabochon-mode] under
+# "name". Coming from Plasma mode the current value is always the user's (even when it equals Kabochon's, e.g. click to
+# focus), so it is saved. Already in Kabochon mode (login), a saved value is replaced only when the current one is
+# not Kabochon's: the user changed the setting in System Settings while in Kabochon mode.
 from_plasma=false
 UNSET=__unset__
 settings_changed=false
-keep_user_value() { # name group key kiriValue
+keep_user_value() { # name group key kabochonValue
     cur=$(r "$2" "$3")
     [ -n "$cur" ] || cur=$UNSET # the user has not set it: KWin's default is given back by deleting the key
-    saved=$(r Kiri-mode "$1")
-    left=$(r Kiri-mode "${1}Applied")
+    saved=$(r Kabochon-mode "$1")
+    left=$(r Kabochon-mode "${1}Applied")
     if [ -n "$saved" ] && [ -n "$left" ] && [ "$cur" = "$left" ]; then
-        # Kiri mode was left without giving the values back (Plasma mode switched on in KWin Scripts, the script removed):
-        # what is there is still Kiri's, the saved value is the user's
+        # Kabochon mode was left without giving the values back (Plasma mode switched on in KWin Scripts, the script removed):
+        # what is there is still Kabochon's, the saved value is the user's
         :
     elif $from_plasma || [ "$cur" != "$4" ]; then
-        w Kiri-mode "$1" "$cur"
+        w Kabochon-mode "$1" "$cur"
     elif [ -z "$saved" ]; then
-        # Kiri's own value with nothing saved: the user's is lost, KWin's default is the safest to give back
-        if [ "$1" = rows ]; then w Kiri-mode "$1" "$cur"; else w Kiri-mode "$1" "$UNSET"; fi
+        # Kabochon's own value with nothing saved: the user's is lost, KWin's default is the safest to give back
+        if [ "$1" = rows ]; then w Kabochon-mode "$1" "$cur"; else w Kabochon-mode "$1" "$UNSET"; fi
     fi
-    w Kiri-mode "${1}Applied" "$4"
+    w Kabochon-mode "${1}Applied" "$4"
     [ "$cur" = "$4" ] || settings_changed=true
     w "$2" "$3" "$4"
 }
 give_back() { # name group key
-    saved=$(r Kiri-mode "$1")
-    applied=$(r Kiri-mode "${1}Applied")
+    saved=$(r Kabochon-mode "$1")
+    applied=$(r Kabochon-mode "${1}Applied")
     cur=$(r "$2" "$3")
-    # only when Kiri's value is still there: otherwise the user changed it in System Settings and that stays
+    # only when Kabochon's value is still there: otherwise the user changed it in System Settings and that stays
     if [ -n "$saved" ] && [ "$cur" = "$applied" ]; then
         if [ "$saved" = "$UNSET" ]; then d "$2" "$3"; else w "$2" "$3" "$saved"; fi
         [ "$saved" = "$cur" ] || settings_changed=true
     fi
-    d Kiri-mode "$1"
-    d Kiri-mode "${1}Applied"
+    d Kabochon-mode "$1"
+    d Kabochon-mode "${1}Applied"
 }
 
 apply_settings() {
-    if [ "$(r Script-kiri focusFollowsMouse false)" = true ]; then
+    if [ "$(r Script-kabochon focusFollowsMouse false)" = true ]; then
         keep_user_value focusPolicy Windows FocusPolicy ClickToFocus
         # KWin's "mouse precedence": after a close it focuses the window under the still pointer, even with click to
         # focus (activateNextWindow); niri gives the focus back to the window that had it before
         keep_user_value nextFocusPrefersMouse Windows NextFocusPrefersMouse false
     else
-        # the option was turned off while in Kiri mode: Kiri's click to focus from before must not stay in kwinrc
+        # the option was turned off while in Kabochon mode: Kabochon's click to focus from before must not stay in kwinrc
         give_back focusPolicy Windows FocusPolicy
         give_back nextFocusPrefersMouse Windows NextFocusPrefersMouse
     fi
@@ -807,13 +807,13 @@ apply_settings() {
     keep_user_value electricBorderTiling Windows ElectricBorderTiling false
     if dynamic_on; then
         # the script keeps Rows at the live desktop count (KWin saves that to kwinrc), so kwinrc's value is the user's
-        # only when coming from Plasma mode: kept in [Kiri-mode] rows and put back by go_plasma, never touched here
-        if [ "$(r Kiri-mode rowsDynamic)" != true ] && { $from_plasma || [ -z "$(r Kiri-mode rows)" ]; }; then
+        # only when coming from Plasma mode: kept in [Kabochon-mode] rows and put back by go_plasma, never touched here
+        if [ "$(r Kabochon-mode rowsDynamic)" != true ] && { $from_plasma || [ -z "$(r Kabochon-mode rows)" ]; }; then
             cur=$(r Desktops Rows)
             [ -n "$cur" ] || cur=$UNSET
-            w Kiri-mode rows "$cur"
+            w Kabochon-mode rows "$cur"
         fi
-        w Kiri-mode rowsDynamic true
+        w Kabochon-mode rowsDynamic true
         return 0
     fi
     number=$(r Desktops Number 1)
@@ -831,12 +831,12 @@ restore_settings() {
     give_back centerSnapZone Windows CenterSnapZone
     give_back electricBorderMaximize Windows ElectricBorderMaximize
     give_back electricBorderTiling Windows ElectricBorderTiling
-    if [ "$(r Kiri-mode rowsDynamic)" = true ]; then
+    if [ "$(r Kabochon-mode rowsDynamic)" = true ]; then
         # the user's rows go back after the user's desktops (go_plasma): KWin changes them with the desktop count
-        user_rows=$(r Kiri-mode rows)
-        d Kiri-mode rows
-        d Kiri-mode rowsDynamic
-        d Kiri-mode rowsApplied
+        user_rows=$(r Kabochon-mode rows)
+        d Kabochon-mode rows
+        d Kabochon-mode rowsDynamic
+        d Kabochon-mode rowsApplied
     else
         give_back rows Desktops Rows
     fi
@@ -864,11 +864,11 @@ apply_rows() {
 }
 
 # ---- the user's own virtual desktops ----
-# Kiri's dynamic desktops (like niri's workspaces) add and remove desktops by themselves: an empty one at the bottom, the
-# named ones of the niri config. The user's own list is kept in [Kiri-mode] (desktopCount, desktopName_N) when Kiri mode
+# Kabochon's dynamic desktops (like niri's workspaces) add and remove desktops by themselves: an empty one at the bottom, the
+# named ones of the niri config. The user's own list is kept in [Kabochon-mode] (desktopCount, desktopName_N) when Kabochon mode
 # starts, and put back when Plasma mode starts: the count and the names. Windows of a desktop that has to go move to the
 # desktop next to it; a desktop that still has windows is only removed when there are more desktops than the user had.
-dynamic_on() { [ "$(r Script-kiri dynamicDesktops true)" = true ] || [ -n "$(r Script-kiri namedDesktops)" ]; }
+dynamic_on() { [ "$(r Script-kabochon dynamicDesktops true)" = true ] || [ -n "$(r Script-kabochon namedDesktops)" ]; }
 live_desktops() { # one line per desktop: id, tab, name
     if $DBUS_SEND; then
         kcall /VirtualDesktopManager org.freedesktop.DBus.Properties.Get string:org.kde.KWin.VirtualDesktopManager string:desktops |
@@ -881,25 +881,25 @@ live_desktops() { # one line per desktop: id, tab, name
 save_user_desktops() { # [the list of live_desktops, taken earlier]
     list=${1:-$(live_desktops)}
     [ -n "$list" ] || return 0
-    old=$(r Kiri-mode desktopCount 0)
+    old=$(r Kabochon-mode desktopCount 0)
     n=0
     while IFS=$TAB read -r _ name; do
         n=$((n + 1))
-        w Kiri-mode "desktopName_$n" "$name"
+        w Kabochon-mode "desktopName_$n" "$name"
     done <<LIST
 $list
 LIST
     i=$((n + 1))
-    while [ "$i" -le "$old" ]; do d Kiri-mode "desktopName_$i"; i=$((i + 1)); done
-    w Kiri-mode desktopCount "$n"
+    while [ "$i" -le "$old" ]; do d Kabochon-mode "desktopName_$i"; i=$((i + 1)); done
+    w Kabochon-mode desktopCount "$n"
 }
 restore_user_desktops() { # fails when nothing had to change
-    n=$(r Kiri-mode desktopCount 0)
+    n=$(r Kabochon-mode desktopCount 0)
     [ "$n" -gt 0 ] && dynamic_on || return 1
     # nothing to do when the desktops are the user's already
     want=
     i=1
-    while [ "$i" -le "$n" ]; do want="$want$(r Kiri-mode "desktopName_$i")
+    while [ "$i" -le "$n" ]; do want="$want$(r Kabochon-mode "desktopName_$i")
 "; i=$((i + 1)); done
     have=$(live_desktops | while IFS=$TAB read -r _ name; do printf '%s\n' "$name"; done)
     [ "$have
@@ -909,13 +909,13 @@ restore_user_desktops() { # fails when nothing had to change
     return 0
 }
 run_desktops_script() { # count
-    js=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/kiri-desktops-XXXXXX.js")
+    js=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/kabochon-desktops-XXXXXX.js")
     {
         printf 'var want = ['
         i=1
         while [ "$i" -le "$1" ]; do
             [ "$i" -gt 1 ] && printf ', '
-            printf '"%s"' "$(r Kiri-mode "desktopName_$i" | sed 's/\\/\\\\/g; s/"/\\"/g')"
+            printf '"%s"' "$(r Kabochon-mode "desktopName_$i" | sed 's/\\/\\\\/g; s/"/\\"/g')"
             i=$((i + 1))
         done
         printf '];\n'
@@ -944,15 +944,15 @@ while (workspace.desktops.length < want.length) {
 for (var k = 0; k < want.length; k++) {
     if (workspace.desktops[k].name !== want[k]) { workspace.desktops[k].name = want[k]; }
 }
-// done: kiri-mode waits for this script to go
-callDBus("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", "kiri-restore-desktops");
+// done: kabochon-mode waits for this script to go
+callDBus("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", "kabochon-restore-desktops");
 JS
     } >"$js"
-    script_loaded kiri-restore-desktops && kcall /Scripting org.kde.kwin.Scripting.unloadScript string:kiri-restore-desktops >/dev/null || true
-    wait_until 50 not_loaded kiri-restore-desktops || true
-    id=$(kint /Scripting org.kde.kwin.Scripting.loadScript string:"$js" string:kiri-restore-desktops)
+    script_loaded kabochon-restore-desktops && kcall /Scripting org.kde.kwin.Scripting.unloadScript string:kabochon-restore-desktops >/dev/null || true
+    wait_until 50 not_loaded kabochon-restore-desktops || true
+    id=$(kint /Scripting org.kde.kwin.Scripting.loadScript string:"$js" string:kabochon-restore-desktops)
     run_script "$id"
-    wait_until 100 not_loaded kiri-restore-desktops || kcall /Scripting org.kde.kwin.Scripting.unloadScript string:kiri-restore-desktops >/dev/null || true
+    wait_until 100 not_loaded kabochon-restore-desktops || kcall /Scripting org.kde.kwin.Scripting.unloadScript string:kabochon-restore-desktops >/dev/null || true
     rm -f "$js"
 }
 run_script() { # id from loadScript / loadDeclarativeScript: that script only (Scripting.start looks up every installed one)
@@ -967,22 +967,22 @@ run_script() { # id from loadScript / loadDeclarativeScript: that script only (S
 has() { case "$NL$loaded$NL" in *"$NL$1$NL"*) return 0 ;; esac; return 1; }
 NL='
 '
-effects_kiri() {
+effects_kabochon() {
     loaded=$(loaded_effects) || loaded=
     for pair in $PLASMA_EFFECTS; do
         if [ -z "$loaded" ] || has "${pair%%:*}"; then fx unloadEffect "${pair%%:*}" || true; fi
     done
-    for e in kiri_decorations kiri_desktop_switch kiri_motion kiri_swipe kiri_mirror kiri_overview; do
+    for e in kabochon_decorations kabochon_desktop_switch kabochon_motion kabochon_swipe kabochon_mirror kabochon_overview; do
         has $e || fx loadEffect $e || true
     done
-    if ! has kiri_motion && ! has kiri_animations; then
-        fx isEffectLoaded kiri_motion || fx isEffectLoaded kiri_animations || fx loadEffect kiri_animations || true
+    if ! has kabochon_motion && ! has kabochon_animations; then
+        fx isEffectLoaded kabochon_motion || fx isEffectLoaded kabochon_animations || fx loadEffect kabochon_animations || true
     fi
     return 0
 }
 effects_plasma() {
     loaded=$(loaded_effects) || loaded=
-    for e in $KIRI_EFFECTS; do
+    for e in $KABOCHON_EFFECTS; do
         if [ -z "$loaded" ] || has $e; then fx unloadEffect $e || true; fi
     done
     for pair in $PLASMA_EFFECTS; do
@@ -1005,14 +1005,14 @@ show() { # text
     notify-send -i kwin -t 2000 "$1" >/dev/null 2>&1 || true
 }
 
-# The script's main.qml: KWin would load it itself on a reconfigure (Plugins kiriEnabled), but a full reconfigure is slow
+# The script's main.qml: KWin would load it itself on a reconfigure (Plugins kabochonEnabled), but a full reconfigure is slow
 # and the settings it applies are not what the layout waits for, so the script is loaded directly, first.
 script_path() {
     _oldifs=$IFS; IFS=:
     for _d in "${XDG_DATA_HOME:-$HOME/.local/share}" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
-        if [ -f "$_d/kwin/scripts/kiri/contents/ui/main.qml" ]; then
+        if [ -f "$_d/kwin/scripts/kabochon/contents/ui/main.qml" ]; then
             IFS=$_oldifs
-            echo "$_d/kwin/scripts/kiri/contents/ui/main.qml"
+            echo "$_d/kwin/scripts/kabochon/contents/ui/main.qml"
             return 0
         fi
     done
@@ -1021,56 +1021,56 @@ script_path() {
 }
 # KWin's QML engine keeps a compiled main.qml (and main.js, Ring.qml ...) by file URL for as long as the session runs, so
 # after install.sh replaced the script in a running session every later start would run the OLD code (checked: an edited
-# main.qml is ignored until the next login), next to the new kiri-mode and effects. The script is therefore started from a
+# main.qml is ignored until the next login), next to the new kabochon-mode and effects. The script is therefore started from a
 # copy in a folder named after its content: new content, new URL, fresh code; unchanged content keeps its URL.
 fresh_script_path() { # main.qml path -> path to load
     _src=$(dirname "$(dirname "$(dirname "$1")")")
     _sum=$(cat "$_src"/contents/ui/* "$_src"/contents/code/* 2>/dev/null | cksum | cut -d' ' -f1) || _sum=
-    _run=${XDG_RUNTIME_DIR:-/tmp}/kiri-script-$_sum
+    _run=${XDG_RUNTIME_DIR:-/tmp}/kabochon-script-$_sum
     [ -n "$_sum" ] || { echo "$1"; return; }
     if [ ! -f "$_run/contents/ui/main.qml" ]; then
         rm -rf "$_run.tmp"
         mkdir -p "$_run.tmp" && cp -r "$_src/contents" "$_run.tmp/" 2>/dev/null && rm -rf "$_run" && mv "$_run.tmp" "$_run" || { rm -rf "$_run.tmp"; echo "$1"; return; }
         # copies of older content are not needed: KWin has them loaded at most once
-        for _o in "${XDG_RUNTIME_DIR:-/tmp}"/kiri-script-*; do [ "$_o" = "$_run" ] || [ ! -d "$_o" ] || rm -rf "$_o"; done
+        for _o in "${XDG_RUNTIME_DIR:-/tmp}"/kabochon-script-*; do [ "$_o" = "$_run" ] || [ ! -d "$_o" ] || rm -rf "$_o"; done
     fi
     echo "$_run/contents/ui/main.qml"
 }
 start_script() {
     _p=$(script_path) || return 1
     _p=$(fresh_script_path "$_p")
-    _id=$(kint /Scripting org.kde.kwin.Scripting.loadDeclarativeScript string:"$_p" string:kiri)
+    _id=$(kint /Scripting org.kde.kwin.Scripting.loadDeclarativeScript string:"$_p" string:kabochon)
     [ -n "$_id" ] && [ "$_id" -ge 0 ] 2>/dev/null || return 1
     run_script "$_id"
 }
 
 # A script KWin lists as loaded is not always running: one that was stopped late (Plasma mode left it behind), or whose
 # start failed, stays in KWin's list and keeps every later switch from starting a new one. A running script has sent its
-# settings to the kiri_decorations effect, which says so (debugState); without that effect nothing can tell, so the
+# settings to the kabochon_decorations effect, which says so (debugState); without that effect nothing can tell, so the
 # script counts as running.
 script_alive() {
-    has kiri_decorations || return 0
+    has kabochon_decorations || return 0
     wait_until 75 decorations_have_config
 }
-decorations_have_config() { kcall /KiriDecorations org.kde.kiri.Decorations.debugState | grep -q '"config"'; }
+decorations_have_config() { kcall /KabochonDecorations org.kde.kabochon.Decorations.debugState | grep -q '"config"'; }
 unload_script() {
-    kcall /Scripting org.kde.kwin.Scripting.unloadScript string:kiri >/dev/null || true
-    wait_until 150 not_loaded kiri || true
+    kcall /Scripting org.kde.kwin.Scripting.unloadScript string:kabochon >/dev/null || true
+    wait_until 150 not_loaded kabochon || true
 }
 
-go_kiri() {
+go_kabochon() {
     [ "$(current)" = plasma ] && from_plasma=true
-    # before Kiri's dynamic desktops change them (and once when an older Kiri mode never saved them)
-    # (not when a Kiri mode that was left without go_plasma still has the user's saved)
-    if [ -z "$(r Kiri-mode desktopCount)" ]; then save_user_desktops "$(live_desktops)"; fi
-    w Plugins kiriEnabled true
+    # before Kabochon's dynamic desktops change them (and once when an older Kabochon mode never saved them)
+    # (not when a Kabochon mode that was left without go_plasma still has the user's saved)
+    if [ -z "$(r Kabochon-mode desktopCount)" ]; then save_user_desktops "$(live_desktops)"; fi
+    w Plugins kabochonEnabled true
     apply_settings
     # kwinrc first, in one write: the script reads the settings when it starts and sets them in KWin (see
-    # applyWindowSettings in main.qml), and a script of the mode just left, still being stopped, sees Kiri mode is on again
+    # applyWindowSettings in main.qml), and a script of the mode just left, still being stopped, sees Kabochon mode is on again
     flush
     started=false
     if script_loaded; then
-        # in Plasma mode no script should be there; in Kiri mode one that does not answer is dead
+        # in Plasma mode no script should be there; in Kabochon mode one that does not answer is dead
         loaded=$(loaded_effects) || loaded=
         if $from_plasma || ! script_alive; then
             unload_script
@@ -1088,15 +1088,15 @@ go_kiri() {
     elif script_loaded && unload_script && start_script; then
         started=true
     else
-        reconfigure # KWin loads the script itself (Plugins kiriEnabled)
+        reconfigure # KWin loads the script itself (Plugins kabochonEnabled)
     fi
     apply_rows
-    effects_kiri
+    effects_kabochon
     $started || script_loaded || wait_until 150 script_loaded || true
-    show "$(i18n "Kiri mode")"
+    show "$(i18n "Kabochon mode")"
 }
 go_plasma() {
-    w Plugins kiriEnabled false
+    w Plugins kabochonEnabled false
     # kwinrc first: the script sets the user's settings in KWin again when it stops (applyWindowSettings in main.qml)
     restore_settings
     flush
@@ -1105,10 +1105,10 @@ go_plasma() {
     was_loaded=false
     if script_loaded; then
         was_loaded=true
-        kcall /Scripting org.kde.kwin.Scripting.unloadScript string:kiri >/dev/null || true
+        kcall /Scripting org.kde.kwin.Scripting.unloadScript string:kabochon >/dev/null || true
         # KWin deletes the script a moment later; it gives back Plasma's effects then. Its dynamic desktops would fight
         # the user's desktops coming back
-        wait_until 150 not_loaded kiri || true
+        wait_until 150 not_loaded kabochon || true
     fi
     # without a script that stopped, KWin reads the settings again itself (it holds the compositor for a moment)
     if ! $was_loaded && $settings_changed; then reconfigure; fi
@@ -1122,26 +1122,26 @@ go_plasma() {
         if [ "$back_rows" = "$UNSET" ]; then d Desktops Rows; else w Desktops Rows "$back_rows"; fi
         flush
     fi
-    # the user's own desktops are back (or were never changed): nothing of them is kept in kwinrc until Kiri mode starts again
-    n=$(r Kiri-mode desktopCount 0)
+    # the user's own desktops are back (or were never changed): nothing of them is kept in kwinrc until Kabochon mode starts again
+    n=$(r Kabochon-mode desktopCount 0)
     i=1
-    while [ "$i" -le "$n" ]; do d Kiri-mode "desktopName_$i"; i=$((i + 1)); done
-    d Kiri-mode desktopCount
+    while [ "$i" -le "$n" ]; do d Kabochon-mode "desktopName_$i"; i=$((i + 1)); done
+    d Kabochon-mode desktopCount
     flush
     effects_plasma
     show "$(i18n "Plasma mode")"
 }
 
 case $cmd in
-    kiri) go_kiri ;;
+    kabochon) go_kabochon ;;
     plasma) go_plasma ;;
-    toggle) if [ "$(current)" = kiri ]; then go_plasma; else go_kiri; fi ;;
+    toggle) if [ "$(current)" = kabochon ]; then go_plasma; else go_kabochon; fi ;;
     status)
         mode=$(current)
         if script_loaded; then sl=true; else sl=false; fi
         loaded=$(loaded_effects) || loaded=
         on=
-        for e in $KIRI_EFFECTS slide overview kwin4_effect_geometry_change fade scale glide maximize fullscreen; do
+        for e in $KABOCHON_EFFECTS slide overview kwin4_effect_geometry_change fade scale glide maximize fullscreen; do
             if [ -n "$loaded" ]; then has "$e" && on="$on $e"; else fx isEffectLoaded "$e" && on="$on $e"; fi
         done
         if $quiet; then
@@ -1155,6 +1155,6 @@ case $cmd in
             if [ "$sl" = true ]; then echo "script: loaded"; else echo "script: not loaded"; fi
             echo "effects:${on:- none}"
         fi
-        [ "$mode" = kiri ] || exit 3
+        [ "$mode" = kabochon ] || exit 3
         ;;
 esac

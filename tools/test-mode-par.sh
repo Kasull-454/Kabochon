@@ -2,16 +2,16 @@
 # Runs tools/test-mode.sh as three shards in three containers at the same time and prints the combined result.
 #   tools/test-mode-par.sh STAGED_DIR IMAGE TAG [WORKDIR]
 # STAGED_DIR: the repository as the container sees it at /m (no node_modules, no .git); it is not changed except for the effects'
-#   build tree, which a first short container leaves in STAGED_DIR/.kiri-build-seed, so the shards do not compile three times.
-# IMAGE: localhost/ksr-kdelinux:gpu (Arch) or localhost/kiri-kubuntu:26.04. TAG: a short word for the names (a, k, ...).
-# WORKDIR (default ~/.local/state/kiri-wt): shard copies in mnt-sh<N><TAG>, logs in mnt-sh<N><TAG>.log, containers kv-sh<N><TAG>.
+#   build tree, which a first short container leaves in STAGED_DIR/.kabochon-build-seed, so the shards do not compile three times.
+# IMAGE: localhost/ksr-kdelinux:gpu (Arch) or localhost/kabochon-kubuntu:26.04. TAG: a short word for the names (a, k, ...).
+# WORKDIR (default ~/.local/state/kabochon-wt): shard copies in mnt-sh<N><TAG>, logs in mnt-sh<N><TAG>.log, containers kv-sh<N><TAG>.
 # Environment: CPUS per shard container (default 1.3: two images at once are six containers on eight cores), SEED_CPUS (4),
-# KIRI_SHARD_MAP (passed on), KEEP=1 keeps the shard copies.
+# KABOCHON_SHARD_MAP (passed on), KEEP=1 keeps the shard copies.
 set -u
 staged=${1:?usage: test-mode-par.sh STAGED_DIR IMAGE TAG [WORKDIR]}
 image=${2:?image}
 tag=${3:?tag}
-work=${4:-$HOME/.local/state/kiri-wt}
+work=${4:-$HOME/.local/state/kabochon-wt}
 cpus=${CPUS:-1.3}
 seed_cpus=${SEED_CPUS:-4}
 case $image in
@@ -31,16 +31,16 @@ run() { # NAME CPUS MOUNTDIR LOG [env...]: one container, test-mode.sh in it
 t0=$(date +%s)
 rm -rf "$work/sync-$tag"; mkdir -p "$work/sync-$tag"
 # the effects are compiled once
-rm -rf "$staged/.kiri-build-seed"
-run "kv-sh0$tag" "$seed_cpus" "$staged" "$work/mnt-sh0$tag.log" KIRI_SEED_ONLY=1
-[ -d "$staged/.kiri-build-seed" ] || { echo "seed build failed, see $work/mnt-sh0$tag.log" >&2; tail -5 "$work/mnt-sh0$tag.log" >&2; exit 2; }
+rm -rf "$staged/.kabochon-build-seed"
+run "kv-sh0$tag" "$seed_cpus" "$staged" "$work/mnt-sh0$tag.log" KABOCHON_SEED_ONLY=1
+[ -d "$staged/.kabochon-build-seed" ] || { echo "seed build failed, see $work/mnt-sh0$tag.log" >&2; tail -5 "$work/mnt-sh0$tag.log" >&2; exit 2; }
 t1=$(date +%s)
 for n in 1 2 3; do
     rm -rf "$work/mnt-sh$n$tag"
     cp -a "$staged" "$work/mnt-sh$n$tag"
 done
 for n in 1 2 3; do
-    run "kv-sh$n$tag" "$cpus" "$work/mnt-sh$n$tag" "$work/mnt-sh$n$tag.log" "KIRI_SHARD=$n" ${KIRI_SHARD_MAP:+"KIRI_SHARD_MAP=$KIRI_SHARD_MAP"} &
+    run "kv-sh$n$tag" "$cpus" "$work/mnt-sh$n$tag" "$work/mnt-sh$n$tag.log" "KABOCHON_SHARD=$n" ${KABOCHON_SHARD_MAP:+"KABOCHON_SHARD_MAP=$KABOCHON_SHARD_MAP"} &
 done
 wait
 t2=$(date +%s)

@@ -336,7 +336,7 @@ const configDef = [
         default: true,
     },
     {
-        // the compiled effect reads it (kwinrc [Script-kiri]): the mouse wheel over a tab indicator switches tabs
+        // the compiled effect reads it (kwinrc [Script-kabochon]): the mouse wheel over a tab indicator switches tabs
         name: "tabIndicatorWheelSwitches",
         type: "Bool",
         default: false,
@@ -541,14 +541,14 @@ const configDef = [
         default: "",
     },
     {
-        // the compiled effect reads it (kwinrc [Script-kiri]): niri's Mod+middle-button drag that scrolls the view; off
+        // the compiled effect reads it (kwinrc [Script-kabochon]): niri's Mod+middle-button drag that scrolls the view; off
         // gives Mod+middle click back to Plasma's window actions
         name: "middleDragScroll",
         type: "Bool",
         default: true,
     },
     {
-        // the compiled effect reads it (kwinrc [Script-kiri]): the gestureBinds with three or more fingers also work on a
+        // the compiled effect reads it (kwinrc [Script-kabochon]): the gestureBinds with three or more fingers also work on a
         // touchscreen. Off by default: niri has no such swipes, and a touch that lands with three fingers is the app's
         name: "touchscreenGestures",
         type: "Bool",
@@ -556,7 +556,7 @@ const configDef = [
     },
     {
         // the wheel and mouse button binds of the compiled effect, one per line (";" works too, older configs have it):
-        // "Meta+WheelScrollDown=desktop-next@150", each "<modifiers>+<trigger>=<Kiri action>[@<cooldown ms>]" like
+        // "Meta+WheelScrollDown=desktop-next@150", each "<modifiers>+<trigger>=<Kabochon action>[@<cooldown ms>]" like
         // niri's binds (the default is niri's default wheel binds); a mouse button among the modifiers of a wheel trigger,
         // "MouseBack+WheelScrollDown=focus-right", is held as the modifier (the effect's PointerChordFilter)
         name: "pointerBinds",
@@ -628,7 +628,7 @@ const configDef = [
     // niri's `animations` block. Every animation is one text: "off", "spring <damping-ratio> <stiffness> <epsilon>",
     // "<linear|ease-out-quad|ease-out-cubic|ease-out-expo> <duration-ms>" or "cubic-bezier <duration-ms> <x1> <y1> <x2>
     // <y2>".
-    // The compiled effects read them from kwinrc ([Script-kiri]); defaults are niri's.
+    // The compiled effects read them from kwinrc ([Script-kabochon]); defaults are niri's.
     {
         name: "animationsOff",
         type: "Bool",
@@ -944,7 +944,7 @@ const configDef = [
     {
         name: "hotkeyOverlaySkipAtStartup",
         type: "Bool",
-        default: true, // niri's hotkey-overlay skip-at-startup; the overlay still shows once, at Kiri's very first start
+        default: true, // niri's hotkey-overlay skip-at-startup; the overlay still shows once, at Kabochon's very first start
     },
     {
         name: "hotkeyOverlayHideNotBound",

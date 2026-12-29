@@ -343,7 +343,7 @@ class Desktop {
                 ids.push(String(window.client.kwinClient.internalId));
             }
         }
-        // park: how far below its place a parked window is, which kiri_swipe takes off to paint it in view
+        // park: how far below its place a parked window is, which kabochon_swipe takes off to paint it in view
         return { scale: this.getRawScale(), ids: ids, park: this.getParkOffset(), x0: this.gestureScrollXInitial };
     }
 
@@ -473,7 +473,7 @@ class Desktop {
     // screen for one of the nearest: the column showed up in the neighbour's task manager. So it is moved sideways by
     // whole steps (the narrowest output's width) until its centre is below its own output. The effects have to paint it
     // from its place in the strip, and a message could arrive after the geometry, so the number of steps is in the
-    // geometry itself: every step count has its own row below the screens (parkShift in the effects' KiriPark.h undoes it).
+    // geometry itself: every step count has its own row below the screens (parkShift in the effects' KabochonPark.h undoes it).
     public getParkShift(x: number, width: number): [number, number] {
         const park = this.getParkOffset();
         if (park === null) {

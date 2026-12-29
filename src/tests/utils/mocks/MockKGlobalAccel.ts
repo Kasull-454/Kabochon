@@ -4,7 +4,7 @@ class MockKGlobalAccel {
     public onReleased: ((name: string) => void)|null = null;
     public onChanged: ((component: string, name: string) => void)|null = null;
     public readonly registered = new Map<string, number[]>();
-    public readonly descriptions = new Map<string, string>(); // Kiri's actions: name -> friendly name
+    public readonly descriptions = new Map<string, string>(); // Kabochon's actions: name -> friendly name
     public readonly componentNames = new Map<string, string>(); // component -> friendly name (else the component)
     public readonly lastFlags = new Map<string, number>();
     // KWin's own actions (component "kwin"), as kglobalaccel keeps them: keys and default keys
@@ -69,7 +69,7 @@ class MockKGlobalAccel {
                 resolve(undefined);
                 break;
             }
-            const components = new Set(["kiri", "kwin"]);
+            const components = new Set(["kabochon", "kwin"]);
             this.otherActions.forEach((keys, id) => components.add(id.split("/")[0]));
             resolve(Array.from(components).map(component => "/component/" + component.replace(/[.-]/g, "_")));
             break;
@@ -79,8 +79,8 @@ class MockKGlobalAccel {
                 [action, friendly, component, this.componentNames.get(component) ?? component, "default", "Default Context", keys, []];
             const component = path.substring("/component/".length);
             const infos: any[][] = [];
-            if (component === "kiri") {
-                this.registered.forEach((keys, name) => infos.push(info("kiri", name, this.descriptions.get(name) ?? name, keys)));
+            if (component === "kabochon") {
+                this.registered.forEach((keys, name) => infos.push(info("kabochon", name, this.descriptions.get(name) ?? name, keys)));
             } else if (component === "kwin") {
                 this.kwinActions.forEach((action, name) => infos.push(info("kwin", name, name, action.keys)));
             } else {

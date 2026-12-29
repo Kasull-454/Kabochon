@@ -1,11 +1,11 @@
 /*
-    Kiri motion. See MotionEffect.h. License: GPL-3.0-or-later.
+    Kabochon motion. See MotionEffect.h. License: GPL-3.0-or-later.
 */
 
 #include <QRegularExpression>
 #include <utility>
 #include "MotionEffect.h"
-#include "KiriPark.h"
+#include "KabochonPark.h"
 
 #include <core/output.h>
 #include <effect/effecthandler.h>
@@ -19,7 +19,7 @@
 #include <QLoggingCategory>
 #include <QPointer>
 #include <QTimer>
-#include "KiriDBus.h"
+#include "KabochonDBus.h"
 #include "MixRole.h"
 #include <core/pixelgrid.h>
 #include <opengl/gltexture.h>
@@ -27,9 +27,9 @@
 #include <core/renderviewport.h>
 #include <core/rendertarget.h>
 
-Q_LOGGING_CATEGORY(KIRI_MOTION, "kiri.motion", QtWarningMsg)
+Q_LOGGING_CATEGORY(KABOCHON_MOTION, "kabochon.motion", QtWarningMsg)
 
-namespace KiriMotion
+namespace KabochonMotion
 {
 
 namespace
@@ -44,9 +44,9 @@ constexpr double SettleAfterOpen = 0.05;
 // the picture saved at a request (the old buffer is still attached then) is kept this long for the rest of the same relayout, and this long for a client that is slow to commit the new size
 constexpr double SnapshotFresh = 0.15;
 constexpr double SnapshotWait = 2.0;
-// a new window is not painted until Kiri has placed it (the client commits its size a while after the request); it waits this long for Kiri's request, and this long for the commit
+// a new window is not painted until Kabochon has placed it (the client commits its size a while after the request); it waits this long for Kabochon's request, and this long for the commit
 constexpr int OpenAskWaitMs = 20;
-// a client that is slow to paint the size Kiri asked for (Electron: most of a second) must not show at the place KWin gave the window and then animate from there, so its first picture is held that long
+// a client that is slow to paint the size Kabochon asked for (Electron: most of a second) must not show at the place KWin gave the window and then animate from there, so its first picture is held that long
 constexpr int OpenCommitWaitMs = 1500;
 constexpr double LateCommitMax = 10.0;
 // SDL on X11 unmaps and maps a window when a game goes full-screen: a full-screen or just opened X11 window keeps its last picture this long before it closes, and a window of the same process mapped meanwhile replaces it
@@ -78,8 +78,8 @@ static bool onShownDesktop(const KWin::EffectWindow *w)
 Effect::Effect()
 {
     m_animWatch = NiriAnim::watch(this, [this] { animSettingsChanged(); });
-    KiriDBus::registerObject(QStringLiteral("/KiriMotion"), this);
-    KWin::effects->setProperty("kiriMotionObject", QVariant::fromValue<QObject *>(this));
+    KabochonDBus::registerObject(QStringLiteral("/KabochonMotion"), this);
+    KWin::effects->setProperty("kabochonMotionObject", QVariant::fromValue<QObject *>(this));
     connect(KWin::effects, &KWin::EffectsHandler::windowAdded, this, &Effect::onAdded);
     connect(KWin::effects, &KWin::EffectsHandler::windowClosed, this, &Effect::onClosed);
     connect(KWin::effects, &KWin::EffectsHandler::windowDeleted, this, [this](KWin::EffectWindow *w) {
@@ -101,15 +101,15 @@ Effect::Effect()
 Effect::~Effect()
 {
     // a reload builds the new instance before this one is deleted
-    if (KWin::effects->property("kiriMotionObject").value<QObject *>() == this) {
-        KWin::effects->setProperty("kiriMotionObject", QVariant());
+    if (KWin::effects->property("kabochonMotionObject").value<QObject *>() == this) {
+        KWin::effects->setProperty("kabochonMotionObject", QVariant());
     }
     if (m_mixTexture) {
         KWin::effects->makeOpenGLContextCurrent();
         m_mixFramebuffer.reset();
         m_mixTexture.reset();
     }
-    KiriDBus::unregisterObject(QStringLiteral("/KiriMotion"), this);
+    KabochonDBus::unregisterObject(QStringLiteral("/KabochonMotion"), this);
     disconnect(KWin::effects, nullptr, this, nullptr);
     QHash<KWin::EffectWindow *, WindowState> windows = std::exchange(m_windows, {});
     for (auto it = windows.begin(); it != windows.end(); ++it) {
@@ -145,7 +145,7 @@ void Effect::animSettingsChanged()
 {
     const double factor = NiriAnim::timeFactor();
     const double speed = factor > 0 ? 1.0 / factor : 0;
-    qCDebug(KIRI_MOTION) << "animation time factor" << factor;
+    qCDebug(KABOCHON_MOTION) << "animation time factor" << factor;
     const double old = m_speed;
     m_speed = speed;
     if (speed == old) {
@@ -219,7 +219,7 @@ bool Effect::isActive() const
     if (m_speed > 0 || m_preview.state != PreviewState::Off) {
         return true;
     }
-    // animations off: still painting while a new window is held until Kiri has placed it, or a close goes on from a gesture
+    // animations off: still painting while a new window is held until Kabochon has placed it, or a close goes on from a gesture
     for (auto it = m_windows.constBegin(); it != m_windows.constEnd(); ++it) {
         if (it->closeSpring || ((it->moving || it->resizing) && it->gestureAnim)) {
             return true;
@@ -256,7 +256,7 @@ static bool offScreen(const KWin::RectF &frame)
     return frame.right() <= screens.left() || frame.left() >= screens.right() + 1 || frame.bottom() <= screens.top() || frame.top() >= screens.bottom() + 1;
 }
 
-// Kiri parks the columns that are out of view below all screens when there is more than one (Desktop.updateParking)
+// Kabochon parks the columns that are out of view below all screens when there is more than one (Desktop.updateParking)
 static bool parked(const KWin::RectF &frame)
 {
     // y + height: KWin 6.8's Rect::bottom() is that already, 6.7's QRect::bottom() is one less
@@ -269,7 +269,7 @@ bool Effect::animatable(KWin::EffectWindow *w) const
     if (!w->isManaged() || w->isPopupWindow() || w->isLockScreen() || w->isOutline() || w->isSpecialWindow()) {
         return false;
     }
-    if (w->caption().startsWith(QLatin1String("kiri-ring-"))) {
+    if (w->caption().startsWith(QLatin1String("kabochon-ring-"))) {
         return false;
     }
     if (w->isOnScreenDisplay() || w->isNotification() || w->isCriticalNotification() || w->window()->isInternal()) {
@@ -320,7 +320,7 @@ void Effect::manage(KWin::EffectWindow *w)
 bool Effect::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == KWin::effects && event->type() == QEvent::DynamicPropertyChange
-        && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() == "kiriOverviewOpening" && KWin::effects->property("kiriOverviewOpening").toBool()) {
+        && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() == "kabochonOverviewOpening" && KWin::effects->property("kabochonOverviewOpening").toBool()) {
         const double t = now();
         QVariantMap rects;
         for (auto it = m_windows.begin(); it != m_windows.end(); ++it) {
@@ -334,7 +334,7 @@ bool Effect::eventFilter(QObject *watched, QEvent *event)
             stopWindow(it.key(), s);
         }
         if (!rects.isEmpty()) {
-            KWin::effects->setProperty("kiriMotionRects", rects);
+            KWin::effects->setProperty("kabochonMotionRects", rects);
         }
         KWin::effects->addRepaintFull();
     }
@@ -344,7 +344,7 @@ bool Effect::eventFilter(QObject *watched, QEvent *event)
 void Effect::stopWindow(KWin::EffectWindow *w, WindowState &s)
 {
     if (s.moving || s.resizing) {
-        qCDebug(KIRI_MOTION) << "stop" << w->caption() << "moving" << s.moving << "resizing" << s.resizing << "swipe" << KWin::effects->property("kiriSwipeVisual").toBool();
+        qCDebug(KABOCHON_MOTION) << "stop" << w->caption() << "moving" << s.moving << "resizing" << s.resizing << "swipe" << KWin::effects->property("kabochonSwipeVisual").toBool();
     }
     if (s.moving || s.resizing) {
         KWin::effects->addRepaintFull();
@@ -371,10 +371,10 @@ void Effect::takeSnapshot(KWin::EffectWindow *w, WindowState &s)
     s.snapshotSince = now();
 }
 
-// Kiri asked for a new geometry: the old contents are saved now, while the old buffer is still there
+// Kabochon asked for a new geometry: the old contents are saved now, while the old buffer is still there
 void Effect::onAboutToChange(KWin::EffectWindow *w)
 {
-    if (KWin::effects->property("kiriSwipeVisual").toBool() && !KWin::effects->property("kiriSwipeSettling").toBool()) {
+    if (KWin::effects->property("kabochonSwipeVisual").toBool() && !KWin::effects->property("kabochonSwipeSettling").toBool()) {
         return;
     }
     auto it = m_windows.find(w);
@@ -428,7 +428,7 @@ void Effect::onAdded(KWin::EffectWindow *w)
         KWin::effects->addRepaintFull();
         return;
     }
-    // with the animations off the window is still held until Kiri has placed it, so that it is never painted at its own size and place; it just appears then
+    // with the animations off the window is still held until Kabochon has placed it, so that it is never painted at its own size and place; it just appears then
     if (!animatable(w) || !w->isVisible() || (KWin::effects->activeFullScreenEffect() && !switchUp())) {
         return;
     }
@@ -440,9 +440,9 @@ void Effect::onAdded(KWin::EffectWindow *w)
     s.openAsked = false;
     s.itemEffect = std::make_shared<KWin::ItemEffect>(w->windowItem());
     w->setData(KWin::WindowAddedGrabRole, QVariant::fromValue(static_cast<void *>(this)));
-    static const bool openTrace = qEnvironmentVariableIsSet("KIRI_OPEN_TRACE");
+    static const bool openTrace = qEnvironmentVariableIsSet("KABOCHON_OPEN_TRACE");
     if (openTrace) {
-        qCWarning(KIRI_MOTION).nospace() << "TRACE open-hold " << w->windowClass() << " frame=" << w->frameGeometry();
+        qCWarning(KABOCHON_MOTION).nospace() << "TRACE open-hold " << w->windowClass() << " frame=" << w->frameGeometry();
     }
     const QPointer<KWin::EffectWindow> guard(w);
     QTimer::singleShot(OpenAskWaitMs, this, [this, guard] {
@@ -463,9 +463,9 @@ void Effect::releaseOpen(KWin::EffectWindow *w, WindowState &s)
 {
     s.openHold = false;
     s.lateCommit = s.openAsked;
-    static const bool openTrace = qEnvironmentVariableIsSet("KIRI_OPEN_TRACE");
+    static const bool openTrace = qEnvironmentVariableIsSet("KABOCHON_OPEN_TRACE");
     if (openTrace) {
-        qCWarning(KIRI_MOTION).nospace() << "TRACE open-release " << w->windowClass() << " frame=" << w->frameGeometry();
+        qCWarning(KABOCHON_MOTION).nospace() << "TRACE open-release " << w->windowClass() << " frame=" << w->frameGeometry();
     }
     if (m_speed <= 0 || NiriAnim::openAnim().isOff()) {
         if (s.closeStart < 0) {
@@ -574,8 +574,8 @@ void Effect::onGeometryChanged(KWin::EffectWindow *w, const KWin::RectF &old)
     const double t = now();
     const KWin::RectF frame = w->frameGeometry();
     if (s.lateCommit) {
-        // a client very slow to paint the size Kiri asked for (Electron at its start): the window was shown at the place KWin gave
-        // it, and the geometry arriving now is where Kiri put it, so it is not animated from there
+        // a client very slow to paint the size Kabochon asked for (Electron at its start): the window was shown at the place KWin gave
+        // it, and the geometry arriving now is where Kabochon put it, so it is not animated from there
         s.lateCommit = false;
         if (t - s.created < LateCommitMax) {
             stopWindow(w, s);
@@ -590,13 +590,13 @@ void Effect::onGeometryChanged(KWin::EffectWindow *w, const KWin::RectF &old)
         s.lastSize = frame.size();
         return;
     }
-    // kiri_swipe paints the scrolling view. Once it only settles, a change of size or height (a neighbour in a stacked
+    // kabochon_swipe paints the scrolling view. Once it only settles, a change of size or height (a neighbour in a stacked
     // column closed, a width changed) is still animated here, with the sideways part left to the swipe
     bool swipeOwnsX = false;
-    if (KWin::effects->property("kiriSwipeVisual").toBool()) {
+    if (KWin::effects->property("kabochonSwipeVisual").toBool()) {
         // parking and unparking is the swipe's too (parkLift)
         const bool sizeOrHeight = frame.size() != old.size() || (std::fabs(old.y() - frame.y()) >= 0.5 && !parked(old) && !parked(frame));
-        if (sizeOrHeight && KWin::effects->property("kiriSwipeSettling").toBool()) {
+        if (sizeOrHeight && KWin::effects->property("kabochonSwipeSettling").toBool()) {
             swipeOwnsX = true;
         } else {
             // a window that only moves with the view keeps its animation
@@ -627,16 +627,16 @@ void Effect::onGeometryChanged(KWin::EffectWindow *w, const KWin::RectF &old)
         return;
     }
 
-    qCDebug(KIRI_MOTION) << "geometry" << w->caption() << old << "->" << frame << "snapshot" << s.snapshot;
+    qCDebug(KABOCHON_MOTION) << "geometry" << w->caption() << old << "->" << frame << "snapshot" << s.snapshot;
     const QPointF offset = moveOffset(s, t);
     // the speeds of what is on screen now, per second of animation time, so that the new animations go on at them
     const QPointF moveSpeed = s.moving ? s.moveFrom * s.moveAnim.velocity((t - s.moveStart) * s.speed) : QPointF();
     const QSizeF sizeSpeed = s.resizing ? QSizeF((old.size().width() - s.sizeFrom.width()) * s.resizeAnim.velocity((t - s.resizeStart) * s.speed),
                                                  (old.size().height() - s.sizeFrom.height()) * s.resizeAnim.velocity((t - s.resizeStart) * s.speed))
                                        : QSizeF();
-    static const bool trace = qEnvironmentVariableIsSet("KIRI_MOTION_TRACE");
+    static const bool trace = qEnvironmentVariableIsSet("KABOCHON_MOTION_TRACE");
     if (trace) {
-        qCWarning(KIRI_MOTION).nospace() << "TRACE retarget " << qint64(QDateTime::currentMSecsSinceEpoch()) << " " << w->caption() << " old=" << old << " new=" << frame
+        qCWarning(KABOCHON_MOTION).nospace() << "TRACE retarget " << qint64(QDateTime::currentMSecsSinceEpoch()) << " " << w->caption() << " old=" << old << " new=" << frame
                                          << " moving=" << s.moving << " from=" << s.moveFrom << " offset=" << offset << " t=" << t << " moveStart=" << s.moveStart;
     }
     const QSizeF visualSize = s.resizing ? paintedSize(s, old, t) : old.size();
@@ -652,15 +652,15 @@ void Effect::onGeometryChanged(KWin::EffectWindow *w, const KWin::RectF &old)
     s.parkLift = 0;
     s.parkShiftX = 0;
     if (parkMove) {
-        // the script also moves a parked window sideways (KiriPark.h): the slide goes to and comes from its place in the
+        // the script also moves a parked window sideways (KabochonPark.h): the slide goes to and comes from its place in the
         // strip. A lifted one is painted there already (offset has the old move taken off).
         if (parked(frame)) {
-            s.parkShiftX = KiriPark::parkShift(frame).x();
+            s.parkShiftX = KabochonPark::parkShift(frame).x();
             newOffset.rx() += s.parkShiftX;
             s.parkLift = -newOffset.y();
             newOffset.setY(0);
         } else if (!lifted) {
-            newOffset.rx() -= KiriPark::parkShift(old).x();
+            newOffset.rx() -= KabochonPark::parkShift(old).x();
             newOffset.setY(0);
         }
     }
@@ -719,7 +719,7 @@ void Effect::onGeometryChanged(KWin::EffectWindow *w, const KWin::RectF &old)
     KWin::effects->addRepaintFull();
 }
 
-void Effect::prePaintScreen(KWin::ScreenPrePaintData &data KIRI_PT_DECL)
+void Effect::prePaintScreen(KWin::ScreenPrePaintData &data KABOCHON_PT_DECL)
 {
     m_frameTime = now();
     if (m_preview.state == PreviewState::Drag && KWin::effects->activeFullScreenEffect()) {
@@ -744,10 +744,10 @@ void Effect::prePaintScreen(KWin::ScreenPrePaintData &data KIRI_PT_DECL)
             }
         }
     }
-    KWin::CrossFadeEffect::prePaintScreen(data KIRI_PT_ARG);
+    KWin::CrossFadeEffect::prePaintScreen(data KABOCHON_PT_ARG);
 }
 
-void Effect::prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin::WindowPrePaintData &data KIRI_PT_DECL)
+void Effect::prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin::WindowPrePaintData &data KABOCHON_PT_DECL)
 {
     const auto it = m_windows.constFind(w);
     if (inFamily(w)) {
@@ -758,11 +758,11 @@ void Effect::prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin:
         data.setTransformed();
         data.setTranslucent();
     }
-    KWin::CrossFadeEffect::prePaintWindow(view, w, data KIRI_PT_ARG);
+    KWin::CrossFadeEffect::prePaintWindow(view, w, data KABOCHON_PT_ARG);
 }
 
 // The offsets are applied here, not in drawWindow, so that blur effects (which blur in drawWindow) see where the window is painted
-KIRI_PAINT_RET Effect::paintWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data)
+KABOCHON_PAINT_RET Effect::paintWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data)
 {
     auto it = m_windows.find(w);
     if (m_capturing || it == m_windows.end()) {
@@ -770,7 +770,7 @@ KIRI_PAINT_RET Effect::paintWindow(const KWin::RenderTarget &renderTarget, const
     }
     const WindowState &s = *it;
     if (s.openHold) {
-        KIRI_RET(true);
+        KABOCHON_RET(true);
     }
     const double t = m_frameTime;
     const KWin::RectF frame = w->frameGeometry();
@@ -830,9 +830,9 @@ KIRI_PAINT_RET Effect::paintWindow(const KWin::RenderTarget &renderTarget, const
     }
 
     {
-        static const bool trace = qEnvironmentVariableIsSet("KIRI_MOTION_TRACE");
+        static const bool trace = qEnvironmentVariableIsSet("KABOCHON_MOTION_TRACE");
         if (trace && w->isNormalWindow()) {
-            qCWarning(KIRI_MOTION).nospace() << "TRACE paint " << qint64(QDateTime::currentMSecsSinceEpoch()) << " " << w->caption() << " ft=" << t << " frame=" << frame << " off=" << offset
+            qCWarning(KABOCHON_MOTION).nospace() << "TRACE paint " << qint64(QDateTime::currentMSecsSinceEpoch()) << " " << w->caption() << " ft=" << t << " frame=" << frame << " off=" << offset
                                              << " size=" << size << " sizeFrom=" << s.sizeFrom << " rs=" << s.resizeStart << " ms=" << s.moveStart << " xs0=" << data.xScale() << " xt0=" << data.xTranslation()
                                              << " mv=" << s.moving << " rz=" << s.resizing;
         }
@@ -863,7 +863,7 @@ static bool declaresOpaque(KWin::EffectWindow *w)
 }
 
 // The old picture of the window, drawn into a texture of its own at the window's present size and place (laid out like the
-// offscreen texture kiri_decorations makes of the live window), for the shader that mixes the two
+// offscreen texture kabochon_decorations makes of the live window), for the shader that mixes the two
 KWin::GLTexture *Effect::oldPicture(KWin::EffectWindow *w, int mask)
 {
     const double scale = w->screen() ? w->screen()->scale() : 1.0;
@@ -894,34 +894,34 @@ KWin::GLTexture *Effect::oldPicture(KWin::EffectWindow *w, int mask)
     KWin::WindowPaintData old;
     old.setOpacity(1.0);
     old.setCrossFadeProgress(0.0); // only the old picture is drawn
-    const bool ok = KIRI_CALL(KWin::CrossFadeEffect::drawWindow(target, viewport, w, mask, KWin::Region::infinite(), old));
+    const bool ok = KABOCHON_CALL(KWin::CrossFadeEffect::drawWindow(target, viewport, w, mask, KWin::Region::infinite(), old));
     KWin::GLFramebuffer::popFramebuffer();
     return ok ? m_mixTexture.get() : nullptr;
 }
 
-KIRI_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data)
+KABOCHON_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data)
 {
     const auto it = m_windows.constFind(w);
     const double p = data.crossFadeProgress();
-    if (m_capturing || it == m_windows.constEnd() || !it->snapshot || !(p > 0.0 && p < 1.0) || !KWin::effects->property("kiriCornerMix").value<QObject *>()
+    if (m_capturing || it == m_windows.constEnd() || !it->snapshot || !(p > 0.0 && p < 1.0) || !KWin::effects->property("kabochonCornerMix").value<QObject *>()
         || (data.opacity() >= 0.999 && declaresOpaque(w))) {
         return KWin::CrossFadeEffect::drawWindow(renderTarget, viewport, w, mask, deviceRegion, data);
     }
     // KWin's cross-fade paints the new window whole and the old picture over it: for a translucent window two layers add up to
     // far more cover than the window has (dark, nearly opaque, the text twice). Here the old picture goes to a texture and
-    // kiri_decorations mixes it into the live window's pixels in its shader, one quad, so the cover stays the window's own alpha.
-    KiriMix::Info info;
+    // kabochon_decorations mixes it into the live window's pixels in its shader, one quad, so the cover stays the window's own alpha.
+    KabochonMix::Info info;
     info.old = oldPicture(w, mask);
     info.progress = p;
     if (!info.old) {
         return KWin::CrossFadeEffect::drawWindow(renderTarget, viewport, w, mask, deviceRegion, data);
     }
-    w->setData(KiriMix::Role, QVariant::fromValue(static_cast<void *>(&info)));
+    w->setData(KabochonMix::Role, QVariant::fromValue(static_cast<void *>(&info)));
     KWin::WindowPaintData fresh = data;
     fresh.setCrossFadeProgress(1.0); // the old picture is not painted again on top
-    const bool ok = KIRI_CALL(KWin::CrossFadeEffect::drawWindow(renderTarget, viewport, w, mask, deviceRegion, fresh));
-    w->setData(KiriMix::Role, QVariant());
-    KIRI_RET(ok);
+    const bool ok = KABOCHON_CALL(KWin::CrossFadeEffect::drawWindow(renderTarget, viewport, w, mask, deviceRegion, fresh));
+    w->setData(KabochonMix::Role, QVariant());
+    KABOCHON_RET(ok);
 }
 
 void Effect::postPaintScreen()
@@ -1079,4 +1079,4 @@ QString Effect::debugFrames(bool start)
     return out;
 }
 
-} // namespace KiriMotion
+} // namespace KabochonMotion

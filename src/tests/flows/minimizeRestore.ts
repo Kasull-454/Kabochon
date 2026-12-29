@@ -13,7 +13,7 @@ tests.register("A restored minimized window returns to its old column", 2, () =>
     }
 });
 
-tests.register("A window that is minimized when Kiri sees it stays minimized and is tiled when it returns", 2, () => {
+tests.register("A window that is minimized when Kabochon sees it stays minimized and is tiled when it returns", 2, () => {
     const { workspaceMock, world } = init(getDefaultConfig());
     const [a] = workspaceMock.createClients(1);
     const tray = new MockKwinClient(new MockQmlRect(0, 0, 300, 200));

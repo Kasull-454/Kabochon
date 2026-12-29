@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two result JSONs (niri reference vs Kiri) per trace. usage: cmp.py REFDIR KIRIDIR -> table"""
+"""Compare two result JSONs (niri reference vs Kabochon) per trace. usage: cmp.py REFDIR KABOCHONDIR -> table"""
 import json, sys, os, glob
 def interp(curve, t):
     if not curve: return None

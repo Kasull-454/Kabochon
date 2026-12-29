@@ -469,12 +469,12 @@ tests.register("at-startup rules apply for the first 60 seconds", 4, () => {
     config.windowRules = '[{ "appId": "early", "atStartup": true, "opacity": 0.5 }]';
     const realNow = Date.now;
     try {
-        Date.now = () => kiriStartedAt + 1000;
+        Date.now = () => kabochonStartedAt + 1000;
         const { workspaceMock, world } = init(config);
         const early = createClassClient("early");
         workspaceMock.createWindows(early);
         Assert.equal(early.opacity, 0.5);
-        Date.now = () => kiriStartedAt + 61000;
+        Date.now = () => kabochonStartedAt + 61000;
         world.do(() => {}); // niri evaluates the rules again when the 60 s are over
         Assert.equal(early.opacity, 1);
         const late = createClassClient("early");

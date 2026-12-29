@@ -1,5 +1,5 @@
 /*
-    Kiri screencast mirror. License: GPL-3.0-or-later. See MirrorEffect.h.
+    Kabochon screencast mirror. License: GPL-3.0-or-later. See MirrorEffect.h.
 */
 #include "MirrorEffect.h"
 #include "FullScreenGame.h"
@@ -18,15 +18,15 @@
 #include <QLoggingCategory>
 #include <epoxy/gl.h>
 
-Q_LOGGING_CATEGORY(KIRI_MIRROR, "kwin_effect_kiri_mirror", QtWarningMsg)
+Q_LOGGING_CATEGORY(KABOCHON_MIRROR, "kwin_effect_kabochon_mirror", QtWarningMsg)
 
 namespace KWin
 {
 
 MirrorEffect::MirrorEffect()
 {
-    m_enabled = qEnvironmentVariableIsEmpty("KIRI_NO_MIRROR");
-    m_log = !qEnvironmentVariableIsEmpty("KIRI_MIRROR_LOG");
+    m_enabled = qEnvironmentVariableIsEmpty("KABOCHON_NO_MIRROR");
+    m_log = !qEnvironmentVariableIsEmpty("KABOCHON_MIRROR_LOG");
     connect(effects, &EffectsHandler::viewRemoved, this, [this](RenderView *view) {
         for (auto &[screen, mirror] : m_mirrors) {
             mirror.given.remove(view);
@@ -49,14 +49,14 @@ MirrorEffect::MirrorEffect()
 // a full-screen window (a game) keeps direct scanout while recording too: the screencast is then painted as usual
 bool MirrorEffect::blocksDirectScanout() const
 {
-    return !m_casts.isEmpty() && !KiriFullScreen::active(effects->activeWindow());
+    return !m_casts.isEmpty() && !KabochonFullScreen::active(effects->activeWindow());
 }
 
-void MirrorEffect::prePaintScreen(ScreenPrePaintData &data KIRI_PT_DECL)
+void MirrorEffect::prePaintScreen(ScreenPrePaintData &data KABOCHON_PT_DECL)
 {
     // paintScreen gets no view, only this call does
     m_view = data.view;
-    Effect::prePaintScreen(data KIRI_PT_ARG);
+    Effect::prePaintScreen(data KABOCHON_PT_ARG);
 }
 
 static bool isOutputView(RenderView *view)
@@ -123,7 +123,7 @@ bool MirrorEffect::mayMirror(const Mirror &mirror, SceneView *cast, const Render
     auto no = [this](const char *why) {
         // each reason once in the journal, so a recording that is not mirrored on real hardware says why
         if (const_cast<MirrorEffect *>(this)->m_why[QLatin1String(why)]++ == 0 && qstrcmp(why, "no output frame") != 0) {
-            qCWarning(KIRI_MIRROR) << "screencast painted normally:" << why;
+            qCWarning(KABOCHON_MIRROR) << "screencast painted normally:" << why;
         }
         return false;
     };
@@ -138,7 +138,7 @@ bool MirrorEffect::mayMirror(const Mirror &mirror, SceneView *cast, const Render
     if (cast->logicalOutput() != screen || cast->viewport() != screen->geometryF() || cast->scale() != screen->scale()) {
         return no("not the whole output");
     }
-#ifndef KIRI_KWIN_OLD
+#ifndef KABOCHON_KWIN_OLD
     if (cast->renderDevice() != primary->renderDevice()) {
         return no("other GPU context");
     }
@@ -170,7 +170,7 @@ bool MirrorEffect::mayMirror(const Mirror &mirror, SceneView *cast, const Render
     const auto windows = effects->stackingOrder();
     for (EffectWindow *w : windows) {
         // the output may be scanning a full-screen window out, so the copy would be a stale one
-        if (KiriFullScreen::active(w) && w->screen() == screen && w->isOnCurrentDesktop() && !w->isMinimized() && screen->geometryF().intersects(w->frameGeometry())) {
+        if (KabochonFullScreen::active(w) && w->screen() == screen && w->isOnCurrentDesktop() && !w->isMinimized() && screen->geometryF().intersects(w->frameGeometry())) {
             return no("full-screen window");
         }
         Window *window = w->window();
@@ -228,7 +228,7 @@ void MirrorEffect::probeResolve()
     }
 }
 
-KIRI_PAINT_RET MirrorEffect::paintScreen(const RenderTarget &renderTarget, const RenderViewport &viewport, int mask, const Region &deviceRegion, LogicalOutput *screen)
+KABOCHON_PAINT_RET MirrorEffect::paintScreen(const RenderTarget &renderTarget, const RenderViewport &viewport, int mask, const Region &deviceRegion, LogicalOutput *screen)
 {
     if (!m_log) {
         return paintMirrored(renderTarget, viewport, mask, deviceRegion, screen);
@@ -240,26 +240,26 @@ KIRI_PAINT_RET MirrorEffect::paintScreen(const RenderTarget &renderTarget, const
     }
     const quint64 mirroredBefore = m_mirrored;
     probeBegin(probe, isOutputView(m_view) ? 0 : 1);
-    const bool result = KIRI_CALL(paintMirrored(renderTarget, viewport, mask, deviceRegion, screen));
+    const bool result = KABOCHON_CALL(paintMirrored(renderTarget, viewport, mask, deviceRegion, screen));
     if (m_mirrored != mirroredBefore) {
         probe.kind = 2;
     }
     probeEnd(probe);
-    KIRI_RET(result);
+    KABOCHON_RET(result);
 }
 
-KIRI_PAINT_RET MirrorEffect::paintMirrored(const RenderTarget &renderTarget, const RenderViewport &viewport, int mask, const Region &deviceRegion, LogicalOutput *screen)
+KABOCHON_PAINT_RET MirrorEffect::paintMirrored(const RenderTarget &renderTarget, const RenderViewport &viewport, int mask, const Region &deviceRegion, LogicalOutput *screen)
 {
     RenderView *view = m_view;
     if (!m_enabled || !view || !qobject_cast<SceneView *>(view)) {
         return Effect::paintScreen(renderTarget, viewport, mask, deviceRegion, screen);
     }
     if (isOutputView(view)) {
-        const bool result = KIRI_CALL(Effect::paintScreen(renderTarget, viewport, mask, deviceRegion, screen));
+        const bool result = KABOCHON_CALL(Effect::paintScreen(renderTarget, viewport, mask, deviceRegion, screen));
         if (result && !m_casts.isEmpty()) {
             capture(m_mirrors[screen], renderTarget, view);
         }
-        KIRI_RET(result);
+        KABOCHON_RET(result);
     }
     if (!m_casts.contains(view)) {
         if (m_casts.isEmpty()) {
@@ -295,13 +295,13 @@ KIRI_PAINT_RET MirrorEffect::paintMirrored(const RenderTarget &renderTarget, con
         mirror.given[view] = mirror.generation;
         m_mirrored++;
         if (m_log && (m_mirrored + m_fallback) % 120 == 0) {
-            qCWarning(KIRI_MIRROR) << "mirrored" << m_mirrored << "fallback" << m_fallback << "follow-ups" << m_followUps << m_why;
+            qCWarning(KABOCHON_MIRROR) << "mirrored" << m_mirrored << "fallback" << m_fallback << "follow-ups" << m_followUps << m_why;
         }
-        KIRI_RET(true);
+        KABOCHON_RET(true);
     }
     m_fallback++;
     if (m_log && (m_mirrored + m_fallback) % 120 == 0) {
-        qCWarning(KIRI_MIRROR) << "mirrored" << m_mirrored << "fallback" << m_fallback << "follow-ups" << m_followUps << m_why;
+        qCWarning(KABOCHON_MIRROR) << "mirrored" << m_mirrored << "fallback" << m_fallback << "follow-ups" << m_followUps << m_why;
     }
     return Effect::paintScreen(renderTarget, viewport, mask, deviceRegion, screen);
 }

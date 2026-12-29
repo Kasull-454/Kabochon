@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Switch Kiri / Plasma
-Comment=Switch between Kiri mode and Plasma mode
+Name=Switch Kabochon / Plasma
+Comment=Switch between Kabochon mode and Plasma mode
 Icon=kwin
-Exec="@CMAKE_INSTALL_FULL_BINDIR@/kiri-mode" toggle
+Exec="@CMAKE_INSTALL_FULL_BINDIR@/kabochon-mode" toggle
 Terminal=false
 StartupNotify=false
 Categories=Utility;

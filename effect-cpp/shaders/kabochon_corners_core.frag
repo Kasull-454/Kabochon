@@ -30,7 +30,7 @@ uniform vec2 windowTopLeft;      // offset of the frame inside the expanded geom
 uniform float outlineWidth;      // device pixels of the decoration's outline, just outside the frame
 uniform vec4 opaqueRect;         // x, y, width, height of the area the client declared opaque, relative to the frame (empty: none)
 uniform float windowOpacity;     // the window's own opacity in KWin, already in the texture
-uniform float hideShadow;        // 1: Kiri draws its own shadow, so the one in the texture (decoration's, client's) is dropped
+uniform float hideShadow;        // 1: Kabochon draws its own shadow, so the one in the texture (decoration's, client's) is dropped
 uniform float grow;              // device pixels the corner reaches past the frame's rounded edge, under an opaque border or ring drawn over it
 uniform vec2 square;             // 1: the left (x) or top (y) corners stay square: an attached tab bar there is rounded instead
 

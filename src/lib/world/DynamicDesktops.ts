@@ -59,7 +59,7 @@ class DynamicDesktops {
         return this.named.has(kwinDesktop.id);
     }
 
-    // niri's has_windows_or_name, negated; windows Kiri does not manage count too
+    // niri's has_windows_or_name, negated; windows Kabochon does not manage count too
     private isEmpty(kwinDesktop: KwinDesktop) {
         if (this.named.has(kwinDesktop.id) || this.isOccupied(kwinDesktop)) {
             return false;

@@ -1,28 +1,28 @@
-.TH KIRI-UPDATE 1 "2026-11-30" "Kiri" "Kiri Manual"
+.TH KABOCHON-UPDATE 1 "2026-11-30" "Kabochon" "Kabochon Manual"
 .SH NAME
-kiri-update \- keep Kiri and its compiled effects up to date
+kabochon-update \- keep Kabochon and its compiled effects up to date
 .SH SYNOPSIS
-.B kiri-update
+.B kabochon-update
 .RI [ OPTIONS ]
 .I COMMAND
 .br
-.B kiri-update completion
+.B kabochon-update completion
 .IR bash | zsh | fish
 .SH DESCRIPTION
-.B kiri-update
-looks for a newer Kiri release on GitHub, installs it, and rebuilds Kiri's
+.B kabochon-update
+looks for a newer Kabochon release on GitHub, installs it, and rebuilds Kabochon's
 compiled effects when KWin has changed since they were built.
 Once a day a systemd user timer runs
-.BR "kiri\-update check" ;
+.BR "kabochon\-update check" ;
 a path unit watches the KWin binary and a login unit checks after a reboot.
 Turn all of this off with
-.BR "kiri\-update disable" .
+.BR "kabochon\-update disable" .
 .PP
-.B kiri-update
+.B kabochon-update
 never uses sudo.
 When an update needs packages or a one-time cleanup it stops before changing
 anything, says so, exits with status 4 and leaves the unpacked release in
-.I ~/.cache/kiri-update
+.I ~/.cache/kabochon-update
 for you to install by hand.
 Downloads are checked against the sha256 digest GitHub gives for the release.
 .SH COMMANDS
@@ -46,7 +46,7 @@ which never asks.
 Rebuild the effects when the running KWin differs from the one they were built
 for.
 Uses the release copy in
-.I ~/.local/share/kiri/release
+.I ~/.local/share/kabochon/release
 and downloads nothing.
 After a failed rebuild it does not try again for the same KWin version unless
 .B \-\-force
@@ -75,7 +75,7 @@ Show the last
 lines (default 20) of the update log.
 .TP
 \fBsupport\fR [\fBon\fR|\fBoff\fR]
-Kiri shows a small notice a day after its first check, then every 30 days,
+Kabochon shows a small notice a day after its first check, then every 30 days,
 asking if you would like to support it (buttons Support, Not now, Don't
 ask again). \fBoff\fR stops it for good, \fBon\fR allows it again. Without an
 argument it says which it is. \fB\-y\fR never shows it.
@@ -157,30 +157,30 @@ Usage error: unknown command or option, missing or surplus argument.
 The update or rebuild needs sudo.
 .SH FILES
 .TP
-.I ~/.local/share/kiri/version
+.I ~/.local/share/kabochon/version
 The installed version.
 .TP
-.I ~/.local/share/kiri/update.log
+.I ~/.local/share/kabochon/update.log
 The log of checks and installs.
 .TP
-.I ~/.local/share/kiri/updates-off
+.I ~/.local/share/kabochon/updates-off
 Exists while automatic updates are off.
 .TP
-.I ~/.local/share/kiri/support-*
+.I ~/.local/share/kabochon/support-*
 When the support notice was first due and last shown; \fIsupport-off\fR exists
 while it is turned off.
 .TP
-.I ~/.local/share/kiri/kwin-version
+.I ~/.local/share/kabochon/kwin-version
 The KWin version the effects were built for.
 .TP
-.I ~/.config/systemd/user/kiri-update*
+.I ~/.config/systemd/user/kabochon-update*
 The timer, path and login units.
 .SH ENVIRONMENT
 .TP
-.B KIRI_UPDATE_API
+.B KABOCHON_UPDATE_API
 Replaces the GitHub release URL (for tests).
 .TP
-.B KIRI_UPDATE_NOW
+.B KABOCHON_UPDATE_NOW
 Replaces the clock of the support notice (seconds since 1970, for tests).
 .TP
 .B NO_COLOR
@@ -190,16 +190,16 @@ Disables colour with \fB\-\-color=auto\fR.
 Base of the state directory (default \fI~/.local/share\fR).
 .SH EXAMPLES
 .nf
-$ kiri\-update status
-$ kiri\-update install
-$ kiri\-update \-y install
-$ kiri\-update disable
-$ kiri\-update log \-n 50
-$ kiri\-update status \-\-json | python3 \-m json.tool
+$ kabochon\-update status
+$ kabochon\-update install
+$ kabochon\-update \-y install
+$ kabochon\-update disable
+$ kabochon\-update log \-n 50
+$ kabochon\-update status \-\-json | python3 \-m json.tool
 .fi
 .SH SEE ALSO
-.BR kiri\-mode (1),
-.BR niri2kiri (1),
+.BR kabochon\-mode (1),
+.BR niri2kabochon (1),
 .BR systemctl (1)
 .PP
-https://github.com/SeniorMatt/kiri
+https://github.com/Kasull-454/Kabochon

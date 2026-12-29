@@ -28,7 +28,7 @@ class ClientWrapper {
     public fullScreenSeen: boolean;
     public maximizedSeen = false;
     public hadSlot = false;
-    // asked to leave full-screen mode; KWin reports it only once the client answers, until then Kiri lays the window out
+    // asked to leave full-screen mode; KWin reports it only once the client answers, until then Kabochon lays the window out
     // as it will be
     public leavingFullScreen = false;
     // the world is rebuilt at once (a settings reload): the windows stay exactly where and as large as they are, because
@@ -174,7 +174,7 @@ class ClientWrapper {
         this.applyOpacity();
     }
 
-    // the decorations effect was loaded or unloaded; a window whose opacity Kiri never set keeps KWin's
+    // the decorations effect was loaded or unloaded; a window whose opacity Kabochon never set keeps KWin's
     public reapplyOpacity() {
         if (this.opacityApplied) {
             this.applyOpacity();
@@ -369,7 +369,7 @@ class ClientWrapper {
         if (this.isGone()) {
             return;
         }
-        KiriFocus.mark(this.kwinClient, !warp);
+        KabochonFocus.mark(this.kwinClient, !warp);
         activateWindow(this.kwinClient, "focus");
     }
 
@@ -451,7 +451,7 @@ class ClientWrapper {
         return this.holdDefaultWidth;
     }
 
-    // the window's own border while Kiri hides its title bar (null: Kiri leaves the border alone)
+    // the window's own border while Kabochon hides its title bar (null: Kabochon leaves the border alone)
     public get ownNoBorder() {
         return this._ownNoBorder;
     }
@@ -461,7 +461,7 @@ class ClientWrapper {
         Clients.setOwnNoBorder(this.kwinClient, noBorder);
     }
 
-    // the frame is what Kiri places; KWin ignores the change while the window is full-screen
+    // the frame is what Kabochon places; KWin ignores the change while the window is full-screen
     public setNoBorder(noBorder: boolean) {
         if (this.kwinClient.noBorder === noBorder) {
             return;
@@ -482,8 +482,8 @@ class ClientWrapper {
         return this.maximizedMode;
     }
 
-    // where Kiri last put the window, if KWin moved it elsewhere (KWin keeps 100 px of a window on the screen);
-    // `onlyMoved` is false for a size Kiri did not ask for
+    // where Kabochon last put the window, if KWin moved it elsewhere (KWin keeps 100 px of a window on the screen);
+    // `onlyMoved` is false for a size Kabochon did not ask for
     public getMovedByKwinFrom(newGeometry: QmlRect, oldGeometry: QmlRect): { rect: QmlRect, onlyMoved: boolean } | null {
         const placed = this.lastPlacement;
         if (placed === null || (placed.x === newGeometry.x && placed.y === newGeometry.y)) {
@@ -603,7 +603,7 @@ class ClientWrapper {
         });
 
         manager.connect(client.kwinClient.interactiveMoveResizeStarted, () => {
-            // the sizes the user drags the window to are not answers to Kiri's last ask
+            // the sizes the user drags the window to are not answers to Kabochon's last ask
             client.askedSize = null;
             client.awaitingCommit = false;
             client.lastAnswer = null;

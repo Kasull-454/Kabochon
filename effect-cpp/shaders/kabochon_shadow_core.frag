@@ -1,6 +1,6 @@
 #version 140
 
-// Kiri's window shadow: niri's shadow.frag (src/render_helpers/shaders/shadow.frag, GPL-3.0-or-later), which is based on
+// Kabochon's window shadow: niri's shadow.frag (src/render_helpers/shaders/shadow.frag, GPL-3.0-or-later), which is based on
 // https://madebyevan.com/shaders/fast-rounded-rectangle-shadows/ (CC0). Positions are global logical pixels.
 
 in vec2 pos;

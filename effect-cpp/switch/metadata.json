@@ -11,12 +11,12 @@
         "Description[de]": "Wechselt vertikal angeordnete Arbeitsflächen entsprechend der Touchpad-Wischgeste und kommt schnell zur Ruhe, ohne den nächsten Wechsel zu blockieren",
         "EnabledByDefault": false,
         "License": "GPL-3.0",
-        "Name": "Kiri desktop switch",
-        "Name[zh_CN]": "Kiri 桌面切换",
-        "Name[ru]": "Kiri: переключение рабочих столов",
-        "Name[uk]": "Kiri: перемикання стільниць",
-        "Name[de]": "Kiri-Arbeitsflächenwechsel",
+        "Name": "Kabochon desktop switch",
+        "Name[zh_CN]": "Kabochon 桌面切换",
+        "Name[ru]": "Kabochon: переключение рабочих столов",
+        "Name[uk]": "Kabochon: перемикання стільниць",
+        "Name[de]": "Kabochon-Arbeitsflächenwechsel",
         "Version": "1.6",
-        "Website": "https://github.com/SeniorMatt/kiri"
+        "Website": "https://github.com/Kasull-454/Kabochon"
     }
 }

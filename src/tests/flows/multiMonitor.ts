@@ -213,7 +213,7 @@
         inside(c, right(), "the second output is not touched");
     });
 
-    tests.register("Multi-monitor: columns out of view stay parked during and after a swipe, and kiri_swipe is told the offset", 5, () => {
+    tests.register("Multi-monitor: columns out of view stay parked during and after a swipe, and kabochon_swipe is told the offset", 5, () => {
         const config = getDefaultConfig();
         config.gestureScroll = true;
         config.gestureSettleDuration = 0;
@@ -239,7 +239,7 @@
     });
 
     // a full-screen or maximized column starts above the tiling area; parked by the tiling area's offset, its top stayed
-    // on the screens, so kiri_swipe and kiri_motion did not see it as parked and the swipe slid in an empty place
+    // on the screens, so kabochon_swipe and kabochon_motion did not see it as parked and the swipe slid in an empty place
     for (const kind of ["full-screen", "maximized"]) {
         tests.register(`Multi-monitor: a parked ${kind} column is below all the outputs and the swipe's lift brings it back`, 5, () => {
             const { qtMock, workspaceMock, world } = setup();
@@ -330,7 +330,7 @@
             Assert.assert(client.getActualFrameGeometry().y < screen.height);
         }
         const desktop = (world as any).desktopManager.getCurrentDesktop() as Desktop;
-        Assert.equal(desktop.getRawVisual().park, null, { message: "kiri_swipe is told there is no parking" });
+        Assert.equal(desktop.getRawVisual().park, null, { message: "kabochon_swipe is told there is no parking" });
     });
 
     tests.register("Multi-monitor: an unplugged output hands its columns over and gets them back", 5, () => {
@@ -455,7 +455,7 @@
         const before = [...clients, c].map(client => client.getActualFrameGeometry().clone());
         const json = JSON.stringify(world.captureLayout());
         world.destroy();
-        new World(config, null, Kiri.parseState(json));
+        new World(config, null, Kabochon.parseState(json));
         [...clients, c].forEach((client, i) => {
             Assert.equalRects(client.getActualFrameGeometry(), before[i], { message: "window " + i });
         });
@@ -731,7 +731,7 @@
         unplug(workspaceMock, [c]);
         const json = JSON.stringify(world.captureLayout());
         world.destroy();
-        new World(config, null, Kiri.parseState(json));
+        new World(config, null, Kabochon.parseState(json));
         replug(workspaceMock);
         Assert.assert(stripX(c) >= 800, { message: "back: " + stripX(c) });
         Assert.assert(stripX(a) < 800, { message: "stays" });

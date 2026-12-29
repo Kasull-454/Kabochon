@@ -1,4 +1,4 @@
-# Kiri
+# Kabochon
 
 [niri](https://github.com/YaLTeR/niri)'s scrolling tiling for KDE Plasma 6. Use with [this](https://github.com/xarblu/kwin-effects-better-blur-dx) for blur.
 
@@ -8,7 +8,7 @@
 
 https://github.com/user-attachments/assets/48ccbf58-1997-4aeb-8b20-a97d1ef0f0f2
 
-A fork of [Karousel](https://github.com/peterfajdiga/karousel) by Peter Fajdiga.
+A fork of [Kiri](https://github.com/SeniorMatt/kiri) by SeniorMatt, itself a fork of [Karousel](https://github.com/peterfajdiga/karousel) by Peter Fajdiga.
 
 Windows are tiled in columns on an endless horizontal strip. Opening a window never squeezes the others: each column
 keeps the width you gave it, and when the strip gets wider than the screen you scroll through it sideways. The focused
@@ -28,45 +28,45 @@ Needs Plasma 6.6 or newer for everything; an older KWin gets the script only, wi
 
 ### Universal install
 
-Download `kiri_<version>.tar.gz` from [Releases](https://github.com/SeniorMatt/kiri/releases),
+Download `kabochon_<version>.tar.gz` from [Releases](https://github.com/Kasull-454/Kabochon/releases),
 unpack it and run:
 
     ./install.sh
 
-It shows what it will change and asks first. `./uninstall.sh` removes Kiri again, it also asks for removing all the config files.
+It shows what it will change and asks first. `./uninstall.sh` removes Kabochon again, it also asks for removing all the config files.
 
 ### Arch / CachyOS
 
-[kwin-kiri](https://aur.archlinux.org/packages/kwin-kiri) on the AUR, packaged by Joaquim Monteiro:
+[kwin-kabochon](https://aur.archlinux.org/packages/kwin-kabochon) on the AUR, packaged by Joaquim Monteiro:
 
-    yay -S kwin-kiri
+    yay -S kwin-kabochon
 
 ### NixOS
 
-Add the flake to your system flake. The module builds Kiri (script, effects, settings page, `kiri-mode`,
-`niri2kiri`) against your own nixpkgs, so it matches your KWin and is rebuilt with it:
+Add the flake to your system flake. The module builds Kabochon (script, effects, settings page, `kabochon-mode`,
+`niri2kabochon`) against your own nixpkgs, so it matches your KWin and is rebuilt with it:
 
-    inputs.kiri = {
-      url = "github:SeniorMatt/kiri";
+    inputs.kabochon = {
+      url = "github:Kasull-454/Kabochon";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nixosConfigurations.<host> = nixpkgs.lib.nixosSystem {
       modules = [
         ./configuration.nix
-        kiri.nixosModules.default
-        { programs.kiri.enable = true; }
+        kabochon.nixosModules.default
+        { programs.kabochon.enable = true; }
       ];
     };
 
 ### KDE Store
 
-Kiri is also on the [KDE Store](https://store.kde.org/p/2382878/), so you can get it from the Get New page in KWin
+Kabochon is also on the [KDE Store](https://store.kde.org/p/2382878/), so you can get it from the Get New page in KWin
 Scripts.
 
 > [!WARNING]
-> The store version is a lite version: only the KWin script, without the overview, touchpad gestures, Kiri's own
-> animations, the rounded focus rings, `kiri-mode` and `niri2kiri`. It offers to install the full version:
+> The store version is a lite version: only the KWin script, without the overview, touchpad gestures, Kabochon's own
+> animations, the rounded focus rings, `kabochon-mode` and `niri2kabochon`. It offers to install the full version:
 >
 > 1. Press "Install full version" in the popup, or on its settings page and then Apply.
 > 2. A terminal opens. Press Enter to download the release from GitHub and install it.
@@ -74,11 +74,11 @@ Scripts.
 
 ### After installing
 
-`kiri-mode toggle` switches between Kiri and plain Plasma. Coming from niri?
-`niri2kiri ~/.config/niri/config.kdl --apply` brings your settings over.
+`kabochon-mode toggle` switches between Kabochon and plain Plasma. Coming from niri?
+`niri2kabochon ~/.config/niri/config.kdl --apply` brings your settings over.
 
-Kiri checks for a new release once a day and asks before installing it. Its effects are built against your KWin, so
-after a KWin update it rebuilds them by itself (then log out and in). `kiri-update off` turns this off; `kiri-update status` shows it.
+Kabochon checks for a new release once a day and asks before installing it. Its effects are built against your KWin, so
+after a KWin update it rebuilds them by itself (then log out and in). `kabochon-update off` turns this off; `kabochon-update status` shows it.
 
 ## Build
 
@@ -86,7 +86,7 @@ after a KWin update it rebuilds them by itself (then log out and in). `kiri-upda
 
 Show off your setup in the [Setup Showcase](https://github.com/SeniorMatt/kiri/discussions/135).
 
-If you enjoy Kiri, you can support it on [Ko-fi](https://ko-fi.com/seniormatthew) <3
+If you enjoy Kabochon, you can support it on [Ko-fi](https://ko-fi.com/seniormatthew) <3
 
 ## License
 

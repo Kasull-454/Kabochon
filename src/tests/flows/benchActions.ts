@@ -1,6 +1,6 @@
-// A call-count benchmark for the hot paths (not run by `make test`): KIRI_BENCH=1 PATTERN=Bench make test
-// 3 desktops of 10 windows, some columns stacked or tabbed; every action reports its time and what it made Kiri do.
-if (process.env.KIRI_BENCH !== undefined) {
+// A call-count benchmark for the hot paths (not run by `make test`): KABOCHON_BENCH=1 PATTERN=Bench make test
+// 3 desktops of 10 windows, some columns stacked or tabbed; every action reports its time and what it made Kabochon do.
+if (process.env.KABOCHON_BENCH !== undefined) {
     tests.register("Bench: actions with 3 desktops of 10 windows", 1, () => {
         const config = getDefaultConfig();
         const { qtMock, workspaceMock, world } = init(config, { width: 1280, height: 720 });

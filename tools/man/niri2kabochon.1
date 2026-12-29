@@ -1,26 +1,26 @@
-.TH NIRI2KIRI 1 "2026-11-30" "Kiri" "Kiri Manual"
+.TH NIRI2KABOCHON 1 "2026-11-30" "Kabochon" "Kabochon Manual"
 .SH NAME
-niri2kiri \- turn a niri config.kdl into Kiri's shortcuts and settings
+niri2kabochon \- turn a niri config.kdl into Kabochon's shortcuts and settings
 .SH SYNOPSIS
-.B niri2kiri
+.B niri2kabochon
 .RI [ OPTIONS ]
 .RI [ CONFIG
 .RI [ SHORTCUTSRC ]]
 .br
-.B niri2kiri \-\-karousel
+.B niri2kabochon \-\-karousel
 .RI [ OPTIONS ]
 .RI [ SHORTCUTSRC ]
 .br
-.B niri2kiri \-\-remove\-spawn
+.B niri2kabochon \-\-remove\-spawn
 .br
-.B niri2kiri \-\-completion
+.B niri2kabochon \-\-completion
 .IR bash | zsh | fish
 .SH DESCRIPTION
-.B niri2kiri
-reads a niri configuration file and converts what Kiri can use: key binds,
+.B niri2kabochon
+reads a niri configuration file and converts what Kabochon can use: key binds,
 layout, focus ring, border, shadow, window rules, animations and more.
 Without options it prints the
-.B [kiri]
+.B [kabochon]
 section for
 .I kglobalshortcutsrc
 and writes nothing.
@@ -28,19 +28,19 @@ and writes nothing.
 writes the result with
 .BR kwriteconfig6 (1):
 settings and shortcut keys go to the
-.B [Script-kiri]
+.B [Script-kabochon]
 group of
 .IR kwinrc ,
-which a running Kiri picks up at once, and binds that start programs become
+which a running Kabochon picks up at once, and binds that start programs become
 Plasma command shortcuts
-.RI ( ~/.local/share/applications/kiri-bind-*.desktop ).
+.RI ( ~/.local/share/applications/kabochon-bind-*.desktop ).
 .PP
-Things Kiri cannot do are listed on standard error, one per line, starting
+Things Kabochon cannot do are listed on standard error, one per line, starting
 with
 .BR "# skipped:" .
 .PP
-Kiri's settings page runs
-.B "niri2kiri \-\-json"
+Kabochon's settings page runs
+.B "niri2kabochon \-\-json"
 for its "Import niri config..." button.
 .SH ARGUMENTS
 .TP
@@ -50,7 +50,7 @@ Default:
 .IR $XDG_CONFIG_HOME/niri/config.kdl .
 .TP
 .I SHORTCUTSRC
-The shortcuts file to read the [kiri] section from.
+The shortcuts file to read the [kabochon] section from.
 Default:
 .IR $XDG_CONFIG_HOME/kglobalshortcutsrc .
 .SH OPTIONS
@@ -61,7 +61,7 @@ ends the options.
 .TP
 .B \-\-settings
 Print the
-.B [Script-kiri]
+.B [Script-kabochon]
 settings section.
 .TP
 .B \-\-json
@@ -138,8 +138,8 @@ Success.
 Runtime failure: a file is missing or unreadable,
 .B kwriteconfig6
 failed, or there is no
-.B [kiri]
-section yet (start Kiri once first).
+.B [kabochon]
+section yet (start Kabochon once first).
 .TP
 .B 2
 Usage error: unknown option or argument.
@@ -149,12 +149,12 @@ Usage error: unknown option or argument.
 The default input.
 .TP
 .I ~/.config/kglobalshortcutsrc
-Read for the [kiri] section.
+Read for the [kabochon] section.
 .TP
 .I ~/.config/kwinrc
 Written by \fB\-\-apply\fR.
 .TP
-.I ~/.local/share/applications/kiri-bind-*.desktop
+.I ~/.local/share/applications/kabochon-bind-*.desktop
 The command shortcuts made from spawn binds.
 .SH ENVIRONMENT
 .TP
@@ -165,16 +165,16 @@ Base of the default paths.
 Disables colour with \fB\-\-color=auto\fR.
 .SH EXAMPLES
 .nf
-$ niri2kiri \-\-settings
-$ niri2kiri \-\-apply
-$ niri2kiri \-\-json my\-config.kdl
-$ niri2kiri \-\-input \-\-apply
-$ niri2kiri \-\-karousel \-\-apply
-$ niri2kiri \-\-remove\-spawn
+$ niri2kabochon \-\-settings
+$ niri2kabochon \-\-apply
+$ niri2kabochon \-\-json my\-config.kdl
+$ niri2kabochon \-\-input \-\-apply
+$ niri2kabochon \-\-karousel \-\-apply
+$ niri2kabochon \-\-remove\-spawn
 .fi
 .SH SEE ALSO
-.BR kiri\-mode (1),
-.BR kiri\-update (1),
+.BR kabochon\-mode (1),
+.BR kabochon\-update (1),
 .BR kwriteconfig6 (1)
 .PP
-https://github.com/SeniorMatt/kiri
+https://github.com/Kasull-454/Kabochon

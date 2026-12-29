@@ -753,7 +753,7 @@ class Grid {
     }
 
     public evacuateTail(targetGrid: Grid, startColumn: Column) {
-        // a snapshot: moving a column makes KWin and Kiri move windows around, and the list changes under a live walk
+        // a snapshot: moving a column makes KWin and Kabochon move windows around, and the list changes under a live walk
         for (const column of Array.from(this.columns.iteratorFrom(startColumn))) {
             if (column.grid === this) {
                 column.moveToGrid(targetGrid, targetGrid.getLastColumn());

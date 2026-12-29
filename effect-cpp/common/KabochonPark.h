@@ -14,7 +14,7 @@
 // its own output. The effects still have to paint it from its place in the strip. A message with the step count could
 // arrive after the geometry, so the count is in the geometry: every count has its own row below the screens, a row being
 // as high as all the screens together (Desktop.getParkShift in the script).
-namespace KiriPark
+namespace KabochonPark
 {
 
 // How far a parked window with this frame is from its place in the strip, apart from the park offset of its own output:

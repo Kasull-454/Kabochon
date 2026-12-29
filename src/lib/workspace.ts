@@ -2,10 +2,10 @@
 // inside the neighbour: KWin then says the window is on the neighbour. Two things follow, and are corrected here.
 let fixingActivation = false;
 
-// Kiri switched output O and KWin hands the focus to a parked window of another output's strip: O's own last focused window
+// Kabochon switched output O and KWin hands the focus to a parked window of another output's strip: O's own last focused window
 // gets it instead, or nothing, with O staying the focused output. True when the activation was handled here.
 function refocusOwnWindow(world: World, kwinClient: KwinClient) {
-    const switchedName = kiriSwitchOutput;
+    const switchedName = kabochonSwitchOutput;
     if (switchedName === null || fixingActivation || !world.isPerScreenDesktops()) {
         return false;
     }
@@ -58,7 +58,7 @@ function undoWrongSwitch(world: World, kwinClient: KwinClient, switched: typeof 
 }
 
 // The on-screen keyboard (issue 174): while it is up KWin makes the window that is typed into shorter, and again after
-// every move Kiri makes. That height is not the app's answer, and the window gets its place back when the keyboard goes.
+// every move Kabochon makes. That height is not the app's answer, and the window gets its place back when the keyboard goes.
 let screenKeyboard: KwinClient | null = null;
 
 function isUnderScreenKeyboard(kwinClient: KwinClient, place: QmlRect | null) {
@@ -95,7 +95,7 @@ function initWorkspaceSignalHandlers(world: World, focusPasser: FocusPassing.Pas
 
     manager.connect(Workspace.windowAdded, (kwinClient: KwinClient) => {
         trackScreenKeyboard(kwinClient);
-        if (Clients.isKiriSettings(kwinClient)) {
+        if (Clients.isKabochonSettings(kwinClient)) {
             world.onSettingsWindowAdded();
         }
         world.do((clientManager, desktopManager) => {
@@ -127,7 +127,7 @@ function initWorkspaceSignalHandlers(world: World, focusPasser: FocusPassing.Pas
         if (kwinClient === null) {
             focusPasser.activate();
         } else {
-            // taken before Kiri scrolls the window: only while KWin thinks it is on the output it just switched
+            // taken before Kabochon scrolls the window: only while KWin thinks it is on the output it just switched
             const switched = kwinSwitch !== null && kwinClient.output?.name === kwinSwitch.output.name ? kwinSwitch : null;
             kwinSwitch = null;
             if (refocusOwnWindow(world, kwinClient)) {

@@ -1,0 +1,7 @@
+[Unit]
+Description=Check for a new Kabochon release
+
+[Service]
+Type=oneshot
+Environment=KABOCHON_UPDATE_BG=1
+ExecStart=%h/.local/bin/kabochon-update check

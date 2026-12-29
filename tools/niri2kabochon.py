@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Turn a niri config.kdl into Kiri's shortcuts and settings.
+"""Turn a niri config.kdl into Kabochon's shortcuts and settings.
 
-Run "niri2kiri --help" for the usage, or "man niri2kiri".
+Run "niri2kabochon --help" for the usage, or "man niri2kabochon".
 
-With --apply the keys go into Kiri's own key fields (kwinrc [Script-kiri], key1_<action> and key2_<action>), which a
-running Kiri picks up like its other settings: no new login needed. Without --apply the [kiri] section for
-kglobalshortcutsrc is printed (Kiri has to have run once for that). Things Kiri can't do are listed on stderr.
+With --apply the keys go into Kabochon's own key fields (kwinrc [Script-kabochon], key1_<action> and key2_<action>), which a
+running Kabochon picks up like its other settings: no new login needed. Without --apply the [kabochon] section for
+kglobalshortcutsrc is printed (Kabochon has to have run once for that). Things Kabochon can't do are listed on stderr.
 """
 import argparse
 import colorsys
@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PROG = "niri2kiri"
+PROG = "niri2kabochon"
 
 
 def tr_noop(text):
@@ -35,10 +35,10 @@ def die(message, code=1):
 
 
 def tool_version():
-    """The installed Kiri version, else the repository's metadata.json, else "unknown"."""
+    """The installed Kabochon version, else the repository's metadata.json, else "unknown"."""
     data = Path(os.environ.get("XDG_DATA_HOME") or "~/.local/share").expanduser()
     here = Path(__file__).resolve().parent
-    for source in (data / "kiri" / "version", here.parent / "package" / "metadata.json", here / "package" / "metadata.json"):
+    for source in (data / "kabochon" / "version", here.parent / "package" / "metadata.json", here / "package" / "metadata.json"):
         try:
             text = source.read_text()
         except OSError:
@@ -178,8 +178,8 @@ NUMBERED = {
 NUMBERED_NO_FOCUS = {
     "move-column-to-index": "column-move-to-column-no-focus-{}",
 }
-NO_FOCUS_SLOTS = 12  # how many numbered no-focus actions Kiri has
-SIZE_SLOTS = 12  # how many column-width-set-N and window-height-set-N actions Kiri has
+NO_FOCUS_SLOTS = 12  # how many numbered no-focus actions Kabochon has
+SIZE_SLOTS = 12  # how many column-width-set-N and window-height-set-N actions Kabochon has
 MODIFIERS = {"mod": "Meta", "super": "Meta", "win": "Meta", "ctrl": "Ctrl", "control": "Ctrl", "shift": "Shift", "alt": "Alt"}
 KEYS = {
     "page_down": "PgDown", "page_up": "PgUp", "next": "PgDown", "prior": "PgUp",
@@ -191,15 +191,15 @@ KEYS = {
 }
 
 
-MOD_KEYS = {"super": "Meta", "alt": "Alt", "ctrl": "Ctrl", "shift": "Shift"}  # niri's mod-key names -> Kiri's
-# The pointer triggers of niri's binds that Kiri's effect can take: the wheel and the mouse buttons.
+MOD_KEYS = {"super": "Meta", "alt": "Alt", "ctrl": "Ctrl", "shift": "Shift"}  # niri's mod-key names -> Kabochon's
+# The pointer triggers of niri's binds that Kabochon's effect can take: the wheel and the mouse buttons.
 # TouchpadScroll* is continuous in KWin (no ticks to count) and TabletStylusButton* has no KWin hook.
 POINTER_TRIGGERS = ["WheelScrollDown", "WheelScrollUp", "WheelScrollLeft", "WheelScrollRight",
                     "MouseLeft", "MouseRight", "MouseMiddle", "MouseForward", "MouseBack"]
 
 
 def convert_key(niri_key, mod="Meta"):
-    """`mod` is what niri's Mod stands for (input { mod-key }): Kiri's name of that modifier, Meta (Super) by default."""
+    """`mod` is what niri's Mod stands for (input { mod-key }): Kabochon's name of that modifier, Meta (Super) by default."""
     *mods, key = niri_key.split("+")
     out = []
     for m in mods:
@@ -219,16 +219,16 @@ def convert_key(niri_key, mod="Meta"):
 
 
 def convert_pointer_key(niri_key, mod="Meta"):
-    """"Mod+Ctrl+WheelScrollDown" -> "Meta+Ctrl+WheelScrollDown" (Kiri's pointerBinds setting names triggers like niri does)"""
+    """"Mod+Ctrl+WheelScrollDown" -> "Meta+Ctrl+WheelScrollDown" (Kabochon's pointerBinds setting names triggers like niri does)"""
     *mods, last = niri_key.split("+")
     trigger = next((t for t in POINTER_TRIGGERS if t.lower() == last.lower()), None)
     keys = convert_key("+".join(mods + ["A"]), mod) if trigger else None
     return None if keys is None else keys[:-1] + trigger
 
 
-# why a niri action has no Kiri action (a regex on the name, the reason that is told)
+# why a niri action has no Kabochon action (a regex on the name, the reason that is told)
 UNMAPPED = [
-    (r"^(spawn|spawn-sh)$", tr_noop("starts a program: a Plasma command shortcut (tools/niri2kiri.py --apply makes them)")),
+    (r"^(spawn|spawn-sh)$", tr_noop("starts a program: a Plasma command shortcut (tools/niri2kabochon.py --apply makes them)")),
     (r"^screenshot", tr_noop("screenshots are Spectacle's")),
     (r"^(quit|suspend|power-off-monitors|power-on-monitors|change-vt|toggle-touchpad|do-screen-transition)$", tr_noop("session and hardware actions are Plasma's")),
     (r"^switch-layout$", tr_noop("keyboard layouts are Plasma's")),
@@ -242,7 +242,7 @@ UNMAPPED = [
 
 
 def unmapped_reason(name, args):
-    return next((reason for regex, reason in UNMAPPED if re.search(regex, name)), tr_noop("Kiri has no such action"))
+    return next((reason for regex, reason in UNMAPPED if re.search(regex, name)), tr_noop("Kabochon has no such action"))
 
 
 def key_reason(niri_key):
@@ -254,8 +254,8 @@ def key_reason(niri_key):
     if re.fullmatch(r"Mod|Super|Ctrl|Control|Shift|Alt|Win", trigger, re.I):
         return tr_noop("a modifier on its own cannot be bound")
     if re.match(r"XF86", trigger, re.I):
-        return tr_noop("media and hardware keys are Plasma's (tools/niri2kiri.py --apply makes command shortcuts of the spawn ones)")
-    return tr_noop("key or modifier Kiri does not know")
+        return tr_noop("media and hardware keys are Plasma's (tools/niri2kabochon.py --apply makes command shortcuts of the spawn ones)")
+    return tr_noop("key or modifier Kabochon does not know")
 
 
 # ---- KDL parsing: a node is (name, args, props, children) ----
@@ -430,7 +430,7 @@ def is_false(value):
 
 
 def size_action(niri_name, value, steps, slots):
-    """The Kiri action for set-column-width, set-window-width and set-window-height: "+10%" keeps to the width and
+    """The Kabochon action for set-column-width, set-window-width and set-window-height: "+10%" keeps to the width and
     height step keys of the first such bind; any other size gets one of the numbered "set to" actions, with the size
     stored in the columnWidthSet / windowHeightSet setting."""
     kind = "window" if niri_name == "set-window-height" else "column"
@@ -495,14 +495,14 @@ def read_binds(path, mod="Meta", nodes=None):
                 else:
                     action = ACTIONS.get(name)
                 description = f"bind {key} {' '.join([name] + args)}"
-                kiri_key = convert_key(key, mod)
-                pointer_key = convert_pointer_key(key, mod) if kiri_key is None else None
+                kabochon_key = convert_key(key, mod)
+                pointer_key = convert_pointer_key(key, mod) if kabochon_key is None else None
                 if name == "release":
                     skipped.append(f"bind {key} release: " + tr_noop("release actions cannot be bound (kglobalaccel gets no key release)"))
                 elif action is None:
                     skipped.append(f"{description}: {reason or unmapped_reason(name, args)}")
-                elif kiri_key is not None:
-                    binds.setdefault(action, []).append(kiri_key)
+                elif kabochon_key is not None:
+                    binds.setdefault(action, []).append(kabochon_key)
                     title = bind_props.get("hotkey-overlay-title")
                     if title is not None:
                         if title != "null":
@@ -524,19 +524,19 @@ def read_binds(path, mod="Meta", nodes=None):
 
 
 def key_fields(binds):
-    """kwinrc [Script-kiri] fields for the binds: Kiri has a primary and an alternate key field per action."""
+    """kwinrc [Script-kabochon] fields for the binds: Kabochon has a primary and an alternate key field per action."""
     fields = {}
     for action, keys in binds.items():
         name = action.replace("-", "_")
         for slot, key in enumerate(keys[:2], start=1):
             fields[f"key{slot}_{name}"] = key
         if len(keys) > 2:
-            print(f"# skipped: {action} has {len(keys)} keys, Kiri keeps the first two", file=sys.stderr)
+            print(f"# skipped: {action} has {len(keys)} keys, Kabochon keeps the first two", file=sys.stderr)
     return fields
 
 
 def stale_key_fields(kwinrc, keep):
-    """key fields in kwinrc [Script-kiri] that the niri config no longer sets (written by an earlier import)."""
+    """key fields in kwinrc [Script-kabochon] that the niri config no longer sets (written by an earlier import)."""
     stale, inside = [], False
     try:
         lines = Path(kwinrc).expanduser().read_text().splitlines()
@@ -544,7 +544,7 @@ def stale_key_fields(kwinrc, keep):
         return stale
     for line in lines:
         if line.startswith("["):
-            inside = line.strip() == "[Script-kiri]"
+            inside = line.strip() == "[Script-kabochon]"
         elif inside and re.match(r"key[12]_\w+=", line):
             name = line.split("=", 1)[0]
             if name not in keep:
@@ -552,7 +552,7 @@ def stale_key_fields(kwinrc, keep):
     return stale
 
 
-def read_kiri_section(path):
+def read_kabochon_section(path):
     entries, inside = {}, False
     try:
         lines = Path(path).expanduser().read_text().splitlines()
@@ -560,7 +560,7 @@ def read_kiri_section(path):
         return entries
     for line in lines:
         if line.startswith("["):
-            inside = line.strip() == "[kiri]"
+            inside = line.strip() == "[kabochon]"
             continue
         if inside and "=" in line and not line.startswith("_k_"):
             name, value = line.split("=", 1)
@@ -573,23 +573,23 @@ def read_kiri_section(path):
 def shortcut_lines(config, shortcuts_file, warn):
     binds, skipped = analyse(config)[0:2]
     skipped = [line for line in skipped if not is_spawn_line(line)]
-    entries = read_kiri_section(shortcuts_file)
+    entries = read_kabochon_section(shortcuts_file)
     if not entries:
-        die(f"no [kiri] section in {shortcuts_file}, enable Kiri once first")
+        die(f"no [kabochon] section in {shortcuts_file}, enable Kabochon once first")
     out = {}
     for name in sorted(entries):
         default, description = entries[name]
         keys = "\\t".join(k.replace(",", "\\,") for k in binds.get(name, [])) or "none"
         out[name] = f"{keys},{default},{description}"
-    for line in skipped + [f"bind {a} (not in this Kiri version)" for a in sorted(set(binds) - set(entries))]:
+    for line in skipped + [f"bind {a} (not in this Kabochon version)" for a in sorted(set(binds) - set(entries))]:
         warn(line)
     return out
 
 
 # ---- Karousel shortcuts ----
 
-# Karousel registers "karousel-<name>" in the [kwin] group of kglobalshortcutsrc. Every name is also a Kiri action name
-# except the renamed ones; numbered families go 1-12. Nothing of Karousel 0.18 is without a Kiri action.
+# Karousel registers "karousel-<name>" in the [kwin] group of kglobalshortcutsrc. Every name is also a Kabochon action name
+# except the renamed ones; numbered families go 1-12. Nothing of Karousel 0.18 is without a Kabochon action.
 KAROUSEL_RENAMED = {"column-toggle-stacked": "column-toggle-tabbed"}
 KAROUSEL_ACTIONS = set("""
 window-toggle-floating focus-left focus-right focus-up focus-down focus-next focus-previous focus-start focus-end
@@ -605,8 +605,8 @@ tail-move-to-previous-desktop
 KAROUSEL_NUMBERED = ["focus-", "window-move-to-column-", "column-move-to-column-", "column-move-to-desktop-", "tail-move-to-desktop-"]
 
 
-def karousel_to_kiri(name):
-    """Kiri's action for a Karousel action name (without the "karousel-" prefix), None if there is none."""
+def karousel_to_kabochon(name):
+    """Kabochon's action for a Karousel action name (without the "karousel-" prefix), None if there is none."""
     if name in KAROUSEL_ACTIONS:
         return KAROUSEL_RENAMED.get(name, name)
     for prefix in KAROUSEL_NUMBERED:
@@ -634,32 +634,32 @@ def read_karousel_shortcuts(path):
 
 
 def karousel_binds(path, warn):
-    """{Kiri action: keys}: the keys the user changed in Karousel. Keys still at Karousel's default only come along
-    where Kiri's action has no default key (known when Kiri's [kiri] section is in the same file)."""
-    kiri = read_kiri_section(path)
+    """{Kabochon action: keys}: the keys the user changed in Karousel. Keys still at Karousel's default only come along
+    where Kabochon's action has no default key (known when Kabochon's [kabochon] section is in the same file)."""
+    kabochon = read_kabochon_section(path)
     binds = {}
     for name, (keys, default) in sorted(read_karousel_shortcuts(path).items()):
-        target = karousel_to_kiri(name)
+        target = karousel_to_kabochon(name)
         if target is None:
             if keys:
-                warn(f"karousel-{name} (no Kiri action)")
+                warn(f"karousel-{name} (no Kabochon action)")
             continue
         if not keys:
             continue
-        if set(keys) == set(default) and (target not in kiri or kiri[target][0] != "none"):
+        if set(keys) == set(default) and (target not in kabochon or kabochon[target][0] != "none"):
             continue
         binds[target] = keys
     return binds
 
 
-def kiri_current_keys(path):
-    """{Kiri action: keys it has now}: the key fields of kwinrc [Script-kiri] if set, else the keys Plasma stores for [kiri]."""
+def kabochon_current_keys(path):
+    """{Kabochon action: keys it has now}: the key fields of kwinrc [Script-kabochon] if set, else the keys Plasma stores for [kabochon]."""
     fields, inside = {}, False
     kwinrc = Path(os.environ.get("XDG_CONFIG_HOME", "~/.config")) / "kwinrc"
     try:
         for line in kwinrc.expanduser().read_text().splitlines():
             if line.startswith("["):
-                inside = line.strip() == "[Script-kiri]"
+                inside = line.strip() == "[Script-kabochon]"
             elif inside and re.match(r"key[12]_\w+=", line):
                 name, value = line.split("=", 1)
                 fields[name] = value.strip()
@@ -668,7 +668,7 @@ def kiri_current_keys(path):
     current, inside = {}, False
     for line in Path(path).expanduser().read_text().splitlines():
         if line.startswith("["):
-            inside = line.strip() == "[kiri]"
+            inside = line.strip() == "[kabochon]"
         elif inside and "=" in line and not line.startswith("_k_"):
             name, value = line.split("=", 1)
             own = [fields.get(f"key{slot}_{name.replace('-', '_')}", "") for slot in (1, 2)]
@@ -680,13 +680,13 @@ def kiri_current_keys(path):
 
 
 def clashes(binds, path):
-    """{Kiri action: (keys it keeps, [(key, taker)])} for actions outside the import that own a key an imported action takes."""
+    """{Kabochon action: (keys it keeps, [(key, taker)])} for actions outside the import that own a key an imported action takes."""
     taken = {}
     for action, keys in binds.items():
         for key in keys:
             taken.setdefault(key.lower(), action)
     out = {}
-    for action, keys in kiri_current_keys(path).items():
+    for action, keys in kabochon_current_keys(path).items():
         if action in binds:
             continue
         lost = [(k, taken[k.lower()]) for k in keys if k.lower() in taken]
@@ -744,7 +744,7 @@ def parse_color(value):
 
 
 def gradient_string(node, warn):
-    """niri's `active-gradient from=.. to=.. angle=.. relative-to=.. in=..` as one line of the Kiri settings"""
+    """niri's `active-gradient from=.. to=.. angle=.. relative-to=.. in=..` as one line of the Kabochon settings"""
     if node is None:
         return None
     frm = parse_color(node[2].get("from", ""))
@@ -852,7 +852,7 @@ def shadow_settings(node, out, warn):
 
 
 def default_rules():
-    """Kiri's built-in windowRules, so ours are added to them instead of replacing them."""
+    """Kabochon's built-in windowRules, so ours are added to them instead of replacing them."""
     src = Path(__file__).resolve().parent.parent / "src/lib/config/definition.ts"
     try:
         m = re.search(r"defaultWindowRules = `(.*?)`;", src.read_text(), re.S)
@@ -869,21 +869,21 @@ KNOWN_MATCHERS = {
 
 
 def match_of(node, warn):
-    """One match or exclude line as a Kiri matcher; None when it uses a matcher Kiri does not know. The regexes are
-    kept as niri has them: Kiri's appId and title match anywhere in the string, with Rust's regex syntax."""
+    """One match or exclude line as a Kabochon matcher; None when it uses a matcher Kabochon does not know. The regexes are
+    kept as niri has them: Kabochon's appId and title match anywhere in the string, with Rust's regex syntax."""
     props = node[2]
     unknown = [k for k in props if k not in KNOWN_MATCHERS]
     if unknown:
         warn(f"window-rule/{node[0]}: matcher {', '.join(unknown)} is not supported, a line that uses it is ignored")
         return None
     entry = {}
-    for niri, kiri in KNOWN_MATCHERS.items():
+    for niri, kabochon in KNOWN_MATCHERS.items():
         if niri in props:
-            if kiri in ("appId", "title"):
+            if kabochon in ("appId", "title"):
                 if props[niri]:
-                    entry[kiri] = props[niri]
+                    entry[kabochon] = props[niri]
             else:
-                entry[kiri] = props[niri] == "true"
+                entry[kabochon] = props[niri] == "true"
     return entry
 
 
@@ -975,21 +975,21 @@ def tab_indicator_rule(node, warn):
 POSITIONS = ("top-left", "top-right", "bottom-left", "bottom-right", "top", "bottom", "left", "right")
 
 def rule_properties(rule, warn, radius_is_global):
-    """The properties of one window-rule as the keys of a Kiri rule, in niri's order."""
+    """The properties of one window-rule as the keys of a Kabochon rule, in niri's order."""
     out = {}
     floating = flag(child(rule, "open-floating"))
     if floating is not None:
         out["tile"] = not floating
-    for niri, kiri in (("default-column-width", "width"), ("default-window-height", "height")):
+    for niri, kabochon in (("default-column-width", "width"), ("default-window-height", "height")):
         node = child(rule, niri)
         if node is not None:
-            out[kiri] = size(node) or ""  # an empty block lets the window pick its own size
-    for niri, kiri in (("open-fullscreen", "fullscreen"), ("open-maximized", "maximized"),
+            out[kabochon] = size(node) or ""  # an empty block lets the window pick its own size
+    for niri, kabochon in (("open-fullscreen", "fullscreen"), ("open-maximized", "maximized"),
                        ("open-maximized-to-edges", "maximizedToEdges"), ("open-focused", "focused"),
                        ("draw-border-with-background", "drawBorderWithBackground"), ("baba-is-float", "babaIsFloat"), ("tiled-state", "tiledState")):
         value = flag(child(rule, niri))
         if value is not None:
-            out[kiri] = value
+            out[kabochon] = value
     workspace = child(rule, "open-on-workspace")
     if workspace and workspace[1]:
         out["workspace"] = workspace[1][0]
@@ -1002,19 +1002,19 @@ def rule_properties(rule, warn, radius_is_global):
         relative = position[2].get("relative-to")
         if relative in POSITIONS and relative != "top-left":
             out["floatingPosition"]["relativeTo"] = relative
-    for niri, kiri in (("min-width", "minWidth"), ("min-height", "minHeight"), ("max-width", "maxWidth"), ("max-height", "maxHeight")):
+    for niri, kabochon in (("min-width", "minWidth"), ("min-height", "minHeight"), ("max-width", "maxWidth"), ("max-height", "maxHeight")):
         node = child(rule, niri)
         if node and number(node[1]) is not None:
-            out[kiri] = max(0, number(node[1]))
+            out[kabochon] = max(0, number(node[1]))
     opacity = child(rule, "opacity")
     if opacity and opacity[1] and float_of(opacity[1][0]) is not None:
         out["opacity"] = num(max(0.0, min(1.0, float_of(opacity[1][0]))))
-    for niri, kiri, convert in (("focus-ring", "focusRing", ring_rule), ("border", "border", ring_rule),
+    for niri, kabochon, convert in (("focus-ring", "focusRing", ring_rule), ("border", "border", ring_rule),
                                 ("shadow", "shadow", shadow_rule), ("tab-indicator", "tabIndicator", tab_indicator_rule)):
         node = child(rule, niri)
         converted = convert(node, warn) if node else None
         if converted:
-            out[kiri] = converted
+            out[kabochon] = converted
     radius = child(rule, "geometry-corner-radius")
     if radius and not radius_is_global:
         values = [v for v in (float_of(a) for a in radius[1]) if v is not None]
@@ -1027,7 +1027,7 @@ def rule_properties(rule, warn, radius_is_global):
 
 
 def window_rules(nodes, warn):
-    """(Kiri rules, the global geometry-corner-radius or None)"""
+    """(Kabochon rules, the global geometry-corner-radius or None)"""
     rules = []
     radius = None
     warned = set()
@@ -1137,11 +1137,11 @@ MAPPED_OPTIONS = {
     "window-rule/max-width", "window-rule/max-height", "window-rule/opacity", "window-rule/focus-ring", "window-rule/border",
     "window-rule/shadow", "window-rule/tab-indicator",
     "window-rule/draw-border-with-background", "window-rule/baba-is-float", "window-rule/tiled-state",
-    "window-rule/clip-to-geometry",  # Kiri's effect clips every window that has a corner radius to its rounded corners
+    "window-rule/clip-to-geometry",  # Kabochon's effect clips every window that has a corner radius to its rounded corners
 }
 LOOKED_INTO = ["layout", "input", "gestures", "window-rule", "overview", "animations", "hotkey-overlay", "debug"]
 SKIPPED_OPTIONS = {
-    "include": tr_noop("KWin scripts cannot read files (tools/niri2kiri.py follows includes)"),
+    "include": tr_noop("KWin scripts cannot read files (tools/niri2kabochon.py follows includes)"),
     "output": tr_noop("only its layout, background-color, backdrop-color and hot-corners are mapped; the display setup is Plasma's (Display settings)"),
     "spawn-at-startup": tr_noop("programs start with Plasma's autostart"),
     "spawn-sh-at-startup": tr_noop("programs start with Plasma's autostart"),
@@ -1155,8 +1155,8 @@ SKIPPED_OPTIONS = {
     "switch-events": tr_noop("KWin scripts get no switch events"),
     "recent-windows": tr_noop("Alt+Tab is KWin's Task Switcher"),
     "config-notification": tr_noop("KWin scripts have no config reload notice"),
-    "input/keyboard": tr_noop("Plasma's Keyboard settings (tools/niri2kiri.py --input writes them)"),
-    "input/touchpad": tr_noop("Plasma's Touchpad settings (tools/niri2kiri.py --input writes them)"),
+    "input/keyboard": tr_noop("Plasma's Keyboard settings (tools/niri2kabochon.py --input writes them)"),
+    "input/touchpad": tr_noop("Plasma's Touchpad settings (tools/niri2kabochon.py --input writes them)"),
     "input/mouse": tr_noop("Plasma's Mouse settings"),
     "input/trackpoint": tr_noop("Plasma's Mouse settings"),
     "input/trackball": tr_noop("Plasma's Mouse settings"),
@@ -1167,10 +1167,10 @@ SKIPPED_OPTIONS = {
     "overview/backdrop-color": tr_noop("not configurable yet"),
     "overview/workspace-shadow": tr_noop("not configurable yet"),
     "animations/config-notification-open-close": tr_noop("KWin scripts have no config reload notice to animate"),
-    "animations/exit-confirmation-open-close": tr_noop("Kiri has no exit confirmation dialog"),
+    "animations/exit-confirmation-open-close": tr_noop("Kabochon has no exit confirmation dialog"),
     "animations/screenshot-ui-open": tr_noop("the screenshot UI is Spectacle's"),
     "animations/recent-windows-close": tr_noop("Alt+Tab is KWin's Task Switcher"),
-    "window-rule/open-on-output": tr_noop("Kiri has one layout for all screens"),
+    "window-rule/open-on-output": tr_noop("Kabochon has one layout for all screens"),
     "window-rule/on-xdg-activate": tr_noop("KWin's focus stealing prevention decides"),
     "window-rule/block-out-from": tr_noop("KWin cannot hide a window from screen casts"),
     "window-rule/variable-refresh-rate": tr_noop("adaptive sync is set per output in Plasma's Display settings"),
@@ -1188,7 +1188,7 @@ def report_unmapped(nodes, warn):
     def visit(path):
         if path not in seen and path not in MAPPED_OPTIONS:
             seen.add(path)
-            reason = SKIPPED_OPTIONS.get(path, tr_noop("not supported by Kiri"))
+            reason = SKIPPED_OPTIONS.get(path, tr_noop("not supported by Kabochon"))
             warn(f"{path}: {reason}")
     for node in nodes:
         if node[0] in LOOKED_INTO and node[0] not in SKIPPED_OPTIONS:
@@ -1208,7 +1208,7 @@ def mod_key(nodes, warn):
             if name in MOD_KEYS:
                 mod = MOD_KEYS[name]
             else:
-                warn(f"input/mod-key {node[1][0]}: Kiri cannot bind that modifier, Mod stays Super")
+                warn(f"input/mod-key {node[1][0]}: Kabochon cannot bind that modifier, Mod stays Super")
     return mod
 
 
@@ -1227,7 +1227,7 @@ def analyse(path):
     settings.update(steps)
     report_unmapped(nodes, warn)
     if pointer is not None:
-        # niri has only the binds of the config: the wheel binds Kiri has by default go when the config has none
+        # niri has only the binds of the config: the wheel binds Kabochon has by default go when the config has none
         settings["pointerBinds"] = pointer
     if slots["column"]:
         settings["columnWidthSet"] = ", ".join(slots["column"])
@@ -1272,7 +1272,7 @@ def layout_lookup(blocks):
 
 def layout_settings(blocks, out, warn, base=None, where="layout"):
     """The options of niri's LayoutPart in `blocks` (the layout {} blocks of the config, or the one of a workspace or an
-    output) as Kiri settings. `base` is (gaps, struts node) of the layout below it for a layout {} of a workspace or
+    output) as Kabochon settings. `base` is (gaps, struts node) of the layout below it for a layout {} of a workspace or
     output; `where` says which one for the messages."""
     L = layout_lookup(blocks)
 
@@ -1295,7 +1295,7 @@ def layout_settings(blocks, out, warn, base=None, where="layout"):
             s = child(struts_node, side)
             out["gapsOuter" + side.title()] = gap + (number(s[1]) or 0 if s else 0)
     elif struts_node:
-        warn(tr_noop("layout/struts: ignored without gaps (Kiri's gaps default is 16, niri's too, so add 'gaps 16' to use them)"))
+        warn(tr_noop("layout/struts: ignored without gaps (Kabochon's gaps default is 16, niri's too, so add 'gaps 16' to use them)"))
     if L("center-focused-column"):
         mode = (L("center-focused-column")[1] or ["never"])[0]
         modes = {"never": "scrollingLazy", "always": "scrollingCentered", "on-overflow": "scrollingOnOverflow"}
@@ -1310,7 +1310,7 @@ def layout_settings(blocks, out, warn, base=None, where="layout"):
     if L("preset-window-heights") and sizes(L("preset-window-heights")):
         out["presetHeights"] = sizes(L("preset-window-heights"))
     if L("default-column-width"):
-        # an empty block lets the windows pick their own width, which is "" for Kiri
+        # an empty block lets the windows pick their own width, which is "" for Kabochon
         out["defaultColumnWidth"] = size(L("default-column-width")) or ""
     if L("default-column-display"):
         out["tabbedColumnsByDefault"] = (L("default-column-display")[1] or [""])[0] == "tabbed"
@@ -1323,9 +1323,9 @@ def layout_settings(blocks, out, warn, base=None, where="layout"):
             out["tabIndicatorEnabled"] = False
         elif child(tab, "on"):
             out["tabIndicatorEnabled"] = True
-        for niri, kiri in (("width", "tabIndicatorWidth"), ("gap", "tabIndicatorGap")):
+        for niri, kabochon in (("width", "tabIndicatorWidth"), ("gap", "tabIndicatorGap")):
             if child(tab, niri) and number(child(tab, niri)[1]) is not None:
-                out[kiri] = number(child(tab, niri)[1])
+                out[kabochon] = number(child(tab, niri)[1])
         if child(tab, "length") and "total-proportion" in child(tab, "length")[2]:
             out["tabIndicatorLength"] = float(child(tab, "length")[2]["total-proportion"])
         if child(tab, "position") and child(tab, "position")[1]:
@@ -1334,16 +1334,16 @@ def layout_settings(blocks, out, warn, base=None, where="layout"):
             out["tabIndicatorHideWhenSingleTab"] = True
         if child(tab, "place-within-column"):
             out["tabIndicatorPlaceWithinColumn"] = True
-        for niri, kiri in (("gaps-between-tabs", "tabIndicatorGapsBetweenTabs"), ("corner-radius", "tabIndicatorCornerRadius")):
+        for niri, kabochon in (("gaps-between-tabs", "tabIndicatorGapsBetweenTabs"), ("corner-radius", "tabIndicatorCornerRadius")):
             if child(tab, niri) and number(child(tab, niri)[1]) is not None:
-                out[kiri] = number(child(tab, niri)[1])
+                out[kabochon] = number(child(tab, niri)[1])
         for state in ("active", "inactive", "urgent"):
             color_or_gradient(tab, state, "tabIndicator" + state.title(), out, warn)
 
     shadow_settings(L("shadow"), out, warn)
     hint = L("insert-hint")
     if hint and base is not None:
-        warn(f"{where}/layout/insert-hint: the insert hint is global in Kiri")
+        warn(f"{where}/layout/insert-hint: the insert hint is global in Kabochon")
     elif hint:
         if child(hint, "off"):
             out["insertHintEnabled"] = False
@@ -1356,7 +1356,7 @@ def layout_settings(blocks, out, warn, base=None, where="layout"):
     color_setting(L("fullscreen-backdrop-color"), "fullscreenBackdropColor", out, warn)
     color_setting(L("background-color"), "backgroundColor", out, warn)
     if base is not None and L("empty-workspace-above-first"):
-        warn(f"{where}/layout/empty-workspace-above-first: it is global in Kiri")
+        warn(f"{where}/layout/empty-workspace-above-first: it is global in Kabochon")
 
 
 def read_settings_inner(nodes, warn):
@@ -1366,9 +1366,9 @@ def read_settings_inner(nodes, warn):
     L = layout_lookup(global_blocks)
 
     out["hideTitlebars"] = bool(find(nodes, "prefer-no-csd"))
-    # niri sets the tiled state together with prefer-no-csd and nothing else, so without it Kiri does not either
+    # niri sets the tiled state together with prefer-no-csd and nothing else, so without it Kabochon does not either
     out["tiledState"] = out["hideTitlebars"]
-    # niri always has dynamic workspaces; Kiri's are an option that stays as the user set it
+    # niri always has dynamic workspaces; Kabochon's are an option that stays as the user set it
     if L("empty-workspace-above-first"):
         out["emptyDesktopAboveFirst"] = True
     declared = declared_workspaces(nodes)
@@ -1497,7 +1497,7 @@ def read_settings_inner(nodes, warn):
     if rules:
         base = default_rules()
         if base is None:
-            warn(tr_noop("could not read Kiri's default windowRules, yours replace them"))
+            warn(tr_noop("could not read Kabochon's default windowRules, yours replace them"))
         out["windowRules"] = json.dumps(rules + (base or []), separators=(",", ":"))
     return out
 
@@ -1507,7 +1507,7 @@ def read_settings_inner(nodes, warn):
 # (it looks again whenever the service cache changes), so no restart or login is needed. The files are ours alone:
 # they carry a marker line, are written only when they change, and each run removes the ones the niri config no longer has.
 
-SPAWN_MARKER = "X-Kiri-Niri-Bind=true"
+SPAWN_MARKER = "X-Kabochon-Niri-Bind=true"
 XF86_KEYS = {
     "xf86audioraisevolume": "Volume Up", "xf86audiolowervolume": "Volume Down", "xf86audiomute": "Volume Mute",
     "xf86audiomicmute": "Microphone Mute", "xf86audioplay": "Media Play", "xf86audiopause": "Media Pause",
@@ -1530,22 +1530,22 @@ def spawn_key(niri_key):
 
 
 def read_spawns(path, warn):
-    """[(kiri_key, args)] of the spawn and spawn-sh binds; args is the command line as a list."""
+    """[(kabochon_key, args)] of the spawn and spawn-sh binds; args is the command line as a list."""
     spawns = []
     for blk in find(parse_kdl(path), "binds"):
         for key, _, _, cmds in blk[3]:
             if not cmds or cmds[0][0] not in ("spawn", "spawn-sh") or not cmds[0][1]:
                 continue
             name, args = cmds[0][0], cmds[0][1]
-            kiri_key = spawn_key(key)
-            if kiri_key is None or "," in kiri_key:
+            kabochon_key = spawn_key(key)
+            if kabochon_key is None or "," in kabochon_key:
                 warn(f"bind {key} {name} {' '.join(args)}")
                 continue
             if name == "spawn-sh":
                 args = ["sh", "-c", " ".join(args)]
             elif args[0].startswith("~/"):
                 args = [str(Path.home() / args[0][2:])] + args[1:]
-            spawns.append((kiri_key, args))
+            spawns.append((kabochon_key, args))
     return spawns
 
 
@@ -1565,20 +1565,20 @@ def desktop_string(value):
 def spawn_files(spawns):
     """{file name: text}, one per bound key."""
     files = {}
-    for kiri_key, args in spawns:
-        slug = "".join(c if c.isalnum() else f"_{ord(c):x}_" for c in kiri_key)
-        name = f"kiri-bind-{slug}.desktop"
+    for kabochon_key, args in spawns:
+        slug = "".join(c if c.isalnum() else f"_{ord(c):x}_" for c in kabochon_key)
+        name = f"kabochon-bind-{slug}.desktop"
         command = shlex.join(args)
         text = "\n".join([
             "[Desktop Entry]",
-            "# Made by niri2kiri.py from a niri bind; rewritten on every run, removed with --remove-spawn.",
+            "# Made by niri2kabochon.py from a niri bind; rewritten on every run, removed with --remove-spawn.",
             "Type=Application",
             "Name=" + desktop_string(f"{command}"),
             "Exec=" + desktop_string(" ".join(exec_arg(a) for a in args)),
             "NoDisplay=true",
             "StartupNotify=false",
             "X-KDE-GlobalAccel-CommandShortcut=true",
-            "X-KDE-Shortcuts=" + kiri_key,
+            "X-KDE-Shortcuts=" + kabochon_key,
             SPAWN_MARKER,
             "",
         ])
@@ -1591,7 +1591,7 @@ def spawn_dir():
 
 
 def generated_spawn_files(directory):
-    return [f for f in sorted(directory.glob("kiri-bind-*.desktop")) if SPAWN_MARKER in f.read_text()] if directory.is_dir() else []
+    return [f for f in sorted(directory.glob("kabochon-bind-*.desktop")) if SPAWN_MARKER in f.read_text()] if directory.is_dir() else []
 
 
 def apply_spawns(files, dry):
@@ -1712,21 +1712,21 @@ def main_karousel(pos, apply):
     fields = key_fields(binds)
     if not fields:
         die(f"no changed karousel-* shortcuts in the [kwin] group of {path}")
-    if not read_kiri_section(path):
-        warn("no [kiri] section in the file (enable Kiri once first): can't check for keys that Kiri's own actions already use")
+    if not read_kabochon_section(path):
+        warn("no [kabochon] section in the file (enable Kabochon once first): can't check for keys that Kabochon's own actions already use")
     for action, (keep, lost) in sorted(clashes(binds, path).items()):
         name = action.replace("-", "_")
         fields[f"key1_{name}"] = keep[0] if keep else "none"
         fields[f"key2_{name}"] = keep[1] if len(keep) > 1 else ""
         for key, taker in lost:
             print(f"{action}: {key} taken by {taker}, removed")
-    print("kwinrc [Script-kiri]:")
+    print("kwinrc [Script-kabochon]:")
     for key, value in fields.items():
         print(f"  {key}={value}")
     if apply:
         for key, value in fields.items():
-            kwrite("kwinrc", "Script-kiri", key, value)
-        print("\nDone. Kiri picks up the keys at once, no new login.")
+            kwrite("kwinrc", "Script-kabochon", key, value)
+        print("\nDone. Kabochon picks up the keys at once, no new login.")
     else:
         print("(nothing written; add --apply)")
 
@@ -1738,8 +1738,8 @@ OPTIONS = ["--settings", "--json", "--apply", "--no-spawn", "--remove-spawn", "-
            "--color", "--completion", "--version", "--help"]
 
 COMPLETIONS = {
-    "bash": """# bash completion for niri2kiri
-_niri2kiri() {
+    "bash": """# bash completion for niri2kabochon
+_niri2kabochon() {
     local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[COMP_CWORD-1]}
     case $prev in
         --color) mapfile -t COMPREPLY < <(compgen -W "auto always never" -- "$cur"); return ;;
@@ -1752,38 +1752,38 @@ _niri2kiri() {
         mapfile -t COMPREPLY < <(compgen -f -- "$cur")
     fi
 }
-complete -o filenames -F _niri2kiri niri2kiri
+complete -o filenames -F _niri2kabochon niri2kabochon
 """,
-    "zsh": """#compdef niri2kiri
-# zsh completion for niri2kiri
+    "zsh": """#compdef niri2kabochon
+# zsh completion for niri2kabochon
 _arguments -s \\
-    '--settings[print the [Script-kiri] settings section]' \\
+    '--settings[print the [Script-kabochon] settings section]' \\
     '--json[print settings, keys and skipped lines as JSON]' \\
     '--apply[write the result with kwriteconfig6]' \\
     '--no-spawn[with --apply: no Plasma shortcuts for spawn binds]' \\
     '--remove-spawn[remove the shortcuts made from spawn binds and stop]' \\
     '--karousel[bring your Karousel shortcuts over]' \\
     '--input[the niri input block for Plasma]' \\
-    '(-q --quiet)'{-q,--quiet}'[do not list what Kiri cannot do]' \\
+    '(-q --quiet)'{-q,--quiet}'[do not list what Kabochon cannot do]' \\
     '--color=[colour the help]:when:(auto always never)' \\
     '--completion=[print a completion script]:shell:(bash zsh fish)' \\
     '(- *)'{-h,--help}'[show help and exit]' \\
     '(- *)'{-V,--version}'[show the version and exit]' \\
     '*:file:_files'
 """,
-    "fish": """# fish completion for niri2kiri
-complete -c niri2kiri -l settings -d 'Print the [Script-kiri] settings section'
-complete -c niri2kiri -l json -d 'Print settings, keys and skipped lines as JSON'
-complete -c niri2kiri -l apply -d 'Write the result with kwriteconfig6'
-complete -c niri2kiri -l no-spawn -d 'With --apply: no Plasma shortcuts for spawn binds'
-complete -c niri2kiri -l remove-spawn -d 'Remove the shortcuts made from spawn binds'
-complete -c niri2kiri -l karousel -d 'Bring your Karousel shortcuts over'
-complete -c niri2kiri -l input -d 'The niri input block for Plasma'
-complete -c niri2kiri -s q -l quiet -d 'Do not list what Kiri cannot do'
-complete -c niri2kiri -l color -x -a 'auto always never' -d 'Colour the help'
-complete -c niri2kiri -l completion -x -a 'bash zsh fish' -d 'Print a completion script'
-complete -c niri2kiri -s h -l help -d 'Show help and exit'
-complete -c niri2kiri -s V -l version -d 'Show the version and exit'
+    "fish": """# fish completion for niri2kabochon
+complete -c niri2kabochon -l settings -d 'Print the [Script-kabochon] settings section'
+complete -c niri2kabochon -l json -d 'Print settings, keys and skipped lines as JSON'
+complete -c niri2kabochon -l apply -d 'Write the result with kwriteconfig6'
+complete -c niri2kabochon -l no-spawn -d 'With --apply: no Plasma shortcuts for spawn binds'
+complete -c niri2kabochon -l remove-spawn -d 'Remove the shortcuts made from spawn binds'
+complete -c niri2kabochon -l karousel -d 'Bring your Karousel shortcuts over'
+complete -c niri2kabochon -l input -d 'The niri input block for Plasma'
+complete -c niri2kabochon -s q -l quiet -d 'Do not list what Kabochon cannot do'
+complete -c niri2kabochon -l color -x -a 'auto always never' -d 'Colour the help'
+complete -c niri2kabochon -l completion -x -a 'bash zsh fish' -d 'Print a completion script'
+complete -c niri2kabochon -s h -l help -d 'Show help and exit'
+complete -c niri2kabochon -s V -l version -d 'Show the version and exit'
 """,
 }
 
@@ -1817,41 +1817,41 @@ def build_parser(bold):
 
     epilog = f"""
 {b("Examples:")}
-  niri2kiri                       Print the [kiri] shortcut section for
+  niri2kabochon                       Print the [kabochon] shortcut section for
                                   ~/.config/niri/config.kdl.
-  niri2kiri --settings            Show the settings it would write.
-  niri2kiri --apply               Write shortcuts and settings now.
-  niri2kiri --json my.kdl         JSON for a script (the settings page).
-  niri2kiri --input --apply       Take touchpad and keyboard settings too.
-  niri2kiri --karousel --apply    Import your Karousel shortcuts.
-  niri2kiri --remove-spawn        Remove the shortcuts made from spawn binds.
+  niri2kabochon --settings            Show the settings it would write.
+  niri2kabochon --apply               Write shortcuts and settings now.
+  niri2kabochon --json my.kdl         JSON for a script (the settings page).
+  niri2kabochon --input --apply       Take touchpad and keyboard settings too.
+  niri2kabochon --karousel --apply    Import your Karousel shortcuts.
+  niri2kabochon --remove-spawn        Remove the shortcuts made from spawn binds.
 
 {b("Exit status:")}
   0   Success.
   1   Runtime failure: a file is missing or unreadable, kwriteconfig6 failed,
-      no [kiri] section yet (start Kiri once first).
+      no [kabochon] section yet (start Kabochon once first).
   2   Usage error: unknown option, bad argument.
 
 {b("Files:")}
   ~/.config/niri/config.kdl     The default CONFIG (under $XDG_CONFIG_HOME).
   ~/.config/kglobalshortcutsrc  The default SHORTCUTSRC.
-  ~/.config/kwinrc              Where --apply writes Kiri's settings and keys.
+  ~/.config/kwinrc              Where --apply writes Kabochon's settings and keys.
 
 {b("Environment:")}
   XDG_CONFIG_HOME   Base of the default paths. NO_COLOR disables --color=auto.
 
 {b("See also:")}
-  kiri-mode(1), kiri-update(1), man niri2kiri
-  https://github.com/SeniorMatt/kiri
+  kabochon-mode(1), kabochon-update(1), man niri2kabochon
+  https://github.com/Kasull-454/Kabochon
 """
     parser = Parser(
         prog=PROG,
-        usage=("niri2kiri [OPTIONS] [CONFIG [SHORTCUTSRC]]\n"
-               "       niri2kiri --karousel [OPTIONS] [SHORTCUTSRC]\n"
-               "       niri2kiri --remove-spawn"),
-        description=("Convert a niri config.kdl into Kiri's shortcuts and settings. Without options\n"
-                     "it prints the [kiri] section for kglobalshortcutsrc; nothing is written\n"
-                     "until you give --apply. Things Kiri cannot do are listed on stderr as\n"
+        usage=("niri2kabochon [OPTIONS] [CONFIG [SHORTCUTSRC]]\n"
+               "       niri2kabochon --karousel [OPTIONS] [SHORTCUTSRC]\n"
+               "       niri2kabochon --remove-spawn"),
+        description=("Convert a niri config.kdl into Kabochon's shortcuts and settings. Without options\n"
+                     "it prints the [kabochon] section for kglobalshortcutsrc; nothing is written\n"
+                     "until you give --apply. Things Kabochon cannot do are listed on stderr as\n"
                      "\"# skipped: ...\". The settings page's \"Import niri config...\" button runs\n"
                      "this tool with --json."),
         epilog=epilog,
@@ -1864,13 +1864,13 @@ def build_parser(bold):
                       help="niri config (default: $XDG_CONFIG_HOME/niri/config.kdl) and the shortcuts file to read "
                            "(default: $XDG_CONFIG_HOME/kglobalshortcutsrc)")
     out = parser.add_argument_group("Output")
-    out.add_argument("--settings", action="store_true", help="print the [Script-kiri] settings section")
+    out.add_argument("--settings", action="store_true", help="print the [Script-kabochon] settings section")
     out.add_argument("--json", action="store_true",
                      help="print settings, shortcutKeys, keyFields and skipped as one JSON object")
     app = parser.add_argument_group("Apply")
     app.add_argument("--apply", action="store_true",
                      help="write settings and keys to kwinrc, and Plasma command shortcuts for the spawn binds "
-                          "(~/.local/share/applications/kiri-bind-*.desktop)")
+                          "(~/.local/share/applications/kabochon-bind-*.desktop)")
     app.add_argument("--no-spawn", action="store_true", help="with --apply: leave the spawn binds out")
     app.add_argument("--remove-spawn", action="store_true", help="remove those shortcuts again and stop")
     kar = parser.add_argument_group("Karousel import")
@@ -1882,7 +1882,7 @@ def build_parser(bold):
                      help="the niri input block for Plasma: touchpad natural-scroll, tap and accel-profile and key "
                           "repeat (kcminputrc), xkb layouts and options (kxkbrc); with --apply writes them")
     gen = parser.add_argument_group("General")
-    gen.add_argument("-q", "--quiet", action="store_true", help="do not list the things Kiri cannot do (# skipped)")
+    gen.add_argument("-q", "--quiet", action="store_true", help="do not list the things Kabochon cannot do (# skipped)")
     gen.add_argument("--color", metavar="WHEN", default="auto", help="colour the help: auto (default), always or never")
     gen.add_argument("--completion", metavar="SHELL", help="print a completion script for bash, zsh or fish")
     gen.add_argument("-h", "--help", action="store_true", help="show this help and exit")
@@ -1978,7 +1978,7 @@ def run(parser, ns):
 
     if "--json" in flags:
         # what the TypeScript importer (src/lib/niri/import.ts) makes of the file: settings, keys and the skipped lines;
-        # keyFields are the key1_/key2_ settings (what --apply writes), the settings page of Kiri reads this
+        # keyFields are the key1_/key2_ settings (what --apply writes), the settings page of Kabochon reads this
         binds, skipped, settings = analyse(pos[0])
         print(json.dumps({"settings": settings, "shortcutKeys": binds, "keyFields": key_fields(binds), "skipped": skipped}, sort_keys=True))
         return
@@ -2004,25 +2004,25 @@ def run(parser, ns):
         binds = analyse(pos[0])[0]
         fields = key_fields(binds)
         stale = stale_key_fields(Path(os.environ.get("XDG_CONFIG_HOME", "~/.config")) / "kwinrc", fields)
-        print("kwinrc [Script-kiri]:")
+        print("kwinrc [Script-kabochon]:")
         for key, value in {**settings, **fields}.items():
             print(f"  {key}={fmt(value)}")
         for key in stale:
             print(f"  {key} removed")
         for key, value in {**settings, **fields}.items():
-            kwrite("kwinrc", "Script-kiri", key, value)
+            kwrite("kwinrc", "Script-kabochon", key, value)
         for key in stale:
-            subprocess.run(["kwriteconfig6", "--file", "kwinrc", "--group", "Script-kiri", "--key", key, "--delete"], check=True)
+            subprocess.run(["kwriteconfig6", "--file", "kwinrc", "--group", "Script-kabochon", "--key", key, "--delete"], check=True)
         if "--no-spawn" not in flags:
             for line in apply_spawns(spawn_files(read_spawns(pos[0], warn)), dry=False):
                 print(line)
-        print("\nDone. Kiri picks up settings and shortcut keys at once, no new login.")
+        print("\nDone. Kabochon picks up settings and shortcut keys at once, no new login.")
     elif "--settings" in flags:
-        print("[Script-kiri]")
+        print("[Script-kabochon]")
         for key, value in settings.items():
             print(f"{key}={fmt(value)}")
     else:
-        print("[kiri]\n_k_friendly_name=Kiri")
+        print("[kabochon]\n_k_friendly_name=Kabochon")
         for key, value in shortcut_lines(pos[0], shortcuts_file, warn).items():
             print(f"{key}={value}")
 

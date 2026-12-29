@@ -1,5 +1,5 @@
-# Kiri: the KWin script, the compiled effects (kiri_decorations, kiri_desktop_switch, kiri_motion, kiri_swipe,
-# kiri_overview), the settings page kcm_kiri, the shaders, kiri-mode and niri2kiri.
+# Kabochon: the KWin script, the compiled effects (kabochon_decorations, kabochon_desktop_switch, kabochon_motion, kabochon_swipe,
+# kabochon_overview), the settings page kcm_kabochon, the shaders, kabochon-mode and niri2kabochon.
 # Built like nixpkgs' kde-rounded-corners (effects) and karousel (script). Use it through the flake's overlay or
 # module, so the effects are built against the KWin of your own nixpkgs: an effect built for another KWin can crash it.
 {
@@ -37,7 +37,7 @@ let
   version = if gitRev == null then metadata.KPlugin.Version else "${metadata.KPlugin.Version}+git.${gitRev}";
 in
 stdenv.mkDerivation {
-  pname = "kiri";
+  pname = "kabochon";
   inherit version;
 
   src = lib.fileset.toSource {
@@ -47,9 +47,9 @@ stdenv.mkDerivation {
       ../package
       ../po
       ../src
-      ../tools/kiri-mode
-      ../tools/kiri-update
-      ../tools/niri2kiri.py
+      ../tools/kabochon-mode
+      ../tools/kabochon-update
+      ../tools/niri2kabochon.py
       ../LICENSE
     ]) (lib.fileset.unions [
       (lib.fileset.maybeMissing ../effect-cpp/build)
@@ -117,28 +117,28 @@ stdenv.mkDerivation {
     pushd ..
 
     # the script, where KWin looks for it in XDG_DATA_DIRS (/run/current-system/sw/share on NixOS)
-    script=$out/share/kwin/scripts/kiri
+    script=$out/share/kwin/scripts/kabochon
     mkdir -p "$script"
     cp -r package/. "$script/"
     # the settings page by its full path, as install.sh does, so System Settings finds it whatever QT_PLUGIN_PATH is
     substituteInPlace "$script/metadata.json" \
-      --replace-fail '"kwin/effects/configs/kcm_kiri"' "\"$out/${plugins}/kwin/effects/configs/kcm_kiri\""
+      --replace-fail '"kwin/effects/configs/kcm_kabochon"' "\"$out/${plugins}/kwin/effects/configs/kcm_kabochon\""
     ${lib.optionalString (gitRev != null) ''
       # the version of a git build, on the About page (the tracked metadata.json keeps the last release)
       substituteInPlace "$script/metadata.json" \
         --replace-fail '"Version": "${metadata.KPlugin.Version}"' '"Version": "${version}"'
     ''}
 
-    # the translations: kiri.mo of every language, found by ki18n through XDG_DATA_DIRS
+    # the translations: kabochon.mo of every language, found by ki18n through XDG_DATA_DIRS
     for po in po/*.po; do
         lang=$(basename "$po" .po)
         install -d "$out/share/locale/$lang/LC_MESSAGES"
-        msgfmt -o "$out/share/locale/$lang/LC_MESSAGES/kiri.mo" "$po"
+        msgfmt -o "$out/share/locale/$lang/LC_MESSAGES/kabochon.mo" "$po"
     done
 
-    # kiri-mode loads the effects by name over D-Bus; the tools it runs come after the user's own PATH
-    install -Dm755 tools/kiri-mode $out/bin/kiri-mode
-    wrapProgram $out/bin/kiri-mode --suffix PATH : ${
+    # kabochon-mode loads the effects by name over D-Bus; the tools it runs come after the user's own PATH
+    install -Dm755 tools/kabochon-mode $out/bin/kabochon-mode
+    wrapProgram $out/bin/kabochon-mode --suffix PATH : ${
       lib.makeBinPath [
         dbus
         kdePackages.kconfig
@@ -152,21 +152,21 @@ stdenv.mkDerivation {
         gettext
       ]
     }
-    # kiri-update only says to update through the flake here (it never builds into the store)
-    install -Dm755 tools/kiri-update $out/bin/kiri-update
-    wrapProgram $out/bin/kiri-update --set KIRI_NIX 1
-    install -Dm755 tools/niri2kiri.py $out/bin/niri2kiri
-    patchShebangs $out/bin/niri2kiri
+    # kabochon-update only says to update through the flake here (it never builds into the store)
+    install -Dm755 tools/kabochon-update $out/bin/kabochon-update
+    wrapProgram $out/bin/kabochon-update --set KABOCHON_NIX 1
+    install -Dm755 tools/niri2kabochon.py $out/bin/niri2kabochon
+    patchShebangs $out/bin/niri2kabochon
 
-    # the "Switch Kiri / Plasma" shortcut (Meta+Ctrl+Shift+K), as install.sh writes it
+    # the "Switch Kabochon / Plasma" shortcut (Meta+Ctrl+Shift+K), as install.sh writes it
     mkdir -p $out/share/applications
-    cat > $out/share/applications/kiri-mode.desktop <<EOF
+    cat > $out/share/applications/kabochon-mode.desktop <<EOF
     [Desktop Entry]
     Type=Application
-    Name=Switch Kiri / Plasma
-    Comment=Switch between Kiri mode and Plasma mode
-    Icon=kiri
-    Exec=$out/bin/kiri-mode toggle
+    Name=Switch Kabochon / Plasma
+    Comment=Switch between Kabochon mode and Plasma mode
+    Icon=kabochon
+    Exec=$out/bin/kabochon-mode toggle
     Terminal=false
     StartupNotify=false
     Categories=Utility;
@@ -177,17 +177,17 @@ stdenv.mkDerivation {
     popd
 
     # the settings page is optional in effect-cpp: fail here rather than ship a package without it
-    for f in plugins/kiri_decorations plugins/kiri_desktop_switch plugins/kiri_motion plugins/kiri_swipe plugins/kiri_mirror \
-        plugins/kiri_overview configs/kcm_kiri; do
+    for f in plugins/kabochon_decorations plugins/kabochon_desktop_switch plugins/kabochon_motion plugins/kabochon_swipe plugins/kabochon_mirror \
+        plugins/kabochon_overview configs/kcm_kabochon; do
       test -f "$out/${plugins}/kwin/effects/$f.so" || { echo "missing $f.so" >&2; exit 1; }
     done
   '';
 
   meta = {
     description = "niri's scrolling tiling for KDE Plasma 6 (KWin script and effects)";
-    homepage = "https://github.com/SeniorMatt/kiri";
+    homepage = "https://github.com/Kasull-454/Kabochon";
     license = lib.licenses.gpl3Only;
     platforms = lib.platforms.linux;
-    mainProgram = "kiri-mode";
+    mainProgram = "kabochon-mode";
   };
 }

@@ -72,7 +72,7 @@ namespace FocusPassing {
                 return;
             }
 
-            KiriFocus.mark(this.currentRequest.target);
+            KabochonFocus.mark(this.currentRequest.target);
             activateWindow(this.currentRequest.target, "focus-passing");
         }
     }

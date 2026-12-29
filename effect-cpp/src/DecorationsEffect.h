@@ -1,10 +1,10 @@
 /*
-    Kiri decorations: rounded window corners, focus ring and borders painted with the window.
+    Kabochon decorations: rounded window corners, focus ring and borders painted with the window.
 
     The way a window is redirected to an offscreen texture and shaded to cut its corners follows the
     "Rounded Corners" KWin effect (https://github.com/matinlotfali/KDE-Rounded-Corners),
     Copyright 2015 Robert Metsaranta, and 2023-2026 Matin Lotfaliei, GPL-2.0-or-later.
-    Everything else was written for Kiri. License: GPL-3.0-or-later.
+    Everything else was written for Kabochon. License: GPL-3.0-or-later.
 */
 
 #pragma once
@@ -25,7 +25,7 @@
 #include <opengl/gltexture.h>
 #if __has_include(<scene/borderradius.h>)
 #include <scene/borderradius.h>
-#define KIRI_BORDER_RADIUS 1
+#define KABOCHON_BORDER_RADIUS 1
 #endif
 
 #include <QColor>
@@ -41,8 +41,8 @@
 
 #include "AnimConfig.h"
 #include "BlurMatch.h"
-#include "KiriColor.h"
-#include "KiriDBus.h"
+#include "KabochonColor.h"
+#include "KabochonDBus.h"
 
 #include <memory>
 
@@ -51,7 +51,7 @@ namespace KWin
 class GLShader;
 }
 
-namespace KiriDecorations
+namespace KabochonDecorations
 {
 
 // a niri gradient: `from` to `to` along `angle` degrees in a colour space; a plain colour has equal ends
@@ -110,7 +110,7 @@ struct Look
 
 struct Settings
 {
-    bool kiriEnabled = false;
+    bool kabochonEnabled = false;
     Look look;
     bool tabEnabled = true;
     int tabWidth = 4;
@@ -169,7 +169,7 @@ class TabBarFilter;
 class Effect final : public KWin::OffscreenEffect
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "org.kde.kiri.Decorations")
+    Q_CLASSINFO("D-Bus Interface", "org.kde.kabochon.Decorations")
 
 public:
     Effect();
@@ -193,12 +193,12 @@ public:
     void releaseOnTabBar(Qt::MouseButton button, const QPointF &pos);
 
     void reconfigure(ReconfigureFlags flags) override;
-    void prePaintScreen(KWin::ScreenPrePaintData &data KIRI_PT_DECL) override;
+    void prePaintScreen(KWin::ScreenPrePaintData &data KABOCHON_PT_DECL) override;
     void postPaintScreen() override;
-    KIRI_PAINT_RET paintScreen(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, int mask, const KWin::Region &deviceRegion, KWin::LogicalOutput *screen) override;
-    void prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin::WindowPrePaintData &data KIRI_PT_DECL) override;
-    KIRI_PAINT_RET paintWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data) override;
-    KIRI_PAINT_RET drawWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data) override;
+    KABOCHON_PAINT_RET paintScreen(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, int mask, const KWin::Region &deviceRegion, KWin::LogicalOutput *screen) override;
+    void prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin::WindowPrePaintData &data KABOCHON_PT_DECL) override;
+    KABOCHON_PAINT_RET paintWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data) override;
+    KABOCHON_PAINT_RET drawWindow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, int mask, const KWin::Region &deviceRegion, KWin::WindowPaintData &data) override;
 
     bool isActive() const override;
     bool provides(Feature feature) override;
@@ -211,18 +211,18 @@ public Q_SLOTS:
     Q_SCRIPTABLE double debugTimeFactor() { return NiriAnim::timeFactor(); }
     Q_SCRIPTABLE void debugWheel(int i);
     Q_SCRIPTABLE void setTabGroups(const QString &json);
-    // where Kiri wants windows painted while KWin's interactive resize owns their real position: {"{uuid}": [x, y]}
+    // where Kabochon wants windows painted while KWin's interactive resize owns their real position: {"{uuid}": [x, y]}
     Q_SCRIPTABLE void setVisualPositions(const QString &json);
-    // where Kiri wants full-screen X11 windows painted while their real place is parked in the corner: {"{uuid}": [x, y]}
+    // where Kabochon wants full-screen X11 windows painted while their real place is parked in the corner: {"{uuid}": [x, y]}
     Q_SCRIPTABLE void setParkedPositions(const QString &json);
     // the output each tiled window's strip is on (only sent with more than one output): {"{uuid}": "DP-3"}; the window is clipped to it when painted
     Q_SCRIPTABLE void setWindowOutputs(const QString &json);
-    // how much Kiri dims windows (off-screen opacity, opacity rules): {"{uuid}": 0.7}; painted after KWin's blur, which a
+    // how much Kabochon dims windows (off-screen opacity, opacity rules): {"{uuid}": 0.7}; painted after KWin's blur, which a
     // window opacity set in KWin would fade as well
     Q_SCRIPTABLE void setWindowOpacities(const QString &json);
-    // Kiri's resolved appearance settings as JSON; until the first call the effect reads kwinrc itself
+    // Kabochon's resolved appearance settings as JSON; until the first call the effect reads kwinrc itself
     Q_SCRIPTABLE void setConfig(const QString &json);
-    // per-window overrides from niri's window rules, by window id; a missing field keeps the global setting; see WindowDecorationRule in src/lib/Kiri.ts
+    // per-window overrides from niri's window rules, by window id; a missing field keeps the global setting; see WindowDecorationRule in src/lib/Kabochon.ts
     Q_SCRIPTABLE void setWindowDecorations(const QString &json);
     Q_SCRIPTABLE void setUrgentWindows(const QString &json);
     // niri's insert hint while a window is dragged: {"r": [x, y, w, h], "w": "{uuid}"} or "null"
@@ -230,7 +230,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE int pointerButtons();
     // differs between two loads of the effect: the script sends its state again when it changes
     Q_SCRIPTABLE int generation() { return m_generation; }
-    // the effects here know that a parked column is also moved sideways (KiriPark.h). After an update KWin keeps the old
+    // the effects here know that a parked column is also moved sideways (KabochonPark.h). After an update KWin keeps the old
     // effects until the next login while the new script already runs: the script asks before it relies on it
     Q_SCRIPTABLE int parkVersion() { return 1; }
     // "config" once the script has sent its settings to this instance (for tests/test-mode.sh)
@@ -247,17 +247,17 @@ public Q_SLOTS:
     Q_SCRIPTABLE void warpPointer(const QString &xy);
     Q_SCRIPTABLE bool isX11Window(const QString &id);
     Q_SCRIPTABLE void setDesktopRows(const QString &rows);
-    // starts Kiri's settings window (the same page System Settings opens from KWin Scripts > Kiri > Configure); a script cannot start programs
+    // starts Kabochon's settings window (the same page System Settings opens from KWin Scripts > Kabochon > Configure); a script cannot start programs
     Q_SCRIPTABLE void openSettings(const QString &action);
     Q_SCRIPTABLE void openShortcutSettings(const QString &component);
     Q_SCRIPTABLE void reloadSettings(const QString &unused);
 
 private:
     QHash<QUuid, QRectF> m_lastRing;
-    int m_generation = KiriDBus::newGeneration();
+    int m_generation = KabochonDBus::newGeneration();
     void loadSettings();
     void applySettings();
-    Settings parseSettings(const QVariantMap &map, bool kiriEnabled) const;
+    Settings parseSettings(const QVariantMap &map, bool kabochonEnabled) const;
     Look parseLook(const QVariantMap &map) const;
     void applyOverride(Look &look, const QVariantMap &rule) const;
     const Look &lookOf(KWin::EffectWindow *w) const;
@@ -297,8 +297,8 @@ private:
     double m_reach = 12;
     QVariantMap m_config;
     bool m_haveConfig = false;
-    QVariantMap m_kwinrcMap;         // [Script-kiri] as loadSettings last read it
-    bool m_kwinrcEnabled = false;    // [Plugins] kiriEnabled, likewise
+    QVariantMap m_kwinrcMap;         // [Script-kabochon] as loadSettings last read it
+    bool m_kwinrcEnabled = false;    // [Plugins] kabochonEnabled, likewise
     bool m_blurLoaded = false;       // a blur effect is loaded, asked once per frame
     QVariantMap m_overrides;
     bool m_anyBaba = false;
@@ -311,12 +311,12 @@ private:
     QHash<QUuid, const void *> m_textureView; // the view (output, screencast, ...) that last painted each window: its redirect texture is rendered again when another one paints it
     bool blurredBehind(KWin::EffectWindow *w);
     KWin::BlurMatch m_blur;
-#ifdef KIRI_BORDER_RADIUS
-    // the corner radius KWin had on a window before this effect gave it Kiri's, so the blur effect rounds the blur the same way
+#ifdef KABOCHON_BORDER_RADIUS
+    // the corner radius KWin had on a window before this effect gave it Kabochon's, so the blur effect rounds the blur the same way
     QHash<QUuid, KWin::BorderRadius> m_ownRadius;
     void syncBlurRadius(KWin::EffectWindow *w);
     void restoreBlurRadius(KWin::EffectWindow *w);
-    void syncItemRadius(KWin::EffectWindow *w, bool kiriRounds);
+    void syncItemRadius(KWin::EffectWindow *w, bool kabochonRounds);
 #endif
     struct TabHit
     {
@@ -449,4 +449,4 @@ private:
     std::unique_ptr<OverhangFilter> m_overhangFilter;
 };
 
-} // namespace KiriDecorations
+} // namespace KabochonDecorations

@@ -1,7 +1,7 @@
 // KWin 6.6 (Kubuntu 26.04 LTS), KWin 6.7 (Plasma 6.7, e.g. Kubuntu 26.10) and KWin 6.8: the paint hooks returned void before 6.8 and
-// bool after, and the geometry helpers returned QRectF instead of KWin::RectF. KIRI_KWIN_OLD is set by CMake.
+// bool after, and the geometry helpers returned QRectF instead of KWin::RectF. KABOCHON_KWIN_OLD is set by CMake.
 //
-// KWin 6.6 against 6.7: KIRI_KWIN_66 is set by CMake (and KIRI_KWIN_OLD with it). 6.6 passes the present time to
+// KWin 6.6 against 6.7: KABOCHON_KWIN_66 is set by CMake (and KABOCHON_KWIN_OLD with it). 6.6 passes the present time to
 // prePaintScreen() and prePaintWindow() (6.7 dropped it for AnimationClock), has one current desktop for all screens
 // (no per-screen desktops) and no wl_surface blur region on SurfaceInterface.
 #pragma once
@@ -10,13 +10,13 @@
 #include "effect/effecthandler.h"
 #include "virtualdesktops.h"
 
-#ifdef KIRI_KWIN_66
+#ifdef KABOCHON_KWIN_66
 // the extra prePaint parameter of KWin 6.6
-// 6.6 adds "_core" to the name of a shader file itself (kiri_ring.vert is read as kiri_ring_core.vert), 6.7 reads the name as given
-#define KIRI_SHADER_FILE(base, ext) QStringLiteral(base "." ext)
-#define KIRI_PT_DECL , std::chrono::milliseconds presentTime
-#define KIRI_PT_ARG , presentTime
-#define KIRI_TICK(clock, data) (clock).tick(presentTime)
+// 6.6 adds "_core" to the name of a shader file itself (kabochon_ring.vert is read as kabochon_ring_core.vert), 6.7 reads the name as given
+#define KABOCHON_SHADER_FILE(base, ext) QStringLiteral(base "." ext)
+#define KABOCHON_PT_DECL , std::chrono::milliseconds presentTime
+#define KABOCHON_PT_ARG , presentTime
+#define KABOCHON_TICK(clock, data) (clock).tick(presentTime)
 
 namespace KWin
 {
@@ -45,44 +45,44 @@ private:
 }
 
 // 6.6 has one current desktop for every screen
-inline KWin::VirtualDesktop *kiriCurrentDesktop(KWin::LogicalOutput *)
+inline KWin::VirtualDesktop *kabochonCurrentDesktop(KWin::LogicalOutput *)
 {
     return KWin::effects->currentDesktop();
 }
-inline void kiriSetCurrentDesktop(KWin::VirtualDesktop *desktop, KWin::LogicalOutput *)
+inline void kabochonSetCurrentDesktop(KWin::VirtualDesktop *desktop, KWin::LogicalOutput *)
 {
     KWin::effects->setCurrentDesktop(desktop);
 }
 #else
-#define KIRI_SHADER_FILE(base, ext) QStringLiteral(base "_core." ext)
-#define KIRI_PT_DECL
-#define KIRI_PT_ARG
-#define KIRI_TICK(clock, data) (clock).tick((data).view)
-inline KWin::VirtualDesktop *kiriCurrentDesktop(KWin::LogicalOutput *output)
+#define KABOCHON_SHADER_FILE(base, ext) QStringLiteral(base "_core." ext)
+#define KABOCHON_PT_DECL
+#define KABOCHON_PT_ARG
+#define KABOCHON_TICK(clock, data) (clock).tick((data).view)
+inline KWin::VirtualDesktop *kabochonCurrentDesktop(KWin::LogicalOutput *output)
 {
     return KWin::effects->currentDesktop(output);
 }
-inline void kiriSetCurrentDesktop(KWin::VirtualDesktop *desktop, KWin::LogicalOutput *output)
+inline void kabochonSetCurrentDesktop(KWin::VirtualDesktop *desktop, KWin::LogicalOutput *output)
 {
     KWin::effects->setCurrentDesktop(desktop, output);
 }
 #endif
 
-#ifdef KIRI_KWIN_OLD
-#define KIRI_PAINT_RET void
-#define KIRI_CALL(expr) ((expr), true)
-#define KIRI_RET(v) return
+#ifdef KABOCHON_KWIN_OLD
+#define KABOCHON_PAINT_RET void
+#define KABOCHON_CALL(expr) ((expr), true)
+#define KABOCHON_RET(v) return
 template<typename R>
-inline QRectF kiriScaled(const R &r, double s)
+inline QRectF kabochonScaled(const R &r, double s)
 {
     return QRectF(r.x() * s, r.y() * s, r.width() * s, r.height() * s);
 }
 #else
-#define KIRI_PAINT_RET bool
-#define KIRI_CALL(expr) (expr)
-#define KIRI_RET(v) return v
+#define KABOCHON_PAINT_RET bool
+#define KABOCHON_CALL(expr) (expr)
+#define KABOCHON_RET(v) return v
 template<typename R>
-inline auto kiriScaled(const R &r, double s)
+inline auto kabochonScaled(const R &r, double s)
 {
     return r * s;
 }
@@ -90,7 +90,7 @@ inline auto kiriScaled(const R &r, double s)
 
 // a window KWin paints with no opacity at all (xwaylandvideobridge's): nothing to frame, shadow or hit-test, in the normal
 // view and in the overview (issue 126)
-inline bool kiriInvisible(const KWin::EffectWindow *w)
+inline bool kabochonInvisible(const KWin::EffectWindow *w)
 {
     return w->opacity() <= 0;
 }

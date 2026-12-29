@@ -118,7 +118,7 @@ const GAINED_DEFAULT_KEYS = new Set([
     "window-height-cycle-presets", "window-height-reset", "column-width-expand", "cycle-preset-widths-reverse",
 ]);
 
-// the kiri-mode switch (tools/install.sh): no Kiri action takes it
+// the kabochon-mode switch (tools/install.sh): no Kabochon action takes it
 const RESERVED_KEYS = ["Meta+Ctrl+Shift+K"];
 function withoutReserved(keys: number[]) {
     const reserved = parseKeys(RESERVED_KEYS);
@@ -129,8 +129,8 @@ namespace KGlobalAccel {
     export const path = "/kglobalaccel";
     export const iface = "org.kde.KGlobalAccel";
     export const componentIface = "org.kde.kglobalaccel.Component";
-    export const component = "kiri";
-    export const componentFriendly = "Kiri";
+    export const component = "kabochon";
+    export const componentFriendly = "Kabochon";
 
     export const setPresent = 2;
     export const noAutoloading = 4;
@@ -174,16 +174,16 @@ function readShortcutKeys(readConfig: (name: string) => string): Record<string, 
     return result;
 }
 
-// registers Kiri's shortcuts in their own group in Plasma's Shortcuts settings; Plasma shortcuts with the same keys are
-// switched off in memory while Kiri runs
+// registers Kabochon's shortcuts in their own group in Plasma's Shortcuts settings; Plasma shortcuts with the same keys are
+// switched off in memory while Kabochon runs
 const SHORTCUT_BATCH = 12;
 
 class KeyBindings {
     private readonly actions = new Map<string, () => void>();
     private readonly activeKeys = new Set<number>();
     private readonly borrowed = new Map<string, string[]>();
-    private readonly kiriKeys = new Map<string, number[]>();
-    // actions kglobalacceld said have no keys: nothing to let go of when Kiri stops
+    private readonly kabochonKeys = new Map<string, number[]>();
+    // actions kglobalacceld said have no keys: nothing to let go of when Kabochon stops
     private readonly keyless = new Set<string>();
     private readonly priorityDelayer: Delayer;
     private destroyed = false;
@@ -211,7 +211,7 @@ class KeyBindings {
                 this.registerShortcut(shortcuts[next], shortcutKeys, () => {
                     pending--;
                     if (pending === 0) {
-                        syncTwins(this.kiriKeys, () => this.destroyed, () => {
+                        syncTwins(this.kabochonKeys, () => this.destroyed, () => {
                             this.takePriority();
                             this.priorityDelayer.run();
                         });
@@ -230,7 +230,7 @@ class KeyBindings {
         const defaultKeys = withoutReserved(parseKeys(shortcut.defaultKeys));
         KGlobalAccel.call("doRegister", ["as"], [actionId]);
         KGlobalAccel.call("setShortcut", ["as", "ai", "u"], [actionId, defaultKeys, KGlobalAccel.isDefault]);
-        // keys typed in Kiri's settings replace the stored ones (NoAutoloading); otherwise stored keys are kept (autoloading)
+        // keys typed in Kabochon's settings replace the stored ones (NoAutoloading); otherwise stored keys are kept (autoloading)
         const userKeys = withoutReserved(parseKeys(shortcutKeys[shortcut.name] ?? []));
         const unbound = shortcutKeys[shortcut.name]?.length === 0;
         const flags = userKeys.length > 0 || unbound ? KGlobalAccel.setPresent | KGlobalAccel.noAutoloading : KGlobalAccel.setPresent;
@@ -260,7 +260,7 @@ class KeyBindings {
             if (storedKeys !== undefined && keys.length === 0) {
                 this.keyless.add(shortcut.name);
             }
-            this.kiriKeys.set(shortcut.name, keys);
+            this.kabochonKeys.set(shortcut.name, keys);
             registered();
         });
     }
@@ -283,7 +283,7 @@ class KeyBindings {
                 log("shortcut", name, "release");
             }
         };
-        // keys set from outside (the Shortcuts settings): what Kiri knew of that action's keys is no longer true
+        // keys set from outside (the Shortcuts settings): what Kabochon knew of that action's keys is no longer true
         kglobalaccel.onChanged = (component: string, name: string) => {
             if (component === KGlobalAccel.component) {
                 this.keyless.delete(name);
@@ -335,7 +335,7 @@ class KeyBindings {
         kglobalaccel.onReleased = null;
         kglobalaccel.onChanged = null;
         // kglobalacceld runs inside KWin and every call holds KWin's main thread for a moment (~1 ms, more after many
-        // starts): only the actions that hold keys, or whose keys are not known, let them go. Most of Kiri's ~360
+        // starts): only the actions that hold keys, or whose keys are not known, let them go. Most of Kabochon's ~360
         // actions have none, and a switch to Plasma mode waits for this
         for (const name of this.actions.keys()) {
             if (!this.keyless.has(name)) {
@@ -366,7 +366,7 @@ function parseKeys(keySequences: string[]) {
 }
 
 
-// Plasma-mode twins: KWin's own action for what a Kiri action does gets the same keys, so they work after `kiri-mode plasma`
+// Plasma-mode twins: KWin's own action for what a Kabochon action does gets the same keys, so they work after `kabochon-mode plasma`
 const KWIN_TWINS: Record<string, string> = {
     "grid-scroll-focused": "Window Move Center",
     "window-close": "Window Close",
@@ -377,12 +377,12 @@ const KWIN_TWINS: Record<string, string> = {
     "overview": "Overview",
 };
 
-function twinOf(kiriName: string): string|undefined {
-    const desktop = /^desktop-(\d+)$/.exec(kiriName);
-    return desktop !== null ? "Switch to Desktop " + desktop[1] : KWIN_TWINS[kiriName];
+function twinOf(kabochonName: string): string|undefined {
+    const desktop = /^desktop-(\d+)$/.exec(kabochonName);
+    return desktop !== null ? "Switch to Desktop " + desktop[1] : KWIN_TWINS[kabochonName];
 }
 
-// what Kiri gave to KWin's actions, kept in ~/.config/kiri-twins.conf: "action name~key.key|action name~key" (Qt key codes)
+// what Kabochon gave to KWin's actions, kept in ~/.config/kabochon-twins.conf: "action name~key.key|action name~key" (Qt key codes)
 function readTwinRecord(): Map<string, number[]> {
     const record = new Map<string, number[]>();
     for (const entry of String(twinStore.given ?? "").split("|")) {
@@ -418,15 +418,15 @@ function sameKeys(a: number[], b: number[]) {
 }
 
 // gives the twins their keys; keys that another action uses are never taken
-function syncTwins(kiriKeys: Map<string, number[]>, isDestroyed: () => boolean, done: () => void) {
+function syncTwins(kabochonKeys: Map<string, number[]>, isDestroyed: () => boolean, done: () => void) {
     kglobalshortcutsrc.sync();
     kglobalaccel.call("/component/kwin", KGlobalAccel.componentIface, "shortcutNames", [], [], (names: string[]|undefined) => {
         const existing = new Set(names ?? []);
         const pairs: [string, string][] = [];
-        for (const [kiriName] of kiriKeys) {
-            const twin = twinOf(kiriName);
+        for (const [kabochonName] of kabochonKeys) {
+            const twin = twinOf(kabochonName);
             if (twin !== undefined && existing.has(twin)) {
-                pairs.push([kiriName, twin]);
+                pairs.push([kabochonName, twin]);
             }
         }
         const record = readTwinRecord();
@@ -438,7 +438,7 @@ function syncTwins(kiriKeys: Map<string, number[]>, isDestroyed: () => boolean, 
                 done();
                 return;
             }
-            syncTwin(pairs[i][1], plainKeys(kiriKeys.get(pairs[i][0])), record, () => next(i + 1));
+            syncTwin(pairs[i][1], plainKeys(kabochonKeys.get(pairs[i][0])), record, () => next(i + 1));
         };
         next(0);
     });
@@ -514,7 +514,7 @@ function removeOldShortcuts() {
     }
     kglobalaccel.call("/component/kwin", KGlobalAccel.componentIface, "shortcutNames", [], [], (names: string[]|undefined) => {
         for (const name of names ?? []) {
-            if (name.startsWith("kiri-")) {
+            if (name.startsWith("kabochon-")) {
                 KGlobalAccel.call("unregister", ["s", "s"], ["kwin", name]);
             }
         }

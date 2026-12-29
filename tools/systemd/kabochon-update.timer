@@ -1,5 +1,5 @@
 [Unit]
-Description=Daily check for a new Kiri release
+Description=Daily check for a new Kabochon release
 
 [Timer]
 OnCalendar=daily

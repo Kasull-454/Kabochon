@@ -1,4 +1,4 @@
-# programs.kiri.enable = true; adds Kiri to environment.systemPackages, built with this system's nixpkgs (its KWin)
+# programs.kabochon.enable = true; adds Kabochon to environment.systemPackages, built with this system's nixpkgs (its KWin)
 {
   config,
   lib,
@@ -7,16 +7,16 @@
 }:
 
 let
-  cfg = config.programs.kiri;
+  cfg = config.programs.kabochon;
 in
 {
-  options.programs.kiri = {
-    enable = lib.mkEnableOption "Kiri, niri's scrolling tiling for KDE Plasma 6";
+  options.programs.kabochon = {
+    enable = lib.mkEnableOption "Kabochon, niri's scrolling tiling for KDE Plasma 6";
     package = lib.mkOption {
       type = lib.types.package;
       default = pkgs.callPackage ./package.nix { };
       defaultText = lib.literalExpression "pkgs.callPackage ./package.nix { }";
-      description = "The Kiri package; the default is built against this system's KWin.";
+      description = "The Kabochon package; the default is built against this system's KWin.";
     };
   };
 

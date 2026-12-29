@@ -1,6 +1,6 @@
-// Unit test of effect-cpp/common/KiriColor.h: CSS colours, colour scheme roles with and without alpha, scheme changes.
+// Unit test of effect-cpp/common/KabochonColor.h: CSS colours, colour scheme roles with and without alpha, scheme changes.
 // Build and run: tools/test-color.sh
-#include "KiriColor.h"
+#include "KabochonColor.h"
 
 #include <QGuiApplication>
 #include <QTemporaryDir>
@@ -16,13 +16,13 @@ static void check(bool ok, const char *what)
 static bool is(const QString &text, const QColor &expected)
 {
     QColor c;
-    return KiriColor::parse(text, c) && c.rgba() == expected.rgba();
+    return KabochonColor::parse(text, c) && c.rgba() == expected.rgba();
 }
 
 static bool rejected(const QString &text)
 {
     QColor c(Qt::red);
-    return !KiriColor::parse(text, c) && c == QColor(Qt::red);
+    return !KabochonColor::parse(text, c) && c == QColor(Qt::red);
 }
 
 static KSharedConfigPtr scheme(const QString &path, const QString &text, const QString &accent)
@@ -45,8 +45,8 @@ int main(int argc, char **argv)
     QTemporaryDir dir;
     const QString path = dir.filePath(QStringLiteral("kdeglobals"));
 
-    check(KiriColor::reload(scheme(path, QStringLiteral("252,252,252"), QStringLiteral("233,61,88"))), "first load changes the palette");
-    check(!KiriColor::reload(KSharedConfig::openConfig(path, KConfig::SimpleConfig)), "the same scheme again changes nothing");
+    check(KabochonColor::reload(scheme(path, QStringLiteral("252,252,252"), QStringLiteral("233,61,88"))), "first load changes the palette");
+    check(!KabochonColor::reload(KSharedConfig::openConfig(path, KConfig::SimpleConfig)), "the same scheme again changes nothing");
 
     // CSS colours, as niri writes them
     check(is(QStringLiteral("#7fc8ff"), QColor(0x7f, 0xc8, 0xff)), "#rrggbb");
@@ -76,14 +76,14 @@ int main(int argc, char **argv)
     check(rejected(QStringLiteral("#12345")), "five hex digits are no colour");
 
     // a gradient's colours can be roles too
-    const auto parts = KiriColor::gradientParts(QStringLiteral("from=text 20% to=accent angle=45 in=oklch"));
+    const auto parts = KabochonColor::gradientParts(QStringLiteral("from=text 20% to=accent angle=45 in=oklch"));
     check(parts.size() == 4 && parts[0].second == QStringLiteral("text 20%") && parts[1].second == QStringLiteral("accent")
               && parts[2].second == QStringLiteral("45") && parts[3].second == QStringLiteral("oklch"),
           "gradient parts keep a role with its alpha");
     check(is(parts[0].second, QColor(252, 252, 252, 51)), "a gradient's role parses");
 
     // a light/dark switch or a new accent: the roles follow
-    check(KiriColor::reload(scheme(path, QStringLiteral("35,38,41"), QStringLiteral("146,110,228"))), "a new scheme changes the palette");
+    check(KabochonColor::reload(scheme(path, QStringLiteral("35,38,41"), QStringLiteral("146,110,228"))), "a new scheme changes the palette");
     check(is(QStringLiteral("text"), QColor(35, 38, 41)), "text follows the scheme");
     check(is(QStringLiteral("accent 50%"), QColor(146, 110, 228, 128)), "accent follows the scheme");
 

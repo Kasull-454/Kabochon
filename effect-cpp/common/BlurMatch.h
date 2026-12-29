@@ -1,5 +1,5 @@
 /*
-    Kiri: finds out whether a blur effect will blur a window. License: GPL-3.0-or-later.
+    Kabochon: finds out whether a blur effect will blur a window. License: GPL-3.0-or-later.
 
     True when the app asked for blur, or Better Blur DX is set to force blur for the window's class (the same match as its
     window_manager.cpp, read from its kwinrc group).
@@ -22,7 +22,7 @@
 #include <window.h>
 #if __has_include(<wayland/surface.h>)
 #include <wayland/surface.h>
-#define KIRI_SURFACE_BLUR 1
+#define KABOCHON_SURFACE_BLUR 1
 #endif
 
 namespace KWin
@@ -87,8 +87,8 @@ public:
         if (!stock && !better) {
             return false;
         }
-#ifdef KIRI_SURFACE_BLUR
-#ifdef KIRI_KWIN_66
+#ifdef KABOCHON_SURFACE_BLUR
+#ifdef KABOCHON_KWIN_66
         // 6.6: the surface has a blur object while the client asks for blur (an empty region means all of it)
         if (const auto *surface = w->surface(); surface && surface->blur()) {
             return true;

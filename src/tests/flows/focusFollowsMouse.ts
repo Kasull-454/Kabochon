@@ -168,7 +168,7 @@ tests.register("Focus follows mouse: max-scroll-amount stops a big scroll", 1, (
     }
 });
 
-tests.register("Focus follows mouse stops when Kiri is destroyed (the script is unloaded)", 1, () => {
+tests.register("Focus follows mouse stops when Kabochon is destroyed (the script is unloaded)", 1, () => {
     const config = getDefaultConfig();
     config.focusFollowsMouse = true;
     const { workspaceMock, world } = init(config);
@@ -177,18 +177,18 @@ tests.register("Focus follows mouse stops when Kiri is destroyed (the script is 
     const originalQmlBase = qmlBase;
     qmlBase = { queryPointerButtons: (callback: (buttons: number) => void) => callback(0) } as any;
     try {
-        const kiri = new Kiri(config, world);
+        const kabochon = new Kabochon(config, world);
         workspaceMock.activeWindow = client1;
         const f2 = client2.frameGeometry.clone();
         ffmTestHover(workspaceMock, f2.x + 50, f2.y + 50);
-        Assert.assert(workspaceMock.activeWindow === client2, { message: "hover focuses while Kiri runs" });
+        Assert.assert(workspaceMock.activeWindow === client2, { message: "hover focuses while Kabochon runs" });
 
-        kiri.destroy();
+        kabochon.destroy();
         workspaceMock.activeWindow = client1;
         const f1 = client1.getActualFrameGeometry();
         ffmTestHover(workspaceMock, f1.x + 50, f1.y + 50);
         ffmTestHover(workspaceMock, f2.x + 50, f2.y + 50);
-        Assert.assert(workspaceMock.activeWindow === client1, { message: "hover does not focus after Kiri is gone" });
+        Assert.assert(workspaceMock.activeWindow === client1, { message: "hover does not focus after Kabochon is gone" });
     } finally {
         qmlBase = originalQmlBase;
     }
@@ -432,14 +432,14 @@ tests.register("Focus follows mouse: a mostly visible window is focused without 
     const originalQmlBase = qmlBase;
     qmlBase = { queryPointerButtons: (callback: (buttons: number) => void) => callback(0) } as any;
     try {
-        const kiri = new Kiri(config, world);
+        const kabochon = new Kabochon(config, world);
         workspaceMock.activeWindow = client1;
         const before = client2.frameGeometry.clone();
         ffmTestHover(workspaceMock, before.x + 50, before.y + 50);
         Assert.assert(workspaceMock.activeWindow === client2, { message: "the window is focused" });
         const after = client2.getActualFrameGeometry();
         Assert.assert(Math.abs(after.x - before.x) < 1, { message: "the view did not move" });
-        kiri.destroy();
+        kabochon.destroy();
     } finally {
         qmlBase = originalQmlBase;
     }
@@ -454,13 +454,13 @@ tests.register("Focus follows mouse scrolls a half visible window into view when
     const originalQmlBase = qmlBase;
     qmlBase = { queryPointerButtons: (callback: (buttons: number) => void) => callback(0) } as any;
     try {
-        const kiri = new Kiri(config, world);
+        const kabochon = new Kabochon(config, world);
         workspaceMock.activeWindow = client1;
         const before = client2.frameGeometry.clone();
         ffmTestHover(workspaceMock, before.x + 50, before.y + 50);
         Assert.assert(workspaceMock.activeWindow === client2, { message: "the window is focused" });
         Assert.assert(client2.getActualFrameGeometry().x < before.x, { message: "the view scrolled" });
-        kiri.destroy();
+        kabochon.destroy();
     } finally {
         qmlBase = originalQmlBase;
     }

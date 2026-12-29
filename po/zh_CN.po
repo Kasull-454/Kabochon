@@ -1,10 +1,10 @@
-# Simplified Chinese (zh_CN) translation for Kiri.
-# This file is distributed under the same license as the kiri package.
+# Simplified Chinese (zh_CN) translation for Kabochon.
+# This file is distributed under the same license as the kabochon package.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: kiri 1.5\n"
-"Report-Msgid-Bugs-To: https://github.com/SeniorMatt/kiri/issues\n"
+"Project-Id-Version: kabochon 1.5\n"
+"Report-Msgid-Bugs-To: https://github.com/Kasull-454/Kabochon/issues\n"
 "PO-Revision-Date: 2026-12-13 16:50+0800\n"
 "Last-Translator: C-Fuego <C-Fuego@users.noreply.github.com>\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -19,13 +19,13 @@ msgstr ""
 msgid "Remove"
 msgstr "移除"
 
-#: KiriConfig.cpp:444 effect-cpp/config/KiriConfig.cpp:410
+#: KabochonConfig.cpp:444 effect-cpp/config/KabochonConfig.cpp:410
 msgid "Error loading the settings page: %1"
 msgstr "加载设置页面出错: %1"
 
 #: PointerBindEditor.h:368 effect-cpp/config/GestureEditor.h:325
-msgid "This row could not be written as a valid line (%1), so Kiri ignores it."
-msgstr "这一行无法写成有效内容（%1），因此 Kiri 会忽略它。"
+msgid "This row could not be written as a valid line (%1), so Kabochon ignores it."
+msgstr "这一行无法写成有效内容（%1），因此 Kabochon 会忽略它。"
 
 #: PointerBindEditor.h:400 effect-cpp/config/AnimationEditor.h:517
 msgid " ms"
@@ -216,8 +216,8 @@ msgid "kept: %1 = %2"
 msgstr "保留: %1 = %2"
 
 #: effect-cpp/config/JsonEditCommon.h:393
-msgid "Kiri does not edit this value here; it stays as it is"
-msgstr "Kiri 不会在此编辑此值；它会按原样保留。"
+msgid "Kabochon does not edit this value here; it stays as it is"
+msgstr "Kabochon 不会在此编辑此值；它会按原样保留。"
 
 #: effect-cpp/config/JsonEditCommon.h:476
 msgid "no"
@@ -255,119 +255,119 @@ msgstr "重新开始（会清除它）"
 msgid "kept: "
 msgstr "保留: "
 
-#: effect-cpp/config/KiriConfig.cpp:386
-msgid "Could not locate the Kiri package"
-msgstr "无法找到 Kiri 软件包"
+#: effect-cpp/config/KabochonConfig.cpp:386
+msgid "Could not locate the Kabochon package"
+msgstr "无法找到 Kabochon 软件包"
 
-#: effect-cpp/config/KiriConfig.cpp:393
+#: effect-cpp/config/KabochonConfig.cpp:393
 msgid ""
 "Could not read %1\n"
 "\n"
-"This happens when Kiri is installed from the source code instead of a release.\n"
-"Install kiri_<version>.tar.gz from https://github.com/SeniorMatt/kiri/releases with ./install.sh."
+"This happens when Kabochon is installed from the source code instead of a release.\n"
+"Install kabochon_<version>.tar.gz from https://github.com/Kasull-454/Kabochon/releases with ./install.sh."
 msgstr ""
 "无法读取 %1\n"
 "\n"
-"当 Kiri 从源码而非发布版安装时会出现这种情况。\n"
-"请用 ./install.sh 安装来自 https://github.com/SeniorMatt/kiri/releases 的 kiri_<version>.tar.gz。"
+"当 Kabochon 从源码而非发布版安装时会出现这种情况。\n"
+"请用 ./install.sh 安装来自 https://github.com/Kasull-454/Kabochon/releases 的 kabochon_<version>.tar.gz。"
 
-#: effect-cpp/config/KiriConfig.cpp:938
+#: effect-cpp/config/KabochonConfig.cpp:938
 msgid "No shortcut matches"
 msgstr "没有匹配的快捷键"
 
-#: effect-cpp/config/KiriConfig.cpp:940
+#: effect-cpp/config/KabochonConfig.cpp:940
 msgid "%1 more matches, type more to narrow them down"
 msgstr "还有 %1 个匹配，输入更多内容以缩小范围"
 
-#: effect-cpp/config/KiriConfig.cpp:1123
+#: effect-cpp/config/KabochonConfig.cpp:1123
 msgid "Programs with a shortcut in System Settings. The hotkey overlay lists the ones with a Meta key as \"Spawn <name>\"; tick or untick one to change that."
 msgstr "在系统设置中设有快捷键的程序。快捷键浮层会把带 Meta 键的项列为 \"Spawn <name>\"；勾选或取消勾选某项即可改变这一点。"
 
-#: effect-cpp/config/KiriConfig.cpp:1128
+#: effect-cpp/config/KabochonConfig.cpp:1128
 msgid "Program"
 msgstr "程序"
 
-#: effect-cpp/config/KiriConfig.cpp:1153
+#: effect-cpp/config/KabochonConfig.cpp:1153
 msgid "Programs"
 msgstr "程序"
 
-#: effect-cpp/config/KiriConfig.cpp:1223
+#: effect-cpp/config/KabochonConfig.cpp:1223
 msgid "Windows of these classes are never tiled."
 msgstr "这些类的窗口永不平铺。"
 
-#: effect-cpp/config/KiriConfig.cpp:1226
+#: effect-cpp/config/KabochonConfig.cpp:1226
 msgid "Windows of these classes are always tiled."
 msgstr "这些类的窗口始终平铺。"
 
-#: effect-cpp/config/KiriConfig.cpp:1230
+#: effect-cpp/config/KabochonConfig.cpp:1230
 msgid "Desktops that always exist, at the top, in this order."
 msgstr "始终存在的桌面，位于最上方，按此顺序。"
 
-#: effect-cpp/config/KiriConfig.cpp:1233
+#: effect-cpp/config/KabochonConfig.cpp:1233
 msgid "The first name is what \"Desktop: focus named 1\" goes to, the second is for 2, and so on."
 msgstr "第一个名称对应 \"Desktop: focus named 1\"，第二个对应 2，依此类推。"
 
-#: effect-cpp/config/KiriConfig.cpp:1309
+#: effect-cpp/config/KabochonConfig.cpp:1309
 msgid "Import niri config..."
 msgstr "导入 niri 配置..."
 
-#: effect-cpp/config/KiriConfig.cpp:1310
-msgid "Convert a niri config.kdl into this dialog's settings, shortcuts and window rules, once. Nothing is saved until you press Apply. Things Kiri has no use for are listed afterwards."
-msgstr "将 niri 的 config.kdl 一次性转换为本对话框的设置、快捷键和窗口规则。在你按下“应用”之前不会保存任何内容。Kiri 用不到的内容会在之后列出。"
+#: effect-cpp/config/KabochonConfig.cpp:1310
+msgid "Convert a niri config.kdl into this dialog's settings, shortcuts and window rules, once. Nothing is saved until you press Apply. Things Kabochon has no use for are listed afterwards."
+msgstr "将 niri 的 config.kdl 一次性转换为本对话框的设置、快捷键和窗口规则。在你按下“应用”之前不会保存任何内容。Kabochon 用不到的内容会在之后列出。"
 
-#: effect-cpp/config/KiriConfig.cpp:1345
-msgid "The converter niri2kiri was not found. It is installed by Kiri's install.sh (as ~/.local/bin/niri2kiri); run ./install.sh again from the release, or copy tools/niri2kiri.py to ~/.local/bin/niri2kiri."
-msgstr "未找到转换器 niri2kiri。它由 Kiri 的 install.sh 安装（位于 ~/.local/bin/niri2kiri）；请从发布版重新运行 ./install.sh，或将 tools/niri2kiri.py 复制到 ~/.local/bin/niri2kiri。"
+#: effect-cpp/config/KabochonConfig.cpp:1345
+msgid "The converter niri2kabochon was not found. It is installed by Kabochon's install.sh (as ~/.local/bin/niri2kabochon); run ./install.sh again from the release, or copy tools/niri2kabochon.py to ~/.local/bin/niri2kabochon."
+msgstr "未找到转换器 niri2kabochon。它由 Kabochon 的 install.sh 安装（位于 ~/.local/bin/niri2kabochon）；请从发布版重新运行 ./install.sh，或将 tools/niri2kabochon.py 复制到 ~/.local/bin/niri2kabochon。"
 
-#: effect-cpp/config/KiriConfig.cpp:1353
+#: effect-cpp/config/KabochonConfig.cpp:1353
 msgid "Import the config pasted in the box below (Yes), or choose a file (No)?"
 msgstr "导入粘贴在下方框中的配置（是），还是选择文件（否）？"
 
-#: effect-cpp/config/KiriConfig.cpp:1362
+#: effect-cpp/config/KabochonConfig.cpp:1362
 msgid "Choose a niri config"
 msgstr "选择 niri 配置"
 
-#: effect-cpp/config/KiriConfig.cpp:1363
+#: effect-cpp/config/KabochonConfig.cpp:1363
 msgid "niri config (*.kdl);;All files (*)"
 msgstr "niri 配置 (*.kdl);;所有文件 (*)"
 
-#: effect-cpp/config/KiriConfig.cpp:1371
+#: effect-cpp/config/KabochonConfig.cpp:1371
 msgid ""
-"niri2kiri failed:\n"
+"niri2kabochon failed:\n"
 "%1"
 msgstr ""
-"niri2kiri 失败:\n"
+"niri2kabochon 失败:\n"
 "%1"
 
-#: effect-cpp/config/KiriConfig.cpp:1377
-msgid "niri2kiri printed something unexpected (%1)."
-msgstr "niri2kiri 输出了意料之外的内容（%1）。"
+#: effect-cpp/config/KabochonConfig.cpp:1377
+msgid "niri2kabochon printed something unexpected (%1)."
+msgstr "niri2kabochon 输出了意料之外的内容（%1）。"
 
-#: effect-cpp/config/KiriConfig.cpp:1454
+#: effect-cpp/config/KabochonConfig.cpp:1454
 msgid "Filled in %1 settings and %2 shortcut keys in this dialog (%3 of them already had that value). Press Apply to save them."
 msgstr "已在此对话框中填入 %1 项设置和 %2 个快捷键（其中 %3 项已有该值）。按下“应用”以保存。"
 
-#: effect-cpp/config/KiriConfig.cpp:1457
+#: effect-cpp/config/KabochonConfig.cpp:1457
 msgid ""
 "\n"
 "\n"
-"%1 binds that start programs were not imported. To turn them into Plasma shortcuts, run: niri2kiri --apply <your config.kdl>"
+"%1 binds that start programs were not imported. To turn them into Plasma shortcuts, run: niri2kabochon --apply <your config.kdl>"
 msgstr ""
 "\n"
 "\n"
-"%1 个用于启动程序的绑定未被导入。要将其转换为 Plasma 快捷键，请运行: niri2kiri --apply <your config.kdl>"
+"%1 个用于启动程序的绑定未被导入。要将其转换为 Plasma 快捷键，请运行: niri2kabochon --apply <your config.kdl>"
 
-#: effect-cpp/config/KiriConfig.cpp:1459
+#: effect-cpp/config/KabochonConfig.cpp:1459
 msgid ""
 "\n"
 "\n"
-"Skipped: %1 things Kiri has no use for (details below)."
+"Skipped: %1 things Kabochon has no use for (details below)."
 msgstr ""
 "\n"
 "\n"
-"已跳过: %1 项 Kiri 用不到的内容（详情见下文）。"
+"已跳过: %1 项 Kabochon 用不到的内容（详情见下文）。"
 
-#: effect-cpp/config/KiriConfig.cpp:1460
+#: effect-cpp/config/KabochonConfig.cpp:1460
 msgid ""
 "\n"
 "\n"
@@ -377,39 +377,39 @@ msgstr ""
 "\n"
 "“使用此 niri 配置”已关闭，因此粘贴的文本不再覆盖你的设置。"
 
-#: effect-cpp/config/KiriConfig.cpp:1464
+#: effect-cpp/config/KabochonConfig.cpp:1464
 msgid "%1: no setting on this page"
 msgstr "%1: 此页面上没有设置"
 
-#: effect-cpp/config/KiriConfig.cpp:1488
+#: effect-cpp/config/KabochonConfig.cpp:1488
 msgid "focus=false only for numbers up to %1"
 msgstr "focus=false 仅适用于不超过 %1 的数字"
 
-#: effect-cpp/config/KiriConfig.cpp:1492
+#: effect-cpp/config/KabochonConfig.cpp:1492
 msgid "more than %1 different sizes"
 msgstr "超过 %1 种不同尺寸"
 
-#: effect-cpp/config/KiriConfig.cpp:1622
+#: effect-cpp/config/KabochonConfig.cpp:1622
 msgid "The key System Settings has for this action"
 msgstr "系统设置为此操作分配的按键"
 
-#: effect-cpp/config/KiriConfig.cpp:1732
+#: effect-cpp/config/KabochonConfig.cpp:1732
 msgid "%1 is also %2"
 msgstr "%1 同时也是 %2"
 
-#: effect-cpp/config/KiriConfig.cpp:1748
+#: effect-cpp/config/KabochonConfig.cpp:1748
 msgid "Both actions use this key; only one of them gets it. Change one of them in System Settings > Shortcuts."
 msgstr "两个操作都使用此按键；只有其中一个会获得它。请在 系统设置 > 快捷键 中更改其中一个。"
 
-#: effect-cpp/config/KiriConfig.cpp:1840
+#: effect-cpp/config/KabochonConfig.cpp:1840
 msgid "Reset page"
 msgstr "重置页面"
 
-#: effect-cpp/config/KiriConfig.cpp:1841
+#: effect-cpp/config/KabochonConfig.cpp:1841
 msgid "Reset every setting on this page to its default"
 msgstr "将此页面上的每个设置重置为默认值"
 
-#: effect-cpp/config/KiriConfig.cpp:1867
+#: effect-cpp/config/KabochonConfig.cpp:1867
 msgid "Reset to default"
 msgstr "重置为默认值"
 
@@ -694,8 +694,8 @@ msgid "Window class (regex)"
 msgstr "窗口类（正则）"
 
 #: effect-cpp/config/WindowRulesEditor.h:19
-msgid "Kiri's own regex for the whole caption"
-msgstr "Kiri 自身用于匹配整个标题的正则"
+msgid "Kabochon's own regex for the whole caption"
+msgstr "Kabochon 自身用于匹配整个标题的正则"
 
 #: effect-cpp/config/WindowRulesEditor.h:19
 msgid "Window title, whole (regex)"
@@ -746,8 +746,8 @@ msgid "Is a screen cast target"
 msgstr "是否为屏幕投射目标"
 
 #: effect-cpp/config/WindowRulesEditor.h:28
-msgid "Only within the first 60 seconds after Kiri starts"
-msgstr "仅在 Kiri 启动后的前 60 秒内"
+msgid "Only within the first 60 seconds after Kabochon starts"
+msgstr "仅在 Kabochon 启动后的前 60 秒内"
 
 #: effect-cpp/config/WindowRulesEditor.h:28
 msgid "Opened at startup"
@@ -945,10 +945,10 @@ msgstr "没有匹配的快捷键"
 msgid "No hotkeys"
 msgstr "没有快捷键"
 
-#. i18n: the title of the popup in the KDE Store version of Kiri
+#. i18n: the title of the popup in the KDE Store version of Kabochon
 #: package/contents/ui/LightInstall.qml:151
-msgid "This is the light version of Kiri"
-msgstr "这是 Kiri 的轻量版"
+msgid "This is the light version of Kabochon"
+msgstr "这是 Kabochon 的轻量版"
 
 #. i18n: the popup of the KDE Store version; the full version has these effects, built for the user's KWin
 #: package/contents/ui/LightInstall.qml:160
@@ -957,8 +957,8 @@ msgstr "它没有概览、没有触摸板手势，也没有窗口装饰（焦点
 
 #. i18n: the popup of the KDE Store version; %1 is a version number such as 1.3. A terminal opens, so the user sees every step
 #: package/contents/ui/LightInstall.qml:168
-msgid "A terminal opens that downloads Kiri %1 from GitHub, checks it and runs its installer."
-msgstr "会打开一个终端，从 GitHub 下载 Kiri %1，对其进行校验并运行其安装程序。"
+msgid "A terminal opens that downloads Kabochon %1 from GitHub, checks it and runs its installer."
+msgstr "会打开一个终端，从 GitHub 下载 Kabochon %1，对其进行校验并运行其安装程序。"
 
 #. i18n: a button of the popup of the KDE Store version: install the full version now
 #: package/contents/ui/LightInstall.qml:177
@@ -1432,8 +1432,8 @@ msgid "Empty uses the focus ring colors"
 msgstr "空值时使用焦点环颜色"
 
 #: package/contents/ui/config.ui
-msgid "Enjoying Kiri? <a href=\"https://ko-fi.com/seniormatthew\">Support it on Ko-fi</a> &lt;3"
-msgstr "喜欢 Kiri 吗？<a href=\"https://ko-fi.com/seniormatthew\">在 Ko-fi 上支持它</a> &lt;3"
+msgid "Enjoying Kabochon? <a href=\"https://ko-fi.com/seniormatthew\">Support it on Ko-fi</a> &lt;3"
+msgstr "喜欢 Kabochon 吗？<a href=\"https://ko-fi.com/seniormatthew\">在 Ko-fi 上支持它</a> &lt;3"
 
 #: package/contents/ui/config.ui
 msgid "Equalize visible columns"
@@ -1826,16 +1826,16 @@ msgid "Key step"
 msgstr "按键步进"
 
 #: package/contents/ui/config.ui
-msgid "Keys set here override Shortcuts > Kiri in System Settings. An empty row uses the keys System Settings has for it (shown in grey)."
-msgstr "此处设置的按键会覆盖系统设置中“快捷键 > Kiri”的设置。空行使用系统设置中为其配置的按键（以灰色显示）。"
+msgid "Keys set here override Shortcuts > Kabochon in System Settings. An empty row uses the keys System Settings has for it (shown in grey)."
+msgstr "此处设置的按键会覆盖系统设置中“快捷键 > Kabochon”的设置。空行使用系统设置中为其配置的按键（以灰色显示）。"
 
 #: package/contents/ui/config.ui
-msgid "Kiri"
-msgstr "Kiri"
+msgid "Kabochon"
+msgstr "Kabochon"
 
 #: package/contents/ui/config.ui
-msgid "Kiri applies the pasted config on top of the other tabs."
-msgstr "Kiri 会将粘贴的配置应用在其他标签页之上。"
+msgid "Kabochon applies the pasted config on top of the other tabs."
+msgstr "Kabochon 会将粘贴的配置应用在其他标签页之上。"
 
 #: package/contents/ui/config.ui
 msgid "Last column"
@@ -1906,16 +1906,16 @@ msgid "Like niri's hotkey-overlay hide-not-bound: actions without a key are left
 msgstr "类似 niri 的 hotkey-overlay hide-not-bound: 未设置按键的操作不会出现在快捷键浮层中，而不是显示 \"未绑定\""
 
 #: package/contents/ui/config.ui
-msgid "Like niri's hotkey-overlay skip-at-startup: on, the list of important hotkeys (Meta+Shift+/) shows only once, at Kiri's first start; off, it shows every time Kiri starts. The overlay's \"Show at startup\" box changes this too"
-msgstr "类似 niri 的 hotkey-overlay skip-at-startup: 开启时，重要快捷键列表（Meta+Shift+/）只在 Kiri 首次启动时显示一次；关闭时，每次 Kiri 启动都会显示。浮层的 \"启动时显示\" 复选框也会改变此行为"
+msgid "Like niri's hotkey-overlay skip-at-startup: on, the list of important hotkeys (Meta+Shift+/) shows only once, at Kabochon's first start; off, it shows every time Kabochon starts. The overlay's \"Show at startup\" box changes this too"
+msgstr "类似 niri 的 hotkey-overlay skip-at-startup: 开启时，重要快捷键列表（Meta+Shift+/）只在 Kabochon 首次启动时显示一次；关闭时，每次 Kabochon 启动都会显示。浮层的 \"启动时显示\" 复选框也会改变此行为"
 
 #: package/contents/ui/config.ui
 msgid "Like niri's max-scroll-amount: do not focus a window that needs more scrolling than this to be fully shown, in percent of the screen width"
 msgstr "类似 niri 的 max-scroll-amount: 不要聚焦需要滚动超过此值才能完整显示的窗口，以屏幕宽度的百分比表示"
 
 #: package/contents/ui/config.ui
-msgid "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kiri's corners and ring look the same on every window. Needs the Kiri decorations effect; a window rule can set it per window"
-msgstr "类似 niri 的 tiled-state: 告知窗口它们已被平铺，这样带有自带标题栏的应用（GTK、libadwaita）会绘制直角且无自带阴影，Kiri 的圆角和焦点环在每个窗口上也保持一致。需要 Kiri 装饰效果；窗口规则可以为每个窗口单独设置"
+msgid "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kabochon's corners and ring look the same on every window. Needs the Kabochon decorations effect; a window rule can set it per window"
+msgstr "类似 niri 的 tiled-state: 告知窗口它们已被平铺，这样带有自带标题栏的应用（GTK、libadwaita）会绘制直角且无自带阴影，Kabochon 的圆角和焦点环在每个窗口上也保持一致。需要 Kabochon 装饰效果；窗口规则可以为每个窗口单独设置"
 
 #: package/contents/ui/config.ui
 msgid "Like niri's workspaces: there is always one empty desktop at the bottom, and empty desktops are removed when you leave them. Moving a window or column down from the last desktop opens a new one"
@@ -1934,12 +1934,12 @@ msgid "Like niri: pushing the pointer into a hot corner of the screen toggles th
 msgstr "类似 niri: 将指针推入屏幕的热角可切换概览。关闭则禁用所有热角"
 
 #: package/contents/ui/config.ui
-msgid "Like niri: the window under the mouse gets the focus, except while a Plasma popup such as the launcher is open. Kiri sets KWin's focus policy to \"Click to focus\" when installing"
-msgstr "类似 niri: 鼠标下的窗口获得焦点，但当启动器等 Plasma 弹出窗口打开时除外。Kiri 在安装时会将 KWin 的焦点策略设为 \"点击聚焦\""
+msgid "Like niri: the window under the mouse gets the focus, except while a Plasma popup such as the launcher is open. Kabochon sets KWin's focus policy to \"Click to focus\" when installing"
+msgstr "类似 niri: 鼠标下的窗口获得焦点，但当启动器等 Plasma 弹出窗口打开时除外。Kabochon 在安装时会将 KWin 的焦点策略设为 \"点击聚焦\""
 
 #: package/contents/ui/config.ui
-msgid "Like niri: tiled windows lose their title bar and frame (the focus ring is the outline). They get them back when they float or Kiri stops"
-msgstr "类似 niri: 平铺窗口会失去标题栏和边框（焦点环即为轮廓）。当它们浮动或 Kiri 停止时会恢复"
+msgid "Like niri: tiled windows lose their title bar and frame (the focus ring is the outline). They get them back when they float or Kabochon stops"
+msgstr "类似 niri: 平铺窗口会失去标题栏和边框（焦点环即为轮廓）。当它们浮动或 Kabochon 停止时会恢复"
 
 #: package/contents/ui/config.ui
 msgid "Make a single column full width"
@@ -2338,8 +2338,8 @@ msgid "Paints the desktop in one color instead of the wallpaper. Empty keeps the
 msgstr "用一种颜色取代壁纸绘制桌面。留空则保留壁纸"
 
 #: package/contents/ui/config.ui
-msgid "Paste your niri config.kdl; Kiri applies it on top of the other tabs"
-msgstr "粘贴你的 niri config.kdl；Kiri 会将其叠加到其他标签页之上"
+msgid "Paste your niri config.kdl; Kabochon applies it on top of the other tabs"
+msgstr "粘贴你的 niri config.kdl；Kabochon 会将其叠加到其他标签页之上"
 
 #: package/contents/ui/config.ui
 msgid "Pin to the left edge"
@@ -2463,8 +2463,8 @@ msgid "Rounds the corners of each desktop in the overview: its wallpaper and its
 msgstr "将概览中每个桌面的角变圆: 其壁纸和阴影，以及其上的全屏窗口。以正常视图的像素为单位，因此会像窗口的角一样随缩放而缩小；0 保持直角"
 
 #: package/contents/ui/config.ui
-msgid "Rounds window corners, needs the Kiri decorations effect (0 = square, like niri's default)"
-msgstr "将窗口角变圆，需要 Kiri 装饰效果（0 = 直角，与 niri 的默认相同）"
+msgid "Rounds window corners, needs the Kabochon decorations effect (0 = square, like niri's default)"
+msgstr "将窗口角变圆，需要 Kabochon 装饰效果（0 = 直角，与 niri 的默认相同）"
 
 #: package/contents/ui/config.ui
 msgid "Rules"
@@ -3071,8 +3071,8 @@ msgid "Window classes can be regular expressions. To find a window's class, run:
 msgstr "窗口类可以是正则表达式。要查看某个窗口的类名，请运行: qdbus6 org.kde.KWin /KWin org.kde.KWin.queryWindowInfo，然后点击该窗口。"
 
 #: package/contents/ui/config.ui
-msgid "Window classes that are always tiled, even if Kiri would float them. One per line"
-msgstr "始终平铺的窗口类，即使 Kiri 会让其浮动也是如此。每行一个"
+msgid "Window classes that are always tiled, even if Kabochon would float them. One per line"
+msgstr "始终平铺的窗口类，即使 Kabochon 会让其浮动也是如此。每行一个"
 
 #: package/contents/ui/config.ui
 msgid "Window classes that are never tiled. One per line, regular expressions are allowed"
@@ -3261,12 +3261,12 @@ msgid "same as color"
 msgstr "与颜色相同"
 
 #: package/contents/ui/config.ui
-msgid "the \"Heights to set\" list in Kiri's Layout settings"
-msgstr "Kiri 布局设置中的“要设置的高度”列表"
+msgid "the \"Heights to set\" list in Kabochon's Layout settings"
+msgstr "Kabochon 布局设置中的“要设置的高度”列表"
 
 #: package/contents/ui/config.ui
-msgid "the \"Widths to set\" list in Kiri's Layout settings"
-msgstr "Kiri 布局设置中的“要设置的宽度”列表"
+msgid "the \"Widths to set\" list in Kabochon's Layout settings"
+msgstr "Kabochon 布局设置中的“要设置的宽度”列表"
 
 #: package/contents/ui/config.ui
 msgid "wallpaper"
@@ -3276,20 +3276,20 @@ msgstr "壁纸"
 msgid "window's own width"
 msgstr "窗口自身宽度"
 
-#. i18n: a notification; the name in the text is the setting of the same name in Kiri's settings, translate it the same way
+#. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
 #: package/contents/ui/main.qml:1198
-msgid "Your Tiled Desktops regex is malformed, please review your Kiri configuration"
-msgstr "你的平铺桌面正则表达式格式有误，请检查你的 Kiri 配置"
+msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
+msgstr "你的平铺桌面正则表达式格式有误，请检查你的 Kabochon 配置"
 
-#. i18n: a notification; the name in the text is the setting of the same name in Kiri's settings, translate it the same way
+#. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
 #: package/contents/ui/main.qml:1209
-msgid "Your Window Rules JSON is malformed, please review your Kiri configuration"
-msgstr "你的窗口规则 JSON 格式有误，请检查你的 Kiri 配置"
+msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
+msgstr "你的窗口规则 JSON 格式有误，请检查你的 Kabochon 配置"
 
-#. i18n: a notification; the name in the text is the setting of the same name in Kiri's settings, translate it the same way
+#. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
 #: package/contents/ui/main.qml:1220
-msgid "Your preset widths are malformed, please review your Kiri configuration"
-msgstr "你的预设宽度格式有误，请检查你的 Kiri 配置"
+msgid "Your preset widths are malformed, please review your Kabochon configuration"
+msgstr "你的预设宽度格式有误，请检查你的 Kabochon 配置"
 
 #: src/lib/hotkeyOverlay/hotkeyOverlay.ts:25
 msgid "Show Important Hotkeys"
@@ -3369,36 +3369,36 @@ msgid "Window: toggle floating"
 msgstr "窗口: 切换浮动"
 
 #: src/lib/keyBindings/definition.ts:13
-msgid "Kiri internal: insert hint of a gesture (consume left, don't bind)"
-msgstr "Kiri 内部: 插入手势提示（向左消耗，不绑定）"
+msgid "Kabochon internal: insert hint of a gesture (consume left, don't bind)"
+msgstr "Kabochon 内部: 插入手势提示（向左消耗，不绑定）"
 
 #: src/lib/keyBindings/definition.ts:18
-msgid "Kiri internal: insert hint of a gesture (consume right, don't bind)"
-msgstr "Kiri 内部: 插入手势提示（向右消耗，不绑定）"
+msgid "Kabochon internal: insert hint of a gesture (consume right, don't bind)"
+msgstr "Kabochon 内部: 插入手势提示（向右消耗，不绑定）"
 
 #: src/lib/keyBindings/definition.ts:23
-msgid "Kiri internal: insert hint of a gesture (move up, don't bind)"
-msgstr "Kiri 内部: 插入手势提示（向上移动，不绑定）"
+msgid "Kabochon internal: insert hint of a gesture (move up, don't bind)"
+msgstr "Kabochon 内部: 插入手势提示（向上移动，不绑定）"
 
 #: src/lib/keyBindings/definition.ts:28
-msgid "Kiri internal: insert hint of a gesture (move down, don't bind)"
-msgstr "Kiri 内部: 插入手势提示（向下移动，不绑定）"
+msgid "Kabochon internal: insert hint of a gesture (move down, don't bind)"
+msgstr "Kabochon 内部: 插入手势提示（向下移动，不绑定）"
 
 #: src/lib/keyBindings/definition.ts:33
-msgid "Kiri internal: insert hint of a gesture (clear, don't bind)"
-msgstr "Kiri 内部: 插入手势提示（清除，不绑定）"
+msgid "Kabochon internal: insert hint of a gesture (clear, don't bind)"
+msgstr "Kabochon 内部: 插入手势提示（清除，不绑定）"
 
 #: src/lib/keyBindings/definition.ts:38
-msgid "Kiri internal: toggle floating while dragging (don't bind)"
-msgstr "Kiri 内部: 拖动时切换浮动（不绑定）"
+msgid "Kabochon internal: toggle floating while dragging (don't bind)"
+msgstr "Kabochon 内部: 拖动时切换浮动（不绑定）"
 
 #: src/lib/keyBindings/definition.ts:43
-msgid "Kiri internal: a click on an output focuses it (don't bind)"
-msgstr "Kiri 内部: 点击显示器会使其获得焦点（不绑定）"
+msgid "Kabochon internal: a click on an output focuses it (don't bind)"
+msgstr "Kabochon 内部: 点击显示器会使其获得焦点（不绑定）"
 
 #: src/lib/keyBindings/definition.ts:48
-msgid "Kiri internal: pointer drag of the view (don't bind)"
-msgstr "Kiri 内部: 指针拖动视图（不绑定）"
+msgid "Kabochon internal: pointer drag of the view (don't bind)"
+msgstr "Kabochon 内部: 指针拖动视图（不绑定）"
 
 #: src/lib/keyBindings/definition.ts:53
 msgid "Focus: switch between floating and tiled"
@@ -4017,12 +4017,12 @@ msgid "Overview: toggle"
 msgstr "概览: 切换"
 
 #: src/lib/keyBindings/definition.ts:912
-msgid "Kiri: Toggle settings"
-msgstr "Kiri: 切换设置"
+msgid "Kabochon: Toggle settings"
+msgstr "Kabochon: 切换设置"
 
 #: src/lib/keyBindings/definition.ts:918
-msgid "Kiri: Show hotkey overlay"
-msgstr "Kiri: 显示快捷键浮层"
+msgid "Kabochon: Show hotkey overlay"
+msgstr "Kabochon: 显示快捷键浮层"
 
 #: src/lib/keyBindings/definition.ts:924
 msgid "Overview: open"
@@ -4061,12 +4061,12 @@ msgid "Desktop: move window to {}"
 msgstr "桌面: 将窗口移动到 {}"
 
 #: src/lib/keyBindings/definition.ts:1043
-msgid "Width: preset {} (the \"Widths to set\" list in Kiri's Layout settings)"
-msgstr "宽度: 预设 {} (Kiri 布局设置中的 \"Widths to set\" 列表)"
+msgid "Width: preset {} (the \"Widths to set\" list in Kabochon's Layout settings)"
+msgstr "宽度: 预设 {} (Kabochon 布局设置中的 \"Widths to set\" 列表)"
 
 #: src/lib/keyBindings/definition.ts:1053
-msgid "Height: preset {} (the \"Heights to set\" list in Kiri's Layout settings)"
-msgstr "高度: 预设 {} (Kiri 布局设置中的 \"Heights to set\" 列表)"
+msgid "Height: preset {} (the \"Heights to set\" list in Kabochon's Layout settings)"
+msgstr "高度: 预设 {} (Kabochon 布局设置中的 \"Heights to set\" 列表)"
 
 #: src/lib/keyBindings/definition.ts:1063
 msgid "Move: column to position {}, keep the focus in place"
@@ -4109,318 +4109,318 @@ msgctxt "The ISO code of the language of this translation, two letters, keep it 
 msgid "en"
 msgstr "en"
 
-#: tools/kiri-mode:1096
-msgid "Kiri mode"
-msgstr "Kiri 模式"
+#: tools/kabochon-mode:1096
+msgid "Kabochon mode"
+msgstr "Kabochon 模式"
 
-#: tools/kiri-mode:1132
+#: tools/kabochon-mode:1132
 msgid "Plasma mode"
 msgstr "Plasma 模式"
 
-#: tools/kiri-update:524
+#: tools/kabochon-update:524
 msgid "Support"
 msgstr "支持"
 
-#: tools/kiri-update:526
+#: tools/kabochon-update:526
 msgid "Later"
 msgstr "稍后"
 
-#: tools/kiri-update:526
+#: tools/kabochon-update:526
 msgid "Update"
 msgstr "更新"
 
-#: tools/kiri-update:532
-msgid "Run: kiri-update install"
-msgstr "运行: kiri-update install"
+#: tools/kabochon-update:532
+msgid "Run: kabochon-update install"
+msgstr "运行: kabochon-update install"
 
-#: tools/kiri-update:593
+#: tools/kabochon-update:593
 msgid "%1. Log: %2"
 msgstr "%1. 日志: %2"
 
-#: tools/kiri-update:593
-msgid "Kiri update failed"
-msgstr "Kiri 更新失败"
+#: tools/kabochon-update:593
+msgid "Kabochon update failed"
+msgstr "Kabochon 更新失败"
 
-#: tools/kiri-update:617
-msgid "Kiri %1 needs install.sh"
-msgstr "Kiri %1 需要 install.sh"
+#: tools/kabochon-update:617
+msgid "Kabochon %1 needs install.sh"
+msgstr "Kabochon %1 需要 install.sh"
 
-#: tools/kiri-update:617
-msgid "Kiri %1 needs packages or a one-time cleanup that takes sudo. Run: cd %2 && ./install.sh"
-msgstr "Kiri %1 需要软件包或需要 sudo 的一次性清理。运行: cd %2 && ./install.sh"
+#: tools/kabochon-update:617
+msgid "Kabochon %1 needs packages or a one-time cleanup that takes sudo. Run: cd %2 && ./install.sh"
+msgstr "Kabochon %1 需要软件包或需要 sudo 的一次性清理。运行: cd %2 && ./install.sh"
 
-#: tools/kiri-update:624
-msgid "Kiri %1 is installed. Log out and in so KWin loads the new effects."
-msgstr "Kiri %1 已安装。请注销并重新登录，以便 KWin 加载新的特效。"
+#: tools/kabochon-update:624
+msgid "Kabochon %1 is installed. Log out and in so KWin loads the new effects."
+msgstr "Kabochon %1 已安装。请注销并重新登录，以便 KWin 加载新的特效。"
 
-#: tools/kiri-update:624
-msgid "Kiri updated"
-msgstr "Kiri 已更新"
+#: tools/kabochon-update:624
+msgid "Kabochon updated"
+msgstr "Kabochon 已更新"
 
-#: tools/kiri-update:643
+#: tools/kabochon-update:643
 msgid "KWin %1 needs packages that take sudo. Run: %2"
 msgstr "KWin %1 需要安装需要 sudo 的软件包。运行: %2"
 
-#: tools/kiri-update:643
-msgid "Kiri's effects need a rebuild"
-msgstr "Kiri 的特效需要重新构建"
+#: tools/kabochon-update:643
+msgid "Kabochon's effects need a rebuild"
+msgstr "Kabochon 的特效需要重新构建"
 
-#: tools/kiri-update:648
-msgid "Kiri's effects were not rebuilt"
-msgstr "Kiri 的特效未重新构建"
+#: tools/kabochon-update:648
+msgid "Kabochon's effects were not rebuilt"
+msgstr "Kabochon 的特效未重新构建"
 
-#: tools/kiri-update:648
+#: tools/kabochon-update:648
 msgid "Rebuilding for KWin %1 failed. Log: %2"
 msgstr "为 KWin %1 重新构建失败。日志: %2"
 
-#: tools/kiri-update:657
-msgid "Kiri's effects were rebuilt"
-msgstr "Kiri 的特效已重新构建"
+#: tools/kabochon-update:657
+msgid "Kabochon's effects were rebuilt"
+msgstr "Kabochon 的特效已重新构建"
 
-#: tools/kiri-update:657
-msgid "Kiri's effects were rebuilt for KWin %1, log out and in"
-msgstr "Kiri 的特效已为 KWin %1 重新构建，请注销并重新登录"
+#: tools/kabochon-update:657
+msgid "Kabochon's effects were rebuilt for KWin %1, log out and in"
+msgstr "Kabochon 的特效已为 KWin %1 重新构建，请注销并重新登录"
 
-#: tools/kiri-update:672
-msgid "Its script is gone, so Kiri's effects, commands and updater are being removed too."
-msgstr "其脚本已不存在，因此 Kiri 的特效、命令和更新器也将一并移除。"
+#: tools/kabochon-update:672
+msgid "Its script is gone, so Kabochon's effects, commands and updater are being removed too."
+msgstr "其脚本已不存在，因此 Kabochon 的特效、命令和更新器也将一并移除。"
 
-#: tools/kiri-update:672
-msgid "Kiri was removed"
-msgstr "Kiri 已被移除"
+#: tools/kabochon-update:672
+msgid "Kabochon was removed"
+msgstr "Kabochon 已被移除"
 
-#: tools/kiri-update:679
-msgid "Kiri could not be removed completely"
-msgstr "Kiri 未能完全移除"
+#: tools/kabochon-update:679
+msgid "Kabochon could not be removed completely"
+msgstr "Kabochon 未能完全移除"
 
-#: tools/kiri-update:679
+#: tools/kabochon-update:679
 msgid "Run the uninstaller yourself. Log: %1"
 msgstr "请自行运行卸载程序。日志: %1"
 
-#: tools/kiri-update:683
-msgid "Kiri was removed completely"
-msgstr "Kiri 已完全移除"
+#: tools/kabochon-update:683
+msgid "Kabochon was removed completely"
+msgstr "Kabochon 已完全移除"
 
-#: tools/kiri-update:683
-msgid "Log out and in so KWin lets go of Kiri's effects."
-msgstr "请注销并重新登录，以便 KWin 释放 Kiri 的特效。"
+#: tools/kabochon-update:683
+msgid "Log out and in so KWin lets go of Kabochon's effects."
+msgstr "请注销并重新登录，以便 KWin 释放 Kabochon 的特效。"
 
-#: tools/kiri-update:704
-msgid "If you enjoyed using Kiri, consider supporting us! <3"
-msgstr "如果你喜欢使用 Kiri，欢迎支持我们！<3"
+#: tools/kabochon-update:704
+msgid "If you enjoyed using Kabochon, consider supporting us! <3"
+msgstr "如果你喜欢使用 Kabochon，欢迎支持我们！<3"
 
-#: tools/kiri-update:733
-msgid "Kiri %1 is out"
-msgstr "Kiri %1 已发布"
+#: tools/kabochon-update:733
+msgid "Kabochon %1 is out"
+msgstr "Kabochon %1 已发布"
 
-#: tools/kiri-update:733
-msgid "You have Kiri %1. Update now?"
-msgstr "你当前使用 Kiri %1。要立即更新吗？"
+#: tools/kabochon-update:733
+msgid "You have Kabochon %1. Update now?"
+msgstr "你当前使用 Kabochon %1。要立即更新吗？"
 
-#: tools/niri2kiri.py:231
-msgid "starts a program: a Plasma command shortcut (tools/niri2kiri.py --apply makes them)"
-msgstr "启动程序: Plasma 命令快捷键 (由 tools/niri2kiri.py --apply 生成)"
+#: tools/niri2kabochon.py:231
+msgid "starts a program: a Plasma command shortcut (tools/niri2kabochon.py --apply makes them)"
+msgstr "启动程序: Plasma 命令快捷键 (由 tools/niri2kabochon.py --apply 生成)"
 
-#: tools/niri2kiri.py:232 tools/niri2kiri.py:1148
+#: tools/niri2kabochon.py:232 tools/niri2kabochon.py:1148
 msgid "screenshots are Spectacle's"
 msgstr "截图为 Spectacle 的"
 
-#: tools/niri2kiri.py:233
+#: tools/niri2kabochon.py:233
 msgid "session and hardware actions are Plasma's"
 msgstr "会话和硬件操作属于 Plasma"
 
-#: tools/niri2kiri.py:234
+#: tools/niri2kabochon.py:234
 msgid "keyboard layouts are Plasma's"
 msgstr "键盘布局属于 Plasma"
 
-#: tools/niri2kiri.py:235
+#: tools/niri2kabochon.py:235
 msgid "KWin has its own shortcut inhibit key"
 msgstr "KWin 有自己的快捷键抑制键"
 
-#: tools/niri2kiri.py:236
+#: tools/niri2kabochon.py:236
 msgid "screencast targets are Plasma's"
 msgstr "投屏目标属于 Plasma"
 
-#: tools/niri2kiri.py:237
+#: tools/niri2kabochon.py:237
 msgid "niri renderer debugging"
 msgstr "niri 渲染器调试"
 
-#: tools/niri2kiri.py:238
+#: tools/niri2kabochon.py:238
 msgid "monitors are numbered by position, not named, and workspaces are not tied to a monitor (the nearest are focus-monitor-*, move-*-to-monitor-* and screen-switch)"
 msgstr "显示器按位置编号而非命名，工作区也不绑定到某个显示器 (最接近的是 focus-monitor-*、move-*-to-monitor-* 和 screen-switch)"
 
-#: tools/niri2kiri.py:239
+#: tools/niri2kabochon.py:239
 msgid "this workspace reference is not mapped (a name with focus=false, or more than 12 names)"
 msgstr "此工作区引用未映射 (带有 focus=false 的名称，或超过 12 个名称)"
 
-#: tools/niri2kiri.py:240
+#: tools/niri2kabochon.py:240
 msgid "IPC and window switcher actions cannot be bound"
 msgstr "IPC 和窗口切换器操作无法绑定"
 
-#: tools/niri2kiri.py:245
-msgid "Kiri has no such action"
-msgstr "Kiri 没有此操作"
+#: tools/niri2kabochon.py:245
+msgid "Kabochon has no such action"
+msgstr "Kabochon 没有此操作"
 
-#: tools/niri2kiri.py:251
+#: tools/niri2kabochon.py:251
 msgid "touchpad scrolling gives KWin no ticks to bind"
 msgstr "触控板滚动不会给 KWin 提供可绑定的刻度"
 
-#: tools/niri2kiri.py:253
+#: tools/niri2kabochon.py:253
 msgid "stylus buttons have no KWin hook"
 msgstr "触控笔按键没有 KWin 钩子"
 
-#: tools/niri2kiri.py:255
+#: tools/niri2kabochon.py:255
 msgid "a modifier on its own cannot be bound"
 msgstr "单独的修饰键无法绑定"
 
-#: tools/niri2kiri.py:257
-msgid "media and hardware keys are Plasma's (tools/niri2kiri.py --apply makes command shortcuts of the spawn ones)"
-msgstr "媒体和硬件按键属于 Plasma (tools/niri2kiri.py --apply 会为 spawn 类的按键创建命令快捷键)"
+#: tools/niri2kabochon.py:257
+msgid "media and hardware keys are Plasma's (tools/niri2kabochon.py --apply makes command shortcuts of the spawn ones)"
+msgstr "媒体和硬件按键属于 Plasma (tools/niri2kabochon.py --apply 会为 spawn 类的按键创建命令快捷键)"
 
-#: tools/niri2kiri.py:258
-msgid "key or modifier Kiri does not know"
-msgstr "Kiri 不认识的按键或修饰键"
+#: tools/niri2kabochon.py:258
+msgid "key or modifier Kabochon does not know"
+msgstr "Kabochon 不认识的按键或修饰键"
 
-#: tools/niri2kiri.py:501
+#: tools/niri2kabochon.py:501
 msgid "release actions cannot be bound (kglobalaccel gets no key release)"
 msgstr "释放操作无法绑定 (kglobalaccel 收不到按键释放事件)"
 
-#: tools/niri2kiri.py:1144
-msgid "KWin scripts cannot read files (tools/niri2kiri.py follows includes)"
-msgstr "KWin 脚本无法读取文件 (tools/niri2kiri.py 会跟随 include)"
+#: tools/niri2kabochon.py:1144
+msgid "KWin scripts cannot read files (tools/niri2kabochon.py follows includes)"
+msgstr "KWin 脚本无法读取文件 (tools/niri2kabochon.py 会跟随 include)"
 
-#: tools/niri2kiri.py:1145
+#: tools/niri2kabochon.py:1145
 msgid "only its layout, background-color, backdrop-color and hot-corners are mapped; the display setup is Plasma's (Display settings)"
 msgstr "仅映射其 layout、background-color、backdrop-color 和 hot-corners；显示设置属于 Plasma (显示设置)"
 
-#: tools/niri2kiri.py:1146 tools/niri2kiri.py:1147
+#: tools/niri2kabochon.py:1146 tools/niri2kabochon.py:1147
 msgid "programs start with Plasma's autostart"
 msgstr "程序通过 Plasma 的自启动启动"
 
-#: tools/niri2kiri.py:1149
+#: tools/niri2kabochon.py:1149
 msgid "layer-shell surfaces (panels, wallpapers) are Plasma's"
 msgstr "layer-shell 表面 (面板、壁纸) 属于 Plasma"
 
-#: tools/niri2kiri.py:1150
+#: tools/niri2kabochon.py:1150
 msgid "niri debug options"
 msgstr "niri 调试选项"
 
-#: tools/niri2kiri.py:1151
+#: tools/niri2kabochon.py:1151
 msgid "environment variables belong to Plasma (~/.config/plasma-workspace/env)"
 msgstr "环境变量属于 Plasma (~/.config/plasma-workspace/env)"
 
-#: tools/niri2kiri.py:1152
+#: tools/niri2kabochon.py:1152
 msgid "the cursor theme is Plasma's"
 msgstr "光标主题属于 Plasma"
 
-#: tools/niri2kiri.py:1153
+#: tools/niri2kabochon.py:1153
 msgid "the clipboard is Klipper's"
 msgstr "剪贴板属于 Klipper"
 
-#: tools/niri2kiri.py:1154
+#: tools/niri2kabochon.py:1154
 msgid "KWin runs XWayland itself"
 msgstr "KWin 自行运行 XWayland"
 
-#: tools/niri2kiri.py:1155
+#: tools/niri2kabochon.py:1155
 msgid "KWin scripts get no switch events"
 msgstr "KWin 脚本收不到切换事件"
 
-#: tools/niri2kiri.py:1156 tools/niri2kiri.py:1172
+#: tools/niri2kabochon.py:1156 tools/niri2kabochon.py:1172
 msgid "Alt+Tab is KWin's Task Switcher"
 msgstr "Alt+Tab 是 KWin 的任务切换器"
 
-#: tools/niri2kiri.py:1157
+#: tools/niri2kabochon.py:1157
 msgid "KWin scripts have no config reload notice"
 msgstr "KWin 脚本没有配置重载通知"
 
-#: tools/niri2kiri.py:1158
-msgid "Plasma's Keyboard settings (tools/niri2kiri.py --input writes them)"
-msgstr "Plasma 的键盘设置 (由 tools/niri2kiri.py --input 写入)"
+#: tools/niri2kabochon.py:1158
+msgid "Plasma's Keyboard settings (tools/niri2kabochon.py --input writes them)"
+msgstr "Plasma 的键盘设置 (由 tools/niri2kabochon.py --input 写入)"
 
-#: tools/niri2kiri.py:1159
-msgid "Plasma's Touchpad settings (tools/niri2kiri.py --input writes them)"
-msgstr "Plasma 的触控板设置 (由 tools/niri2kiri.py --input 写入)"
+#: tools/niri2kabochon.py:1159
+msgid "Plasma's Touchpad settings (tools/niri2kabochon.py --input writes them)"
+msgstr "Plasma 的触控板设置 (由 tools/niri2kabochon.py --input 写入)"
 
-#: tools/niri2kiri.py:1160 tools/niri2kiri.py:1161 tools/niri2kiri.py:1162
+#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161 tools/niri2kabochon.py:1162
 msgid "Plasma's Mouse settings"
 msgstr "Plasma 的鼠标设置"
 
-#: tools/niri2kiri.py:1163
+#: tools/niri2kabochon.py:1163
 msgid "Plasma's Touchscreen settings"
 msgstr "Plasma 的触摸屏设置"
 
-#: tools/niri2kiri.py:1164
+#: tools/niri2kabochon.py:1164
 msgid "Plasma's Drawing Tablet settings"
 msgstr "Plasma 的数位板设置"
 
-#: tools/niri2kiri.py:1165
+#: tools/niri2kabochon.py:1165
 msgid "only used when niri runs inside another window"
 msgstr "仅在 niri 运行于另一个窗口内时使用"
 
-#: tools/niri2kiri.py:1166 tools/niri2kiri.py:1167 tools/niri2kiri.py:1168
+#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167 tools/niri2kabochon.py:1168
 msgid "not configurable yet"
 msgstr "尚不可配置"
 
-#: tools/niri2kiri.py:1169
+#: tools/niri2kabochon.py:1169
 msgid "KWin scripts have no config reload notice to animate"
 msgstr "KWin 脚本没有可执行动画的配置重载通知"
 
-#: tools/niri2kiri.py:1170
-msgid "Kiri has no exit confirmation dialog"
-msgstr "Kiri 没有退出确认对话框"
+#: tools/niri2kabochon.py:1170
+msgid "Kabochon has no exit confirmation dialog"
+msgstr "Kabochon 没有退出确认对话框"
 
-#: tools/niri2kiri.py:1171
+#: tools/niri2kabochon.py:1171
 msgid "the screenshot UI is Spectacle's"
 msgstr "截图界面属于 Spectacle"
 
-#: tools/niri2kiri.py:1173
-msgid "Kiri has one layout for all screens"
-msgstr "Kiri 对所有屏幕使用同一个布局"
+#: tools/niri2kabochon.py:1173
+msgid "Kabochon has one layout for all screens"
+msgstr "Kabochon 对所有屏幕使用同一个布局"
 
-#: tools/niri2kiri.py:1174
+#: tools/niri2kabochon.py:1174
 msgid "KWin's focus stealing prevention decides"
 msgstr "由 KWin 的焦点防抢占机制决定"
 
-#: tools/niri2kiri.py:1175
+#: tools/niri2kabochon.py:1175
 msgid "KWin cannot hide a window from screen casts"
 msgstr "KWin 无法在投屏中隐藏窗口"
 
-#: tools/niri2kiri.py:1176
+#: tools/niri2kabochon.py:1176
 msgid "adaptive sync is set per output in Plasma's Display settings"
 msgstr "自适应同步在 Plasma 的显示设置中按输出单独设置"
 
-#: tools/niri2kiri.py:1177
+#: tools/niri2kabochon.py:1177
 msgid "Plasma's input settings; KWin has no per-window scroll scaling"
 msgstr "Plasma 的输入设置；KWin 没有按窗口的滚动缩放"
 
-#: tools/niri2kiri.py:1178
+#: tools/niri2kabochon.py:1178
 msgid "Plasma's input settings"
 msgstr "Plasma 的输入设置"
 
-#: tools/niri2kiri.py:1179
+#: tools/niri2kabochon.py:1179
 msgid "KWin gives scripts no xdg tiled state"
 msgstr "KWin 不会向脚本提供 xdg 平铺状态"
 
-#: tools/niri2kiri.py:1180
+#: tools/niri2kabochon.py:1180
 msgid "the blur effect has no per-window script setting"
 msgstr "模糊特效没有按窗口的脚本设置"
 
-#: tools/niri2kiri.py:1181
+#: tools/niri2kabochon.py:1181
 msgid "KWin draws popups itself"
 msgstr "KWin 自行绘制弹出窗口"
 
-#: tools/niri2kiri.py:1191
-msgid "not supported by Kiri"
-msgstr "Kiri 不支持"
+#: tools/niri2kabochon.py:1191
+msgid "not supported by Kabochon"
+msgstr "Kabochon 不支持"
 
-#: tools/niri2kiri.py:1298
-msgid "layout/struts: ignored without gaps (Kiri's gaps default is 16, niri's too, so add 'gaps 16' to use them)"
-msgstr "layout/struts: 在没有间隙时忽略 (Kiri 的 gaps 默认值为 16，niri 也是如此，因此添加 'gaps 16' 以使用它们)"
+#: tools/niri2kabochon.py:1298
+msgid "layout/struts: ignored without gaps (Kabochon's gaps default is 16, niri's too, so add 'gaps 16' to use them)"
+msgstr "layout/struts: 在没有间隙时忽略 (Kabochon 的 gaps 默认值为 16，niri 也是如此，因此添加 'gaps 16' 以使用它们)"
 
-#: tools/niri2kiri.py:1378
+#: tools/niri2kabochon.py:1378
 msgid "workspace blocks: open-on-output is not mapped (the names are)"
 msgstr "工作区块: open-on-output 未映射 (名称已映射)"
 
-#: tools/niri2kiri.py:1500
-msgid "could not read Kiri's default windowRules, yours replace them"
-msgstr "无法读取 Kiri 的默认 windowRules，你的配置将替换它们"
+#: tools/niri2kabochon.py:1500
+msgid "could not read Kabochon's default windowRules, yours replace them"
+msgstr "无法读取 Kabochon 的默认 windowRules，你的配置将替换它们"

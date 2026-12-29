@@ -48,17 +48,17 @@
         init(getDefaultConfig());
         const registered = (kglobalaccel as MockKGlobalAccel).registered;
         const fs = require("fs");
-        // every bind of niri's default config that Kiri has an action for uses the same keys
+        // every bind of niri's default config that Kabochon has an action for uses the same keys
         const def = NiriImport.parse(fs.readFileSync("src/tests/fixtures/niri-default.kdl", "utf8"));
         let checked = 0;
         for (const action of Object.keys(def.shortcutKeys)) {
             const keys = registered.get(action);
-            Assert.assert(keys !== undefined, { message: `niri binds ${action}, which Kiri doesn't register` });
+            Assert.assert(keys !== undefined, { message: `niri binds ${action}, which Kabochon doesn't register` });
             for (const key of def.shortcutKeys[action]) {
                 if (key === "Meta+Ctrl+Shift+K") {
-                    continue; // the kiri-mode switch
+                    continue; // the kabochon-mode switch
                 }
-                Assert.assert(keys!.includes(parseKeySequence(key)!), { message: `${action}: niri's ${key} is missing in Kiri` });
+                Assert.assert(keys!.includes(parseKeySequence(key)!), { message: `${action}: niri's ${key} is missing in Kabochon` });
                 checked++;
             }
         }
@@ -70,7 +70,7 @@
         Assert.equalArrays(registered.get("column-move-to-column-1")!, []);
     });
 
-    tests.register("Keys from Kiri's settings replace stored keys", 1, () => {
+    tests.register("Keys from Kabochon's settings replace stored keys", 1, () => {
         const config = getDefaultConfig();
         config.shortcutKeys = { "focus-left": ["Meta+D", "Meta+Shift+Left"], "desktop-3": ["bogus+key"] };
         init(config);
@@ -118,7 +118,7 @@ tests.register("Shift with a symbol key is also registered the way KWin reports 
     Assert.assert(registered.get("window-height-decrease")!.includes(meta | "_".charCodeAt(0)));
 });
 
-// Plasma-mode twins: KWin's own actions get Kiri's keys
+// Plasma-mode twins: KWin's own actions get Kabochon's keys
 const kwinAction = (accel: MockKGlobalAccel, name: string, keys: string[], defaults: string[]) => {
     accel.kwinActions.set(name, { keys: keys.map(key => parseKeySequence(key)!), defaults: defaults.map(key => parseKeySequence(key)!) });
     accel.rc.set(name, [keys.join("\t") || "none", defaults.join("\t") || "none", name]);
@@ -135,7 +135,7 @@ const twinInit = (setup: (accel: MockKGlobalAccel) => void, config = getDefaultC
 const keysOf = (accel: MockKGlobalAccel, name: string) => accel.kwinActions.get(name)!.keys;
 const code = (key: string) => parseKeySequence(key)!;
 
-tests.register("An empty KWin twin action gets Kiri's keys", 1, () => {
+tests.register("An empty KWin twin action gets Kabochon's keys", 1, () => {
     const accel = twinInit(a => kwinAction(a, "Window Move Center", [], []));
     Assert.equalArrays(keysOf(accel, "Window Move Center"), [code("Meta+C")]);
     Assert.equal(twinStore.given, "Window Move Center~" + code("Meta+C"));
@@ -143,13 +143,13 @@ tests.register("An empty KWin twin action gets Kiri's keys", 1, () => {
     Assert.equal(accel.kwinActions.has("Window Close"), false);
 });
 
-tests.register("Kiri's keys are added next to KWin's default keys", 1, () => {
+tests.register("Kabochon's keys are added next to KWin's default keys", 1, () => {
     const accel = twinInit(a => {
         kwinAction(a, "Switch to Desktop 1", ["Ctrl+F1"], ["Ctrl+F1"]);
         kwinAction(a, "Window Close", ["Alt+F4"], ["Alt+F4"]);
     });
     Assert.equalArrays(keysOf(accel, "Switch to Desktop 1"), [code("Ctrl+F1"), code("Meta+1")]);
-    // Kiri's Alt+F4 is the default already, only Meta+Q is added
+    // Kabochon's Alt+F4 is the default already, only Meta+Q is added
     Assert.equalArrays(keysOf(accel, "Window Close"), [code("Alt+F4"), code("Meta+Q")]);
     Assert.equal(twinStore.given.includes("Window Close~" + code("Meta+Q") + "|"), true);
 });
@@ -175,12 +175,12 @@ tests.register("A key another action uses is not taken for a twin", 1, () => {
     Assert.equalArrays(keysOf(accel, "Window Move Center"), []);
 });
 
-tests.register("A twin follows a changed Kiri key and keeps its default", 1, () => {
+tests.register("A twin follows a changed Kabochon key and keeps its default", 1, () => {
     const config = getDefaultConfig();
     config.shortcutKeys = { "window-close": ["Meta+D"] };
     const old = code("Meta+Q");
     const accel = twinInit(a => {
-        // the default from kglobalshortcutsrc is still Alt+F4, the live keys carry Kiri's old key
+        // the default from kglobalshortcutsrc is still Alt+F4, the live keys carry Kabochon's old key
         kwinAction(a, "Window Close", ["Alt+F4"], ["Alt+F4"]);
         a.kwinActions.get("Window Close")!.keys.push(old);
         twinStore.given = "Window Close~" + old;
@@ -197,10 +197,10 @@ tests.register("A twin follows a changed Kiri key and keeps its default", 1, () 
     Assert.equal(twinStore.given, "");
 });
 
-tests.register("Kiri's own action keeps its key next to its twin", 1, () => {
+tests.register("Kabochon's own action keeps its key next to its twin", 1, () => {
     const accel = twinInit(a => kwinAction(a, "Window Move Center", [], []));
     Assert.equalArrays(accel.registered.get("grid-scroll-focused")!, [code("Meta+C")]);
-    // takePriority found the twin on Kiri's key, so it is switched off while Kiri runs
+    // takePriority found the twin on Kabochon's key, so it is switched off while Kabochon runs
     Assert.equal(accel.inactive.has("kwin/Window Move Center"), true);
 });
 
@@ -219,17 +219,17 @@ tests.register("A failed D-Bus lookup leaves a twin's keys alone", 1, () => {
     Assert.equalArrays(keysOf(other, "Window Move Center"), []);
 });
 
-tests.register("No Kiri action takes the kiri-mode switch key", 1, () => {
+tests.register("No Kabochon action takes the kabochon-mode switch key", 1, () => {
     const modeSwitch = code("Meta+Ctrl+Shift+K");
     // the default keys, and niri's keys brought by an import
     const config = getDefaultConfig();
     config.shortcutKeys = { "column-move-to-monitor-up": ["Meta+Ctrl+Shift+Up", "Meta+Ctrl+Shift+K"] };
     for (const accel of [twinInit(() => {}), twinInit(() => {}, config)]) {
-        accel.registered.forEach((keys, name) => Assert.assert(!keys.includes(modeSwitch), { message: name + " has the kiri-mode switch key" }));
+        accel.registered.forEach((keys, name) => Assert.assert(!keys.includes(modeSwitch), { message: name + " has the kabochon-mode switch key" }));
         Assert.equalArrays(accel.registered.get("column-move-to-monitor-up")!, [code("Meta+Ctrl+Shift+Up")]);
     }
     // stored by a dev build, whose default for this action had it
-    const stored = twinInit(accel => accel.call("", "", "setShortcut", [], [["kiri", "column-move-to-monitor-up"], [code("Meta+Ctrl+Shift+Up"), modeSwitch], 4], () => {}));
+    const stored = twinInit(accel => accel.call("", "", "setShortcut", [], [["kabochon", "column-move-to-monitor-up"], [code("Meta+Ctrl+Shift+Up"), modeSwitch], 4], () => {}));
     Assert.equalArrays(stored.registered.get("column-move-to-monitor-up")!, [code("Meta+Ctrl+Shift+Up")]);
 });
 
@@ -239,12 +239,12 @@ tests.register("Stopping lets go only of the shortcuts that hold keys", 1, () =>
     const keyed = Array.from(accel.registered).filter(([, keys]) => keys.length > 0).map(([name]) => name);
     const keyless = Array.from(accel.registered).filter(([, keys]) => keys.length === 0).map(([name]) => name);
     Assert.assert(keyed.length > 0 && keyless.length > 1);
-    // a key given to one in the Shortcuts settings while Kiri runs
-    accel.onChanged?.("kiri", keyless[0]);
+    // a key given to one in the Shortcuts settings while Kabochon runs
+    accel.onChanged?.("kabochon", keyless[0]);
     world.destroy();
     for (const name of keyed) {
-        Assert.assert(accel.inactive.has("kiri/" + name), { message: name + " still active" });
+        Assert.assert(accel.inactive.has("kabochon/" + name), { message: name + " still active" });
     }
-    Assert.equal(accel.inactive.has("kiri/" + keyless[0]), true);
-    Assert.equal(accel.inactive.has("kiri/" + keyless[1]), false);
+    Assert.equal(accel.inactive.has("kabochon/" + keyless[0]), true);
+    Assert.equal(accel.inactive.has("kabochon/" + keyless[1]), false);
 });

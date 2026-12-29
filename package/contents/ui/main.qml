@@ -14,7 +14,7 @@ Item {
     SystemPalette { id: accentPalette }
 
     // the colour scheme roles a colour setting can name ("accent", "text 20%"), for the plain rings; the effects read
-    // them from the colour scheme itself (effect-cpp/common/KiriColor.h)
+    // them from the colour scheme itself (effect-cpp/common/KabochonColor.h)
     readonly property var schemeRoles: ({
         "accent": accentPalette.highlight, "highlight": accentPalette.highlight, "highlighted-text": accentPalette.highlightedText,
         "window": accentPalette.window, "header": accentPalette.window, "titlebar": accentPalette.window, "inactive-titlebar": accentPalette.window,
@@ -55,7 +55,7 @@ Item {
     property string decorationsConfig: ""
     property string windowDecorations: "{}"
     property string urgentWindows: "[]"
-    // true while the C++ effect kiri_decorations is loaded: it paints the ring and borders (and rounds corners)
+    // true while the C++ effect kabochon_decorations is loaded: it paints the ring and borders (and rounds corners)
     // with the window itself, so these QML windows are only the fallback
     property bool decorationsEffect: false
     // the loaded effects know that parked columns are also moved sideways; without effects nothing is painted from the
@@ -105,10 +105,10 @@ Item {
         }
     }
 
-    // true while the compiled effect kiri_swipe is loaded: it hands over the raw, uncapped 3-finger swipe,
+    // true while the compiled effect kabochon_swipe is loaded: it hands over the raw, uncapped 3-finger swipe,
     // which replaces KWin's handler progress (capped at 200 units) for scrolling
     property bool swipeEffect: false
-    // true while the compiled effect kiri_overview (niri's overview) is loaded. The script drives it: a call is a
+    // true while the compiled effect kabochon_overview (niri's overview) is loaded. The script drives it: a call is a
     // JSON {m: method, a: string argument, n: counter}, and while it is open the script polls it for what happened
     property bool overviewEffect: false
     property string overviewCall: ""
@@ -121,7 +121,7 @@ Item {
     property double overviewPollSince: 0
     property bool swipePollPending: false
     property bool swipeFast: false
-    // the script's calls to kiri_swipe (begin / release / cancel of a raw swipe it paints itself): JSON {m, a, n};
+    // the script's calls to kabochon_swipe (begin / release / cancel of a raw swipe it paints itself): JSON {m, a, n};
     // swipeVisual is the effect's answer to the last begin: true when it paints this swipe
     property string swipeCall: ""
     property bool swipeVisual: false
@@ -133,7 +133,7 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriSwipe",
+                path: "/KabochonSwipe",
                 iface: "org.kde.kwin.KWin.SwipeEffect",
                 member: "command",
                 arguments: [new DBus.string(call.a)],
@@ -160,7 +160,7 @@ Item {
             DBus.SessionBus.asyncCall(spec, resolve, reject);
             return;
         }
-        const call = Qt.createQmlObject("import QtQuick; import org.kde.kwin 3.0; DBusCall {}", qmlBase, "kiriDBusCall");
+        const call = Qt.createQmlObject("import QtQuick; import org.kde.kwin 3.0; DBusCall {}", qmlBase, "kabochonDBusCall");
         call.service = spec.service;
         call.path = spec.path;
         call.dbusInterface = spec.iface;
@@ -207,7 +207,7 @@ Item {
                 path: "/Effects",
                 iface: "org.kde.kwin.Effects",
                 member: "isEffectLoaded",
-                arguments: [new DBus.string("kiri_swipe")],
+                arguments: [new DBus.string("kabochon_swipe")],
                 signature: "(s)",
             },
             (reply) => {
@@ -224,7 +224,7 @@ Item {
                 path: "/Effects",
                 iface: "org.kde.kwin.Effects",
                 member: "isEffectLoaded",
-                arguments: [new DBus.string("kiri_overview")],
+                arguments: [new DBus.string("kabochon_overview")],
                 signature: "(s)",
             },
             (reply) => {
@@ -235,7 +235,7 @@ Item {
                 }
                 qmlBase.overviewEffect = loaded;
                 if (loaded) {
-                    qmlBase.effectGeneration("/KiriOverview", "org.kde.kiri.Overview", (generation) => {
+                    qmlBase.effectGeneration("/KabochonOverview", "org.kde.kabochon.Overview", (generation) => {
                         if (generation >= 0 && generation !== qmlBase.overviewGeneration) {
                             qmlBase.overviewGeneration = generation;
                             qmlBase.sendOverviewStyle(); // a new instance of the effect: it has no style yet
@@ -277,8 +277,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriOverview",
-                iface: "org.kde.kiri.Overview",
+                path: "/KabochonOverview",
+                iface: "org.kde.kabochon.Overview",
                 member: call.m,
                 arguments: call.a === "" ? [] : [new DBus.string(call.a)],
                 signature: call.a === "" ? "()" : "(s)",
@@ -297,8 +297,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriOverview",
-                iface: "org.kde.kiri.Overview",
+                path: "/KabochonOverview",
+                iface: "org.kde.kabochon.Overview",
                 member: "poll",
                 arguments: [],
                 signature: "()",
@@ -393,7 +393,7 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriSwipe",
+                path: "/KabochonSwipe",
                 iface: "org.kde.kwin.KWin.SwipeEffect",
                 member: "natural",
                 arguments: [],
@@ -414,7 +414,7 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriSwipe",
+                path: "/KabochonSwipe",
                 iface: "org.kde.kwin.KWin.SwipeEffect",
                 member: "poll",
                 arguments: [],
@@ -453,12 +453,12 @@ Item {
     property int decorationsGeneration: -1
     property string desktopRows: ""
     // the compiled effect not being there is normal on a script-only install (the KDE Store build says nothing); a KWin update can also break it. Warned only
-    // when loading it was tried and failed (healKiriEffects reloads one that went missing).
+    // when loading it was tried and failed (healKabochonEffects reloads one that went missing).
     function noteDecorationsEffect(loaded) {
         decorationsChecks++;
-        if (decorationsChecks >= 3 && !loaded && !decorationsWarned && !edition.light && (effectFailed["kiri_decorations"] || 0) > 0) {
+        if (decorationsChecks >= 3 && !loaded && !decorationsWarned && !edition.light && (effectFailed["kabochon_decorations"] || 0) > 0) {
             decorationsWarned = true;
-            console.warn("Kiri: the compiled effect kiri_decorations is not loaded, drawing the rings with the script. If you installed it, a KWin update may have broken it: run install.sh again.");
+            console.warn("Kabochon: the compiled effect kabochon_decorations is not loaded, drawing the rings with the script. If you installed it, a KWin update may have broken it: run install.sh again.");
         }
     }
 
@@ -469,21 +469,21 @@ Item {
                 path: "/Effects",
                 iface: "org.kde.kwin.Effects",
                 member: "isEffectLoaded",
-                arguments: [new DBus.string("kiri_decorations")],
+                arguments: [new DBus.string("kabochon_decorations")],
                 signature: "(s)",
             },
             (reply) => {
                 const value = reply && reply.value !== undefined && reply.value !== null && typeof reply.value === "object" && "value" in reply.value ? reply.value.value : reply.value;
                 qmlBase.decorationsEffect = value === true;
                 if (value === true) {
-                    qmlBase.effectNumber("/KiriDecorations", "org.kde.kiri.Decorations", "parkVersion", (version) => { qmlBase.parkSideways = version >= 1; });
+                    qmlBase.effectNumber("/KabochonDecorations", "org.kde.kabochon.Decorations", "parkVersion", (version) => { qmlBase.parkSideways = version >= 1; });
                 } else {
                     qmlBase.parkSideways = true;
                 }
                 if (counted) { qmlBase.noteDecorationsEffect(value === true); }
                 if (value === true) {
                     qmlBase.sendTabGroups(); // also after the effect was reloaded
-                    qmlBase.effectGeneration("/KiriDecorations", "org.kde.kiri.Decorations", (generation) => {
+                    qmlBase.effectGeneration("/KabochonDecorations", "org.kde.kabochon.Decorations", (generation) => {
                         if (generation >= 0 && generation !== qmlBase.decorationsGeneration) {
                             qmlBase.decorationsGeneration = generation;
                             qmlBase.sendDecorationsState(); // a new instance of the effect: it knows nothing yet
@@ -499,8 +499,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "setTabGroups",
                 arguments: [new DBus.string(qmlBase.tabGroups)],
                 signature: "(s)",
@@ -515,8 +515,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "reloadSettings",
                 arguments: [new DBus.string("")],
                 signature: "(s)",
@@ -530,8 +530,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: member,
                 arguments: [new DBus.string(json)],
                 signature: "(s)",
@@ -545,8 +545,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "setInsertHint",
                 arguments: [new DBus.string(qmlBase.insertHint)],
                 signature: "(s)",
@@ -566,8 +566,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "setDesktopRows",
                 arguments: [new DBus.string(String(rows))],
                 signature: "(s)",
@@ -585,8 +585,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "isX11Window",
                 arguments: [new DBus.string(id)],
                 signature: "(s)",
@@ -609,8 +609,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "pointerState",
                 arguments: [],
                 signature: "()",
@@ -639,8 +639,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "warpPointer",
                 arguments: [new DBus.string(x + "," + y)],
                 signature: "(s)",
@@ -650,7 +650,7 @@ Item {
         );
     }
 
-    // starts Kiri's settings window through the compiled effect (the script cannot start programs); `action` (a
+    // starts Kabochon's settings window through the compiled effect (the script cannot start programs); `action` (a
     // shortcut's name) opens the Shortcuts tab on it. A settings window that is open already is brought forward and
     // asked to show the action.
     function openSettings(action) {
@@ -658,14 +658,14 @@ Item {
             return;
         }
         if (action) {
-            const open = Workspace.windows.filter(w => /^(org\.kde\.)?kcm_kiri$/.test(w.resourceClass));
+            const open = Workspace.windows.filter(w => /^(org\.kde\.)?kcm_kabochon$/.test(w.resourceClass));
             if (open.length > 0) {
                 Workspace.activeWindow = open[0];
                 qmlBase.dbusCall(
                     {
-                        service: "org.kde.kiri.Settings",
+                        service: "org.kde.kabochon.Settings",
                         path: "/Settings",
-                        iface: "org.kde.kiri.Settings",
+                        iface: "org.kde.kabochon.Settings",
                         member: "showShortcut",
                         arguments: [new DBus.string(action)],
                         signature: "(s)",
@@ -679,8 +679,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "openSettings",
                 arguments: [new DBus.string(action || "")],
                 signature: "(s)",
@@ -690,7 +690,7 @@ Item {
         );
     }
 
-    // System Settings' Shortcuts page on a kglobalaccel component, through the compiled effect like Kiri's settings
+    // System Settings' Shortcuts page on a kglobalaccel component, through the compiled effect like Kabochon's settings
     function openShortcutSettings(component) {
         if (!decorationsEffect) {
             return;
@@ -698,8 +698,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "openShortcutSettings",
                 arguments: [new DBus.string(component)],
                 signature: "(s)",
@@ -713,8 +713,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "setVisualPositions",
                 arguments: [new DBus.string(qmlBase.visualPositions)],
                 signature: "(s)",
@@ -728,8 +728,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "setParkedPositions",
                 arguments: [new DBus.string(qmlBase.parkedPositions)],
                 signature: "(s)",
@@ -743,8 +743,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "setWindowOutputs",
                 arguments: [new DBus.string(qmlBase.windowOutputs)],
                 signature: "(s)",
@@ -758,8 +758,8 @@ Item {
         qmlBase.dbusCall(
             {
                 service: "org.kde.KWin",
-                path: "/KiriDecorations",
-                iface: "org.kde.kiri.Decorations",
+                path: "/KabochonDecorations",
+                iface: "org.kde.kabochon.Decorations",
                 member: "setWindowOpacities",
                 arguments: [new DBus.string(qmlBase.windowOpacities)],
                 signature: "(s)",
@@ -809,7 +809,7 @@ Item {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            qmlBase.healKiriEffects();
+            qmlBase.healKabochonEffects();
             qmlBase.checkDecorationsEffect(true);
             qmlBase.checkSwipeEffect();
             qmlBase.checkOverviewEffect();
@@ -831,7 +831,7 @@ Item {
     }
 
     function addBorderRing(w) {
-        if (qmlBase.borderRings[w.internalId] !== undefined || w.caption.indexOf("kiri-ring-") === 0 || !(w.normalWindow || w.dialog)) {
+        if (qmlBase.borderRings[w.internalId] !== undefined || w.caption.indexOf("kabochon-ring-") === 0 || !(w.normalWindow || w.dialog)) {
             return;
         }
         qmlBase.ringCounter++;
@@ -858,12 +858,12 @@ Item {
         }
     }
 
-    // Kiri mode: while the script runs, Plasma's own animation effects are unloaded and the kiri_* effects are loaded
-    // (at runtime only; kwinrc keeps the user's Plasma settings). Stopping the script reverses it. `kiri-mode`
-    // (tools/kiri-mode) does the same from outside and covers a script that was stopped without getting to do it.
+    // Kabochon mode: while the script runs, Plasma's own animation effects are unloaded and the kabochon_* effects are loaded
+    // (at runtime only; kwinrc keeps the user's Plasma settings). Stopping the script reverses it. `kabochon-mode`
+    // (tools/kabochon-mode) does the same from outside and covers a script that was stopped without getting to do it.
     property var unloadedPlasmaEffects: []
     readonly property var plasmaEffects: ["slide", "overview", "kwin4_effect_geometry_change", "fade", "scale", "glide", "maximize", "fullscreen"]
-    readonly property var kiriEffects: ["kiri_decorations", "kiri_desktop_switch", "kiri_motion", "kiri_swipe", "kiri_mirror", "kiri_overview"]
+    readonly property var kabochonEffects: ["kabochon_decorations", "kabochon_desktop_switch", "kabochon_motion", "kabochon_swipe", "kabochon_mirror", "kabochon_overview"]
 
     function effectCall(member, name, callback) {
         qmlBase.dbusCall(
@@ -883,7 +883,7 @@ Item {
         );
     }
 
-    // Plasma's Overview is only given up once kiri_overview is loaded to replace it: the light (KDE Store) version has no
+    // Plasma's Overview is only given up once kabochon_overview is loaded to replace it: the light (KDE Store) version has no
     // compiled effects, and unloading Overview there left Meta+W / Plasma's own shortcut dead until it was toggled again
     function unloadPlasmaEffect(name) {
         effectCall("isEffectLoaded", name, (loaded) => {
@@ -898,7 +898,7 @@ Item {
 
     function unloadPlasmaEffects() {
         for (const name of plasmaEffects) {
-            if (name === "overview" && !effectEverLoaded["kiri_overview"]) {
+            if (name === "overview" && !effectEverLoaded["kabochon_overview"]) {
                 continue;
             }
             effectCall("isEffectLoaded", name, (loaded) => {
@@ -913,7 +913,7 @@ Item {
     }
 
     // KWin loads some of its effects after the scripts when a session starts (the full-screen effect scales a window from its
-    // old to its new size on top of kiri_motion's animation and left black frames), so the unloading is repeated for a while
+    // old to its new size on top of kabochon_motion's animation and left black frames), so the unloading is repeated for a while
     Timer {
         interval: 2000
         repeat: true
@@ -927,46 +927,46 @@ Item {
         }
     }
 
-    // Which kiri_* effects loaded at least once in this run (so they are installed) and how often loading one failed
+    // Which kabochon_* effects loaded at least once in this run (so they are installed) and how often loading one failed
     property var effectEverLoaded: ({})
     property var effectFailed: ({})
     property int healTicks: 0
 
-    function loadKiriEffect(name) {
+    function loadKabochonEffect(name) {
         effectCall("loadEffect", name, (ok) => {
             if (ok) {
                 qmlBase.effectEverLoaded[name] = true;
                 qmlBase.effectFailed[name] = 0;
-                if (name === "kiri_motion" && qmlBase.effectEverLoaded["kiri_animations"]) {
-                    qmlBase.effectCall("unloadEffect", "kiri_animations", null); // the script effect was only the stand-in
+                if (name === "kabochon_motion" && qmlBase.effectEverLoaded["kabochon_animations"]) {
+                    qmlBase.effectCall("unloadEffect", "kabochon_animations", null); // the script effect was only the stand-in
                 }
-                if (name === "kiri_decorations") {
+                if (name === "kabochon_decorations") {
                     qmlBase.checkDecorationsEffect(false);
                 }
-                if (name === "kiri_overview") {
+                if (name === "kabochon_overview") {
                     qmlBase.unloadPlasmaEffect("overview");
                 }
             } else {
                 qmlBase.effectFailed[name] = (qmlBase.effectFailed[name] || 0) + 1;
                 // the script effect is only the fallback where the compiled one is not installed
-                if (name === "kiri_motion" && !qmlBase.effectEverLoaded["kiri_motion"]) {
-                    qmlBase.effectCall("loadEffect", "kiri_animations", (ok2) => {
-                        if (ok2) { qmlBase.effectEverLoaded["kiri_animations"] = true; }
+                if (name === "kabochon_motion" && !qmlBase.effectEverLoaded["kabochon_motion"]) {
+                    qmlBase.effectCall("loadEffect", "kabochon_animations", (ok2) => {
+                        if (ok2) { qmlBase.effectEverLoaded["kabochon_animations"] = true; }
                     });
                 }
             }
         });
     }
 
-    // While Kiri mode is on a kiri_* effect that is installed has to be loaded: one that went missing (a script of the mode
+    // While Kabochon mode is on a kabochon_* effect that is installed has to be loaded: one that went missing (a script of the mode
     // just left that unloads late, a KWin reload, a failed first load) is loaded again. An effect that never loaded is tried
     // a few times only, so a script-only install does not retry for ever; so is one that loaded before but KWin now refuses.
-    function healKiriEffects() {
+    function healKabochonEffects() {
         if (healTicks++ < 1) {
-            return; // the loads of enterKiriMode are still on their way
+            return; // the loads of enterKabochonMode are still on their way
         }
-        for (const name of kiriEffects.concat(["kiri_animations"])) {
-            if (name === "kiri_animations" && !effectEverLoaded[name]) {
+        for (const name of kabochonEffects.concat(["kabochon_animations"])) {
+            if (name === "kabochon_animations" && !effectEverLoaded[name]) {
                 continue;
             }
             // an effect KWin refuses (built for another KWin than the running one, issue 153) is not tried for ever either
@@ -975,36 +975,36 @@ Item {
             }
             effectCall("isEffectLoaded", name, (loaded) => {
                 if (!loaded) {
-                    qmlBase.loadKiriEffect(name);
+                    qmlBase.loadKabochonEffect(name);
                 }
             });
         }
     }
 
-    function enterKiriMode() {
+    function enterKabochonMode() {
         unloadPlasmaEffects();
-        for (const name of kiriEffects) {
-            loadKiriEffect(name);
+        for (const name of kabochonEffects) {
+            loadKabochonEffect(name);
         }
     }
 
-    // Plasma's kwinrc setting of Kiri mode, read now: false once `kiri-mode plasma` or the KWin Scripts page switched it off
+    // Plasma's kwinrc setting of Kabochon mode, read now: false once `kabochon-mode plasma` or the KWin Scripts page switched it off
     QC.Settings {
         id: kwinrcPlugins
         category: "Plugins"
         location: QC.StandardPaths.writableLocation(QC.StandardPaths.GenericConfigLocation) + "/kwinrc"
     }
-    function kiriModeWanted() {
+    function kabochonModeWanted() {
         try {
             kwinrcPlugins.sync();
-            return String(kwinrcPlugins.value("kiriEnabled", "false")) === "true";
+            return String(kwinrcPlugins.value("kabochonEnabled", "false")) === "true";
         } catch (error) {
             return false;
         }
     }
 
-    // The settings kiri-mode switches in kwinrc (focus policy, wrap-around, snapping, edge tiling) are set in KWin here:
-    // Kiri's values when the script starts, the user's when it stops in Plasma mode. KWin's full reconfigure would do it
+    // The settings kabochon-mode switches in kwinrc (focus policy, wrap-around, snapping, edge tiling) are set in KWin here:
+    // Kabochon's values when the script starts, the user's when it stops in Plasma mode. KWin's full reconfigure would do it
     // too, but it holds the compositor for a second and loads every effect of kwinrc again. Starting, only keys that are
     // there and differ from KWin's value are set (a start at login changes nothing); stopping, a key that is not there
     // is KWin's default (kwin.kcfg).
@@ -1048,17 +1048,17 @@ Item {
                 }
             }
         } catch (error) {
-            console.log("Kiri: could not apply the window settings:", error);
+            console.log("Kabochon: could not apply the window settings:", error);
         }
     }
 
-    function leaveKiriMode() {
-        // A script that is stopped while Kiri mode is still on (a reload, a stop that came late after a switch to Plasma
+    function leaveKabochonMode() {
+        // A script that is stopped while Kabochon mode is still on (a reload, a stop that came late after a switch to Plasma
         // mode and back) must not unload the effects of the script that is running or about to: they would stay off.
-        if (kiriModeWanted()) {
+        if (kabochonModeWanted()) {
             return;
         }
-        for (const name of kiriEffects.concat(["kiri_animations"])) {
+        for (const name of kabochonEffects.concat(["kabochon_animations"])) {
             effectCall("unloadEffect", name, null);
         }
         for (const name of unloadedPlasmaEffects) {
@@ -1068,24 +1068,24 @@ Item {
         applyWindowSettings(true);
     }
 
-    // What Kiri keeps of its layout between two runs of the script (Kiri mode off and on again): floating
+    // What Kabochon keeps of its layout between two runs of the script (Kabochon mode off and on again): floating
     // windows, column heights, the focus and the scroll of every desktop. Windows are named by internal id.
     QC.Settings {
         id: stateStore
-        category: "KiriState"
-        location: QC.StandardPaths.writableLocation(QC.StandardPaths.GenericCacheLocation) + "/kiri-state.conf"
+        category: "KabochonState"
+        location: QC.StandardPaths.writableLocation(QC.StandardPaths.GenericCacheLocation) + "/kabochon-state.conf"
         property string state: ""
     }
 
-    // The keys Kiri gave to KWin's own actions (see syncTwins), so they can be told from the user's and taken back
+    // The keys Kabochon gave to KWin's own actions (see syncTwins), so they can be told from the user's and taken back
     QC.Settings {
         id: twinStore
         category: "Twins"
-        location: QC.StandardPaths.writableLocation(QC.StandardPaths.GenericConfigLocation) + "/kiri-twins.conf"
+        location: QC.StandardPaths.writableLocation(QC.StandardPaths.GenericConfigLocation) + "/kabochon-twins.conf"
         property string given: ""
     }
 
-    // Read only: KWin's own default keys (see kwinDefaultKeys), so Kiri can tell them from keys the user set
+    // Read only: KWin's own default keys (see kwinDefaultKeys), so Kabochon can tell them from keys the user set
     QC.Settings {
         id: kglobalshortcutsrc
         category: "kwin"
@@ -1109,8 +1109,8 @@ Item {
                 qmlBase.dbusCall(
                     {
                         service: "org.kde.KWin",
-                        path: "/KiriOverview",
-                        iface: "org.kde.kiri.Overview",
+                        path: "/KabochonOverview",
+                        iface: "org.kde.kabochon.Overview",
                         member: "storeState",
                         arguments: [new DBus.string(JSON.stringify({ path: String(stateStore.location), state: json }))],
                         signature: "(s)",
@@ -1123,7 +1123,7 @@ Item {
             stateStore.state = json;
             stateStore.sync();
         } catch (error) {
-            console.log("Kiri: could not save the state:", error);
+            console.log("Kabochon: could not save the state:", error);
         }
     }
 
@@ -1135,33 +1135,33 @@ Item {
         onTriggered: qmlBase.saveState()
     }
 
-    // the texts of the script (src/lib/utils/i18n.ts) are looked up here: i18nd is KWin's ki18n, "kiri" the domain of Kiri's
-    // own messages (kiri.mo, installed by install.sh under the user's or the system's locale folder)
+    // the texts of the script (src/lib/utils/i18n.ts) are looked up here: i18nd is KWin's ki18n, "kabochon" the domain of Kabochon's
+    // own messages (kabochon.mo, installed by install.sh under the user's or the system's locale folder)
     function translate(context, text, plural, count) {
         if (plural !== "") {
-            return context !== "" ? i18ndcp("kiri", context, text, plural, count) : i18ndp("kiri", text, plural, count);
+            return context !== "" ? i18ndcp("kabochon", context, text, plural, count) : i18ndp("kabochon", text, plural, count);
         }
-        return context !== "" ? i18ndc("kiri", context, text) : i18nd("kiri", text);
+        return context !== "" ? i18ndc("kabochon", context, text) : i18nd("kabochon", text);
     }
 
     Component.onCompleted: {
         Karousel.setTranslator(qmlBase.translate);
-        if (qmlBase.kiriModeWanted()) {
+        if (qmlBase.kabochonModeWanted()) {
             qmlBase.applyWindowSettings(false);
         }
         qmlBase.stateSaved = stateStore.state;
         qmlBase.karouselInstance = Karousel.init(stateStore.state);
-        qmlBase.enterKiriMode();
+        qmlBase.enterKabochonMode();
     }
 
     Component.onDestruction: {
         qmlBase.saveState(true);
         qmlBase.karouselInstance.destroy();
-        qmlBase.leaveKiriMode();
+        qmlBase.leaveKabochonMode();
     }
 
     // Applying settings without restarting: when kwinrc changes, KWin is asked to re-read it
-    // (the same call the KWin Scripts settings page makes), then Kiri compares its settings and
+    // (the same call the KWin Scripts settings page makes), then Kabochon compares its settings and
     // rebuilds its layout if they differ. If the file watcher can't be loaded, settings apply on restart only.
     Timer {
         id: reloadTimer
@@ -1177,7 +1177,7 @@ Item {
         onLoaded: item.changed.connect(qmlBase.onConfigFileChanged)
         onStatusChanged: {
             if (status === Loader.Error) {
-                console.log("Kiri: can't watch kwinrc, settings apply after a restart");
+                console.log("Kabochon: can't watch kwinrc, settings apply after a restart");
             }
         }
     }
@@ -1193,7 +1193,7 @@ Item {
                 signature: "()",
             },
             () => {},
-            (error) => console.log("Kiri: asking KWin to re-read its settings failed"),
+            (error) => console.log("Kabochon: asking KWin to re-read its settings failed"),
         );
         reloadTimer.restart();
         if (lightInstall.item !== null) {
@@ -1205,9 +1205,9 @@ Item {
         id: notificationInvalidTiledDesktops
         componentName: "plasma_workspace"
         eventId: "notification"
-        title: "Kiri"
-        // i18n: a notification; the name in the text is the setting of the same name in Kiri's settings, translate it the same way
-        text: i18nd("kiri", "Your Tiled Desktops regex is malformed, please review your Kiri configuration")
+        title: "Kabochon"
+        // i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
+        text: i18nd("kabochon", "Your Tiled Desktops regex is malformed, please review your Kabochon configuration")
         flags: Notification.Persistent
         urgency: Notification.HighUrgency
     }
@@ -1216,9 +1216,9 @@ Item {
         id: notificationInvalidWindowRules
         componentName: "plasma_workspace"
         eventId: "notification"
-        title: "Kiri"
-        // i18n: a notification; the name in the text is the setting of the same name in Kiri's settings, translate it the same way
-        text: i18nd("kiri", "Your Window Rules JSON is malformed, please review your Kiri configuration")
+        title: "Kabochon"
+        // i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
+        text: i18nd("kabochon", "Your Window Rules JSON is malformed, please review your Kabochon configuration")
         flags: Notification.Persistent
         urgency: Notification.HighUrgency
     }
@@ -1227,9 +1227,9 @@ Item {
         id: notificationInvalidPresetWidths
         componentName: "plasma_workspace"
         eventId: "notification"
-        title: "Kiri"
-        // i18n: a notification; the name in the text is the setting of the same name in Kiri's settings, translate it the same way
-        text: i18nd("kiri", "Your preset widths are malformed, please review your Kiri configuration")
+        title: "Kabochon"
+        // i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
+        text: i18nd("kabochon", "Your preset widths are malformed, please review your Kabochon configuration")
         flags: Notification.Persistent
         urgency: Notification.HighUrgency
     }
@@ -1238,13 +1238,13 @@ Item {
     // The continuous gestures of the gestureBinds setting (the default is niri's: 3 fingers horizontal scrolls the view,
     // 3 vertical switches desktops, 4 vertical opens the overview). Each one gets handlers: a registered handler takes
     // the swipe away from KWin's own gestures and from other tools such as InputActions, and a gesture without a bind
-    // gets none. Discrete binds are the compiled kiri_swipe effect's own, it consumes those swipes.
+    // gets none. Discrete binds are the compiled kabochon_swipe effect's own, it consumes those swipes.
     //
     // KWin reports each handler's progress as 0..1 over the first 200 units of finger travel, per direction
     // (no raw deltas, no progress past 1). Both horizontal handlers share one gesture; a change of direction
     // cancels one and starts the other, so `cancelled` ends the gesture only after a short delay. The handlers
-    // of the vertical gestures only start the polling of kiri_swipe, which sees the raw swipe (the script then drives
-    // kiri_overview; kiri_desktop_switch animates the desktops). With desktops in rows, KWin's own vertical swipe already
+    // of the vertical gestures only start the polling of kabochon_swipe, which sees the raw swipe (the script then drives
+    // kabochon_overview; kabochon_desktop_switch animates the desktops). With desktops in rows, KWin's own vertical swipe already
     // switches desktops, so the desktop handlers only act when there is a single row and KWin's swipe does nothing.
     // KWin's own Overview must be off (install.sh does that), it has the same 4-finger binding.
     Instantiator {
@@ -1277,7 +1277,7 @@ Item {
         id: kglobalaccel
     }
 
-    // a Loader: a Plasma without the Plasma QML modules still runs Kiri, only without the overlay
+    // a Loader: a Plasma without the Plasma QML modules still runs Kabochon, only without the overlay
     Loader {
         id: hotkeyOverlay
         source: "HotkeyOverlay.qml"
@@ -1289,7 +1289,7 @@ Item {
         }
         onStatusChanged: {
             if (status === Loader.Error) {
-                console.log("Kiri: the hotkey overlay could not be loaded");
+                console.log("Kabochon: the hotkey overlay could not be loaded");
             }
         }
     }
@@ -1324,7 +1324,7 @@ Item {
         }
         onStatusChanged: {
             if (status === Loader.Error) {
-                console.log("Kiri: the install offer could not be loaded");
+                console.log("Kabochon: the install offer could not be loaded");
             }
         }
     }

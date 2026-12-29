@@ -1,26 +1,26 @@
-.TH KIRI-MODE 1 "2026-11-30" "Kiri" "Kiri Manual"
+.TH KABOCHON-MODE 1 "2026-11-30" "Kabochon" "Kabochon Manual"
 .SH NAME
-kiri-mode \- switch the running Plasma session between Kiri mode and Plasma mode
+kabochon-mode \- switch the running Plasma session between Kabochon mode and Plasma mode
 .SH SYNOPSIS
-.B kiri-mode
+.B kabochon-mode
 .RI [ OPTIONS ]
 .I COMMAND
 .br
-.B kiri-mode export
+.B kabochon-mode export
 .RI [ FILE ]
 .br
-.B kiri-mode import
+.B kabochon-mode import
 .RB [ \-\-dry\-run ]
 .IR FILE | \fB\-\-karousel\fR
 .br
-.B kiri-mode completion
+.B kabochon-mode completion
 .IR bash | zsh | fish
 .SH DESCRIPTION
-.B kiri-mode
-switches a running Plasma session between Kiri mode and Plasma mode without
+.B kabochon-mode
+switches a running Plasma session between Kabochon mode and Plasma mode without
 logging out.
-Kiri mode loads the Kiri KWin script and the
-.B kiri_*
+Kabochon mode loads the Kabochon KWin script and the
+.B kabochon_*
 effects, unloads the Plasma effects they replace (Slide, Overview, Geometry
 Change, Fade, Scale, Glide, Maximize and Full Screen) and sets the few window
 settings that have no runtime switch: focus policy, desktop wrap-around,
@@ -28,14 +28,14 @@ desktop rows, window snapping and edge tiling.
 Plasma mode undoes all of that.
 .PP
 Your own values stay the truth: they are kept in the
-.B [Kiri-mode]
+.B [Kabochon-mode]
 group of
 .I kwinrc
-while Kiri mode is active and given back when it ends, unless you changed them
+while Kabochon mode is active and given back when it ends, unless you changed them
 in System Settings meanwhile.
 The mode itself is stored in
 .I kwinrc
-(\fBPlugins kiriEnabled\fR), so the next login starts in the mode you left.
+(\fBPlugins kabochonEnabled\fR), so the next login starts in the mode you left.
 .PP
 A switch takes a few dozen D-Bus calls and one write of
 .IR kwinrc ,
@@ -43,8 +43,8 @@ and is done when the command returns.
 Two switches at once (the shortcut pressed twice) are run one after the other.
 .SH COMMANDS
 .TP
-.B kiri
-Switch to Kiri mode.
+.B kabochon
+Switch to Kabochon mode.
 .TP
 .B plasma
 Switch to Plasma mode.
@@ -54,14 +54,14 @@ Switch to the other mode.
 The shortcut Meta+Ctrl+Shift+K runs this command.
 .TP
 .B status
-Show the current mode, whether the Kiri script is loaded and which effects are
+Show the current mode, whether the Kabochon script is loaded and which effects are
 loaded.
 The exit status tells the mode (see
 .BR "EXIT STATUS" ).
 .TP
 \fBexport\fR [\fIFILE\fR]
-Save all Kiri settings (the
-.B [Script-kiri]
+Save all Kabochon settings (the
+.B [Script-kabochon]
 group of
 .IR kwinrc ,
 shortcuts included) as
@@ -71,7 +71,7 @@ Without
 .I FILE
 they go to standard output; the note how many there are goes to standard
 error, so
-.B kiri\-mode export > kiri.conf
+.B kabochon\-mode export > kabochon.conf
 works.
 .TP
 \fBimport\fR \fIFILE\fR
@@ -79,9 +79,9 @@ Write the settings in
 .I FILE
 into
 .I kwinrc
-and ask the running Kiri to read them, which it does at once.
+and ask the running Kabochon to read them, which it does at once.
 Comments and blank lines are ignored; a
-.B [Script-kiri]
+.B [Script-kabochon]
 header line is accepted, so a snippet copied from
 .I kwinrc
 works.
@@ -100,7 +100,7 @@ Karousel's
 .B stackOffsetX
 and
 .B stackOffsetY
-are skipped, Kiri has no column stacking.
+are skipped, Kabochon has no column stacking.
 .TP
 \fBcompletion\fR \fISHELL\fR
 Print a completion script for
@@ -131,11 +131,11 @@ With
 .BR status ,
 print one JSON object:
 .B mode
-(\fB"kiri"\fR or \fB"plasma"\fR),
+(\fB"kabochon"\fR or \fB"plasma"\fR),
 .B script_loaded
 (boolean) and
 .B effects_loaded
-(array of the Kiri and Plasma effects that are loaded).
+(array of the Kabochon and Plasma effects that are loaded).
 .TP
 .BR \-n ", " \-\-dry\-run
 With
@@ -170,7 +170,7 @@ Show the version and exit.
 Success.
 For
 .BR status :
-Kiri mode is active.
+Kabochon mode is active.
 .TP
 .B 1
 A runtime failure, for example neither
@@ -181,7 +181,7 @@ For
 the file is missing or nothing in it could be imported.
 For
 .BR export :
-there are no Kiri settings in
+there are no Kabochon settings in
 .I kwinrc
 or the file can't be written.
 .TP
@@ -196,15 +196,15 @@ Plasma mode is active (like
 .SH FILES
 .TP
 .I ~/.config/kwinrc
-The mode (\fBPlugins kiriEnabled\fR), your saved values (\fB[Kiri-mode]\fR) and Kiri's
-settings (\fB[Script-kiri]\fR).
+The mode (\fBPlugins kabochonEnabled\fR), your saved values (\fB[Kabochon-mode]\fR) and Kabochon's
+settings (\fB[Script-kabochon]\fR).
 .TP
-.I ~/.local/share/kiri/version
-The installed Kiri version, shown by \fB\-\-version\fR.
+.I ~/.local/share/kabochon/version
+The installed Kabochon version, shown by \fB\-\-version\fR.
 .TP
-.I ~/.local/share/applications/kiri-mode.desktop
+.I ~/.local/share/applications/kabochon-mode.desktop
 The shortcut entry that runs
-.BR "kiri\-mode toggle" .
+.BR "kabochon\-mode toggle" .
 .SH ENVIRONMENT
 .TP
 .B NO_COLOR
@@ -222,7 +222,7 @@ Switch to the other mode:
 .PP
 .RS
 .nf
-$ kiri\-mode toggle
+$ kabochon\-mode toggle
 .fi
 .RE
 .PP
@@ -230,7 +230,7 @@ Go back to Plasma without the on-screen message:
 .PP
 .RS
 .nf
-$ kiri\-mode plasma \-\-no\-osd
+$ kabochon\-mode plasma \-\-no\-osd
 .fi
 .RE
 .PP
@@ -238,7 +238,7 @@ Test the mode in a script:
 .PP
 .RS
 .nf
-$ kiri\-mode \-q status && echo "Kiri mode"
+$ kabochon\-mode \-q status && echo "Kabochon mode"
 .fi
 .RE
 .PP
@@ -246,8 +246,8 @@ Machine-readable state:
 .PP
 .RS
 .nf
-$ kiri\-mode status \-\-json
-{"mode":"kiri","script_loaded":true,"effects_loaded":["kiri_motion"]}
+$ kabochon\-mode status \-\-json
+{"mode":"kabochon","script_loaded":true,"effects_loaded":["kabochon_motion"]}
 .fi
 .RE
 .PP
@@ -255,8 +255,8 @@ Back up your settings, and restore them later:
 .PP
 .RS
 .nf
-$ kiri\-mode export ~/kiri.conf
-$ kiri\-mode import ~/kiri.conf
+$ kabochon\-mode export ~/kabochon.conf
+$ kabochon\-mode import ~/kabochon.conf
 .fi
 .RE
 .PP
@@ -264,12 +264,12 @@ Bring Karousel's settings over, looking first:
 .PP
 .RS
 .nf
-$ kiri\-mode import \-\-karousel \-\-dry\-run
-$ kiri\-mode import \-\-karousel
+$ kabochon\-mode import \-\-karousel \-\-dry\-run
+$ kabochon\-mode import \-\-karousel
 .fi
 .RE
 .SH SEE ALSO
-.BR kiri\-update (1),
-.BR niri2kiri (1)
+.BR kabochon\-update (1),
+.BR niri2kabochon (1)
 .PP
-https://github.com/SeniorMatt/kiri
+https://github.com/Kasull-454/Kabochon

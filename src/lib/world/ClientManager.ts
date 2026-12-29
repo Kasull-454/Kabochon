@@ -1,5 +1,5 @@
-// Kiri's own windows (rings, tab indicators, the hotkey overlay) are drawn by the script and never tiled
-const ownCaptions = ["kiri-ring", "kiri-hotkeys"];
+// Kabochon's own windows (rings, tab indicators, the hotkey overlay) are drawn by the script and never tiled
+const ownCaptions = ["kabochon-ring", "kabochon-hotkeys"];
 
 // a closed tiled X11 window that is mapped again right away (SDL full-screen) keeps its place, full-screen state and focus
 const remapHoldMs = 300;
@@ -29,7 +29,7 @@ class ClientManager {
     // the window that had the focus before the current one, and when the current one got it
     private focusedBefore: KwinClient|null = null;
     private lastActivationTime = 0;
-    private lastActivationByKiri = false;
+    private lastActivationByKabochon = false;
     // the shell window (KRunner, a panel popup) that had the focus last
     private lastShellFocused: KwinClient|null = null;
     private shellReturnUntil = 0;
@@ -164,7 +164,7 @@ class ClientManager {
             this.windowRuleEnforcer.shouldTile(kwinClient, open) &&
             this.desktopManager.getDesktopForClient(kwinClient, outputName) !== undefined
         ) {
-            // an app that starts minimized (tray apps), or a window minimized before Kiri started or reloaded, stays
+            // an app that starts minimized (tray apps), or a window minimized before Kabochon started or reloaded, stays
             // minimized and is tiled when it comes back
             constructState = (client: ClientWrapper) => new ClientState.TiledMinimized(this.world, client);
         } else if (
@@ -260,10 +260,10 @@ class ClientManager {
         if (!existing && !(client.stateManager.getState() instanceof ClientState.Shell)) {
             this.applyOpenRules(client, open, wantedDesktop, openOutput);
             if (!Clients.isShellUi(kwinClient)) {
-                KiriFocus.mark(kwinClient);
+                KabochonFocus.mark(kwinClient);
                 if (Workspace.activeWindow === kwinClient) {
                     // KWin activates a new window before the script knows it, so the pointer goes to it now
-                    KiriFocus.take(kwinClient);
+                    KabochonFocus.take(kwinClient);
                     requestCursorWarp();
                 }
             }
@@ -285,7 +285,7 @@ class ClientManager {
     private applyOpenRules(client: ClientWrapper, open: ResolvedRules, wantedDesktop: KwinDesktop|undefined, openOutput?: Output) {
         const kwinClient = client.kwinClient;
         const state = client.stateManager.getState();
-        if (Clients.isKiriSettings(kwinClient)) {
+        if (Clients.isKabochonSettings(kwinClient)) {
             this.placeSettingsWindow(client);
             return;
         }
@@ -344,7 +344,7 @@ class ClientManager {
         const place = ClientManager.centerInArea(area, width, height);
         client.place(place.x, place.y, width, height);
         kwinClient.keepAbove = true;
-        KiriFocus.mark(kwinClient);
+        KabochonFocus.mark(kwinClient);
         activateWindow(kwinClient, "settings window");
     }
 
@@ -356,14 +356,14 @@ class ClientManager {
         const elsewhere = wantedDesktop !== undefined && wantedDesktop !== currentDesktopOn(kwinClient.output);
         if (open.focused === true) {
             if (Workspace.activeWindow !== kwinClient) {
-                KiriFocus.mark(kwinClient);
+                KabochonFocus.mark(kwinClient);
                 activateWindow(kwinClient, "open-focused");
             }
         } else if (open.focused === false || elsewhere) {
             const previous = kwinClient === this.lastFocusedClient ? this.focusedBefore : this.lastFocusedClient;
             if (previous !== null && previous !== kwinClient && this.clientMap.has(previous) && !previous.minimized &&
                 isOnShownDesktop(previous) && Workspace.activeWindow === kwinClient) {
-                KiriFocus.mark(previous);
+                KabochonFocus.mark(previous);
                 activateWindow(previous, "open-focused false");
             }
         }
@@ -624,7 +624,7 @@ class ClientManager {
         // KWin may have dropped the focus already; a neighbour must get it
         const focusLost = Workspace.activeWindow === null || Workspace.activeWindow === kwinClient;
         // KWin's own pick right before the close is reported does not count, only a click does
-        const kwinPicked = this.focusedBefore === kwinClient && !this.lastActivationByKiri && Date.now() - this.lastActivationTime < ClientManager.kwinPickMs;
+        const kwinPicked = this.focusedBefore === kwinClient && !this.lastActivationByKabochon && Date.now() - this.lastActivationTime < ClientManager.kwinPickMs;
         if (kwinClient !== this.lastFocusedClient && !focusLost && !kwinPicked) {
             passFocus = FocusPassing.Type.None;
         }
@@ -684,7 +684,7 @@ class ClientManager {
         const now = Date.now();
         if (active === null) {
             this.shellReturnUntil = now + ClientManager.kwinPickMs;
-        } else if (!Clients.isShellUi(active) && active === this.lastFocusedClient && !this.lastActivationByKiri &&
+        } else if (!Clients.isShellUi(active) && active === this.lastFocusedClient && !this.lastActivationByKabochon &&
             now - this.lastActivationTime < ClientManager.kwinPickMs && !this.isNewClient(active)) {
             this.shellReturnUntil = now + ClientManager.kwinPickMs;
         } else {
@@ -720,7 +720,7 @@ class ClientManager {
     private focusAfterFloatingClose(kwinClient: KwinClient, desktop: Desktop|undefined, kwinPicked: boolean, closedStamp: number) {
         const parent = kwinClient.transientFor;
         if (parent !== null && this.clientMap.has(parent) && !parent.minimized && isOnShownDesktop(parent)) {
-            KiriFocus.mark(parent);
+            KabochonFocus.mark(parent);
             activateWindow(parent, "client-manager");
             requestCursorWarp();
             return;
@@ -736,7 +736,7 @@ class ClientManager {
             }
         }
         if (topmost !== null) {
-            KiriFocus.mark(topmost);
+            KabochonFocus.mark(topmost);
             activateWindow(topmost, "client-manager");
         } else {
             let window = desktop === undefined ? null : desktop.grid.getLastFocusedWindow();
@@ -779,7 +779,7 @@ class ClientManager {
         if (!this.clientMap.has(kwinClient) || !this.isUserFloating(kwinClient)) {
             return;
         }
-        const kwinPicked = this.focusedBefore === kwinClient && !this.lastActivationByKiri && Date.now() - this.lastActivationTime < ClientManager.kwinPickMs;
+        const kwinPicked = this.focusedBefore === kwinClient && !this.lastActivationByKabochon && Date.now() - this.lastActivationTime < ClientManager.kwinPickMs;
         if (kwinClient !== this.lastFocusedClient && !kwinPicked) {
             return;
         }
@@ -1090,7 +1090,7 @@ class ClientManager {
         window.focus();
     }
 
-    // ---- the window-drag touchpad gesture (kiri_swipe sends the finger travel in pixels, the effect paints the window under the
+    // ---- the window-drag touchpad gesture (kabochon_swipe sends the finger travel in pixels, the effect paints the window under the
     // fingers). A tiled window keeps its place in the grid while it is carried: a virtual pointer, starting at the window's
     // centre and moving with the fingers, picks the same drop target as the mouse drag does (insertTarget: a gap between
     // columns, or above or below a window of a column), the same insert hint shows it and the same edge scroll applies.
@@ -1688,7 +1688,7 @@ class ClientManager {
         return this.clientMap.has(kwinClient);
     }
 
-    // where a tiled window ends up (niri warps to it), null while Kiri has not placed it yet
+    // where a tiled window ends up (niri warps to it), null while Kabochon has not placed it yet
     public getWarpFrame(kwinClient: KwinClient) {
         const window = this.findTiledWindow(kwinClient);
         return window === null ? undefined : window.client.getPlacement();
@@ -1730,7 +1730,7 @@ class ClientManager {
         if (this.shellReturnUntil > 0) {
             const armed = Date.now() <= this.shellReturnUntil;
             this.shellReturnUntil = 0;
-            if (armed && !KiriFocus.peek(kwinClient) && !this.isNewClient(kwinClient)) {
+            if (armed && !KabochonFocus.peek(kwinClient) && !this.isNewClient(kwinClient)) {
                 const before = Workspace.activeWindow;
                 this.activateShellReturn(kwinClient);
                 if (Workspace.activeWindow !== before) {
@@ -1746,12 +1746,12 @@ class ClientManager {
             // not after a switch to another desktop or a minimize, where KWin's pick is the user's
             isOnShownDesktop(warped.client) && !warped.client.minimized &&
 
-            this.isFloating(kwinClient) && !KiriFocus.peek(kwinClient) && this.clientMap.has(warped.client) &&
+            this.isFloating(kwinClient) && !KabochonFocus.peek(kwinClient) && this.clientMap.has(warped.client) &&
             // a dialog of the window (X11 modal ones take every activation of their parent) is KWin's choice, and one
             // return per second at most: KWin may hand the focus back at once, and that must never become a loop
             !ClientManager.isTransientOf(kwinClient, warped.client) && now - this.lastWarpReturn >= ClientManager.warpReturnGapMs) {
             this.lastWarpReturn = now;
-            KiriFocus.mark(warped.client);
+            KabochonFocus.mark(warped.client);
             activateWindow(warped.client, "client-manager");
             return;
         }
@@ -1759,20 +1759,20 @@ class ClientManager {
             this.focusedBefore = this.lastFocusedClient;
         }
         this.lastActivationTime = Date.now();
-        this.lastActivationByKiri = KiriFocus.peek(kwinClient);
+        this.lastActivationByKabochon = KabochonFocus.peek(kwinClient);
         this.lastFocusedClient = kwinClient;
         this.lastPickStamp = this.focusStamps.get(kwinClient) ?? 0;
         this.focusStamps.set(kwinClient, ++this.focusCounter);
-        // like niri, only focus changes made by Kiri move the cursor
-        const focusedByKiri = KiriFocus.take(kwinClient);
-        const warp = this.config.cursorFollowsFocus && focusedByKiri;
+        // like niri, only focus changes made by Kabochon move the cursor
+        const focusedByKabochon = KabochonFocus.take(kwinClient);
+        const warp = this.config.cursorFollowsFocus && focusedByKabochon;
         if (this.isFloating(kwinClient)) {
             this.floatingFocusOrder = this.floatingFocusOrder.filter(c => c !== kwinClient);
             this.floatingFocusOrder.push(kwinClient);
         }
         const window = this.findTiledWindow(kwinClient);
         if (window !== null) {
-            const holdView = KiriFocus.takeHoldView(kwinClient);
+            const holdView = KabochonFocus.takeHoldView(kwinClient);
             const held = this.closedSlot !== null || holdView ? window.column.grid.desktop.getScrollX() : null;
             window.onFocused();
             if (held !== null) {
@@ -1907,7 +1907,7 @@ class ClientManager {
             }
         }
         if (best !== null) {
-            KiriFocus.mark(best);
+            KabochonFocus.mark(best);
             activateWindow(best, "client-manager");
         }
         return best !== null;
@@ -1961,7 +1961,7 @@ class ClientManager {
             }
         }
         if (best !== null && best !== active) {
-            KiriFocus.mark(best);
+            KabochonFocus.mark(best);
             activateWindow(best, "client-manager");
         }
     }

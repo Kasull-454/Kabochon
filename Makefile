@@ -33,38 +33,38 @@ install: build
 	kpackagetool6 --type=KWin/Effect --install=./effect || kpackagetool6 --type=KWin/Effect --upgrade=./effect
 
 uninstall:
-	kpackagetool6 --type=KWin/Script --remove=kiri
-	kpackagetool6 --type=KWin/Effect --remove=kiri_animations
+	kpackagetool6 --type=KWin/Script --remove=kabochon
+	kpackagetool6 --type=KWin/Effect --remove=kabochon_animations
 
 package: build
-	rm -rf ./kiri-pkg-tmp
-	mkdir -p ./kiri-pkg-tmp/kiri_${subst .,_,${VERSION}}
-	cp -r ./package ./effect ./effect-cpp ./locale ./po ./kiri-pkg-tmp/kiri_${subst .,_,${VERSION}}/
-	cp ./tools/install.sh ./tools/uninstall.sh ./tools/kiri-mode ./tools/kiri-update ./tools/niri2kiri.py ./LICENSE ./README.md ./kiri-pkg-tmp/kiri_${subst .,_,${VERSION}}/
-	cp -r ./tools/systemd ./tools/man ./kiri-pkg-tmp/kiri_${subst .,_,${VERSION}}/
-	rm -rf ./kiri-pkg-tmp/kiri_${subst .,_,${VERSION}}/effect-cpp/build
-	tar -czf ./kiri_${subst .,_,${VERSION}}.tar.gz -C ./kiri-pkg-tmp kiri_${subst .,_,${VERSION}}
-	rm -rf ./kiri-pkg-tmp
-	rm -f ./kiri_${subst .,_,${VERSION}}.kwinscript
+	rm -rf ./kabochon-pkg-tmp
+	mkdir -p ./kabochon-pkg-tmp/kabochon_${subst .,_,${VERSION}}
+	cp -r ./package ./effect ./effect-cpp ./locale ./po ./kabochon-pkg-tmp/kabochon_${subst .,_,${VERSION}}/
+	cp ./tools/install.sh ./tools/uninstall.sh ./tools/kabochon-mode ./tools/kabochon-update ./tools/niri2kabochon.py ./LICENSE ./README.md ./kabochon-pkg-tmp/kabochon_${subst .,_,${VERSION}}/
+	cp -r ./tools/systemd ./tools/man ./kabochon-pkg-tmp/kabochon_${subst .,_,${VERSION}}/
+	rm -rf ./kabochon-pkg-tmp/kabochon_${subst .,_,${VERSION}}/effect-cpp/build
+	tar -czf ./kabochon_${subst .,_,${VERSION}}.tar.gz -C ./kabochon-pkg-tmp kabochon_${subst .,_,${VERSION}}
+	rm -rf ./kabochon-pkg-tmp
+	rm -f ./kabochon_${subst .,_,${VERSION}}.kwinscript
 	# the .kwinscript (KDE Store) has no compiled settings page, so it uses KWin's generic one, like install.sh does
-	# when kcm_kiri is missing; the Configure button is gone otherwise
-	cp -r ./package ./kiri-pkg-tmp
-	sed -i 's#kwin/effects/configs/kcm_kiri#kwin/effects/configs/kcm_kwin4_genericscripted#' ./kiri-pkg-tmp/metadata.json
+	# when kcm_kabochon is missing; the Configure button is gone otherwise
+	cp -r ./package ./kabochon-pkg-tmp
+	sed -i 's#kwin/effects/configs/kcm_kabochon#kwin/effects/configs/kcm_kwin4_genericscripted#' ./kabochon-pkg-tmp/metadata.json
 	# it has no effects either: the settings page shows only what works without them, and says where the rest is
-	node ./tools/store-config-ui.mjs ./package/contents/ui/config.ui ./kiri-pkg-tmp/contents/ui/config.ui
+	node ./tools/store-config-ui.mjs ./package/contents/ui/config.ui ./kabochon-pkg-tmp/contents/ui/config.ui
 	# and it knows it is the light version: Edition.qml says so, and the popup that offers the full install comes with its launcher
-	sed -i 's#readonly property bool light: false#readonly property bool light: true#' ./kiri-pkg-tmp/contents/ui/Edition.qml
-	grep -q 'bool light: true' ./kiri-pkg-tmp/contents/ui/Edition.qml
-	mkdir -p ./kiri-pkg-tmp/contents/tools
-	cp ./tools/light/install-full.sh ./kiri-pkg-tmp/contents/tools/install-full.sh
-	cd ./kiri-pkg-tmp && zip -qr ../kiri_${subst .,_,${VERSION}}.kwinscript .
-	rm -rf ./kiri-pkg-tmp
+	sed -i 's#readonly property bool light: false#readonly property bool light: true#' ./kabochon-pkg-tmp/contents/ui/Edition.qml
+	grep -q 'bool light: true' ./kabochon-pkg-tmp/contents/ui/Edition.qml
+	mkdir -p ./kabochon-pkg-tmp/contents/tools
+	cp ./tools/light/install-full.sh ./kabochon-pkg-tmp/contents/tools/install-full.sh
+	cd ./kabochon-pkg-tmp && zip -qr ../kabochon_${subst .,_,${VERSION}}.kwinscript .
+	rm -rf ./kabochon-pkg-tmp
 
 # builds and installs everything on this machine, including the compiled effects
 install-all: build
 	./tools/install.sh
 
-# the texts of the translations: po/kiri.pot and the merge into po/*.po (translate the new texts, then make build checks them)
+# the texts of the translations: po/kabochon.pot and the merge into po/*.po (translate the new texts, then make build checks them)
 i18n:
 	./tools/i18n-extract.sh
 

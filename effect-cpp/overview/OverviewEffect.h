@@ -1,8 +1,8 @@
 /*
-    Kiri overview. License: GPL-3.0-or-later.
+    Kabochon overview. License: GPL-3.0-or-later.
 
     niri's overview as a KWin effect: every virtual desktop is drawn zoomed out (niri's default zoom 0.5) and
-    stacked vertically, with the windows where the Kiri script placed them. The script sends the layout (rects per
+    stacked vertically, with the windows where the Kabochon script placed them. The script sends the layout (rects per
     window per desktop) as JSON, opens and closes the overview, and polls for what the user did in it (activate a
     window, drop one, scroll a desktop), because scripts cannot receive calls. The scene is drawn by QML
     (qml/Main.qml) on top of KWin's QuickSceneEffect, which also supplies the window thumbnails; the springs for the
@@ -14,8 +14,8 @@
 #include "AnimConfig.h"
 #include "BlurMatch.h"
 #include "NiriSwipe.h"
-#include "KiriColor.h"
-#include "KiriDBus.h"
+#include "KabochonColor.h"
+#include "KabochonDBus.h"
 #include "effect/effectwindow.h"
 #include "effect/quickeffect.h"
 
@@ -41,7 +41,7 @@ class OverviewKeyGate;
 class OverviewEffect : public QuickSceneEffect
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "org.kde.kiri.Overview")
+    Q_CLASSINFO("D-Bus Interface", "org.kde.kabochon.Overview")
     Q_PROPERTY(QString layout READ layout NOTIFY layoutChanged)
     // 0 = normal view, 1 = fully zoomed out
     Q_PROPERTY(qreal progress READ progress NOTIFY progressChanged)
@@ -49,7 +49,7 @@ class OverviewEffect : public QuickSceneEffect
     Q_PROPERTY(qreal wsIndex READ wsIndex NOTIFY wsIndexChanged)
     // "output name/desktop id" -> horizontal view offset being shown (springs to the layout's scroll)
     Q_PROPERTY(QVariantMap viewOffsets READ viewOffsets NOTIFY viewOffsetsChanged)
-    // niri's overview { zoom; backdrop-color; workspace-shadow } from the Kiri settings
+    // niri's overview { zoom; backdrop-color; workspace-shadow } from the Kabochon settings
     Q_PROPERTY(qreal zoom READ zoom NOTIFY optionsChanged)
     // niri gestures { dnd-edge-view-scroll; dnd-edge-workspace-switch }: viewWidth/viewDelay/viewSpeed,
     // wsHeight/wsDelay/wsSpeed
@@ -58,7 +58,7 @@ class OverviewEffect : public QuickSceneEffect
     Q_PROPERTY(bool shadowOn READ shadowOn NOTIFY optionsChanged)
     Q_PROPERTY(bool backdropBlur READ backdropBlur NOTIFY optionsChanged)
     Q_PROPERTY(int backdropBlurRadius READ backdropBlurRadius NOTIFY optionsChanged)
-    // the corner radius of the normal view (the Kiri setting), in layout px
+    // the corner radius of the normal view (the Kabochon setting), in layout px
     Q_PROPERTY(qreal cornerRadius READ cornerRadius NOTIFY optionsChanged)
     // overviewDesktopCornerRadius: the desktops' corners, in pixels of the normal view (0: square)
     Q_PROPERTY(qreal desktopCornerRadius READ desktopCornerRadius NOTIFY optionsChanged)
@@ -68,7 +68,7 @@ class OverviewEffect : public QuickSceneEffect
     Q_PROPERTY(qreal shadowOffsetX READ shadowOffsetX NOTIFY optionsChanged)
     Q_PROPERTY(qreal shadowOffsetY READ shadowOffsetY NOTIFY optionsChanged)
     Q_PROPERTY(QColor shadowColor READ shadowColor NOTIFY optionsChanged)
-    // the window shadow of the normal view (kiri_decorations), which the tiles draw the same
+    // the window shadow of the normal view (kabochon_decorations), which the tiles draw the same
     Q_PROPERTY(bool winShadowOn READ winShadowOn NOTIFY optionsChanged)
     Q_PROPERTY(qreal winShadowOffsetX READ winShadowOffsetX NOTIFY optionsChanged)
     Q_PROPERTY(qreal winShadowOffsetY READ winShadowOffsetY NOTIFY optionsChanged)
@@ -89,7 +89,7 @@ class OverviewEffect : public QuickSceneEffect
     // "off", "hover" or "always"
     Q_PROPERTY(QString windowTitles READ windowTitles NOTIFY optionsChanged)
     Q_PROPERTY(bool closing READ isClosing NOTIFY closingChanged)
-    // window id -> rect where kiri_motion paints it at the moment the overview opens (see acquire())
+    // window id -> rect where kabochon_motion paints it at the moment the overview opens (see acquire())
     Q_PROPERTY(QVariantMap startRects READ startRects NOTIFY startRectsChanged)
     // KWin's seat has a drag-and-drop going on (a file, text, ... dragged between clients)
     Q_PROPERTY(bool seatDrag READ seatDrag NOTIFY seatDragChanged)
@@ -140,7 +140,7 @@ public:
     // the window is closed (or gone): its tile plays the close animation instead of just vanishing
     Q_INVOKABLE bool windowGone(const QString &windowId) const;
     // Animations for the tiles: window-movement (kind 0) or window-resize (kind 1) springs from `from` to `to`; a retarget restarts
-    // from the current value at rest, exactly like niri's animate_move_*_from and kiri_motion do. Kind 2 is window-open and kind 3
+    // from the current value at rest, exactly like niri's animate_move_*_from and kabochon_motion do. Kind 2 is window-open and kind 3
     // window-close (their curves and lengths, from `from` to `to`).
     // The handle is -1 when the animation is off (jump), and must be freed when done.
     Q_INVOKABLE int glideStart(int kind, double from, double to);
@@ -181,7 +181,7 @@ public:
     bool seatDrag() const { return m_seatDrag; }
     QVariantMap drag() const { return m_drag; }
 
-    void prePaintScreen(ScreenPrePaintData &data KIRI_PT_DECL) override;
+    void prePaintScreen(ScreenPrePaintData &data KABOCHON_PT_DECL) override;
     // the settings page sends no kconfig change notification (see ReconfigureEffects.h): this is how a new animation setting arrives
     void reconfigure(ReconfigureFlags) override
     {
@@ -189,7 +189,7 @@ public:
         NiriAnim::reload();
     }
     void postPaintScreen() override;
-    void prePaintWindow(RenderView *view, EffectWindow *w, WindowPrePaintData &data KIRI_PT_DECL) override;
+    void prePaintWindow(RenderView *view, EffectWindow *w, WindowPrePaintData &data KABOCHON_PT_DECL) override;
     int requestedEffectChainPosition() const override { return 70; }
     // QuickSceneEffect takes every touch while it holds views, and the cached views of a closed overview stay (see warm()):
     // only a running overview, or a finger that went down while it was open, may take touches (issue 134)
@@ -200,7 +200,7 @@ public:
 
 
 public Q_SLOTS:
-    // ---- from the Kiri script (D-Bus), every argument a JSON string
+    // ---- from the Kabochon script (D-Bus), every argument a JSON string
     // opens, or closes when it is open; `layout` is the layout JSON: one screen's layout, or {"screens":[layout,...]}
     // with one layout per screen (the desktops of each screen, with that screen's own current one)
     Q_SCRIPTABLE QString toggle(const QString &layout);
@@ -264,14 +264,14 @@ public Q_SLOTS:
     // niri overview_scroll_swipe_gesture: two-finger touchpad scroll. `down` is towards the next desktop, `right`
     // scrolls the view of `desktopId` (the one under the pointer) in layout px
     void touchpadScroll(qreal right, qreal down, const QString &desktopId, const QString &output);
-    // runs a Kiri action by name (the keys niri hardcodes in the overview: Left/Right/Up/Down)
-    void invokeKiriAction(const QString &action);
+    // runs a Kabochon action by name (the keys niri hardcodes in the overview: Left/Right/Up/Down)
+    void invokeKabochonAction(const QString &action);
     // niri dnd-edge-workspace-switch: moves the desktops by `delta` indices while a window is dragged at the top/bottom edge
     void dndEdgeWorkspace(qreal delta, const QString &output);
     void dndEdgeEnd(const QString &output);
     // the pointer in global logical coordinates (the QML scene polls it during a drag-and-drop, which sends it no events)
     QPointF cursorPosition() const;
-    // kiri_swipe's window-drag in the overview: phase b (begin: true when the overview is open and takes it), m (move by dx, dy
+    // kabochon_swipe's window-drag in the overview: phase b (begin: true when the overview is open and takes it), m (move by dx, dy
     // of a virtual pointer that replaces the mouse pointer), e (end: drop) or c (cancel)
     bool touchDrag(const QString &phase, double dx, double dy);
     // the scene found no window to carry: the virtual pointer is let go
@@ -279,7 +279,7 @@ public Q_SLOTS:
     void moveTouch(double x, double y) { m_touchPos = QPointF(x, y); }
     QPointF pointerPos() const { return m_pointerPos; }
     bool leftHeld() const { return m_leftHeld; }
-    bool debugDrag() const { return qEnvironmentVariableIsSet("KIRI_OVERVIEW_DEBUG"); }
+    bool debugDrag() const { return qEnvironmentVariableIsSet("KABOCHON_OVERVIEW_DEBUG"); }
     // the scene of the dragged window publishes it; the scene under the pointer on another output publishes where a drop would go
     void setDrag(const QVariantMap &drag);
     void setDropTarget(const QVariantMap &target);
@@ -314,7 +314,7 @@ Q_SIGNALS:
     void glideTick();
 
 private:
-    int m_generation = KiriDBus::newGeneration();
+    int m_generation = KabochonDBus::newGeneration();
     struct Scroll
     {
         NiriAnim::Anim spring;
@@ -330,10 +330,10 @@ private:
         // clamped place when he dragged past the end (the script publishes nothing more when its scroll stays put)
         bool hasPublished = false;
         double published = 0;
-        // a touchpad swipe moves it (kiri_swipe's picture, the same motion as outside the overview)
+        // a touchpad swipe moves it (kabochon_swipe's picture, the same motion as outside the overview)
         bool swiping = false;
         int swipeId = 0;
-        double anchorShown = 0, anchorShift = 0; // what was shown and kiri_swipe's shift when the swipe was first seen
+        double anchorShown = 0, anchorShift = 0; // what was shown and kabochon_swipe's shift when the swipe was first seen
         bool absolute = false;
         double residual = 0; // shown minus the swipe's own place when that became known; it fades out
         double residualSince = 0;
@@ -384,7 +384,7 @@ private:
     bool m_winShadowOn = false, m_winShadowBehind = false;
     qreal m_winShadowOffsetX = 0, m_winShadowOffsetY = 5, m_winShadowSoftness = 30, m_winShadowSpread = 5;
     QColor m_winShadowColor = QColor(0, 0, 0, 0x77), m_winShadowInactive = QColor(0, 0, 0, 0x59);
-    // the focus ring, border and insert hint of the normal view, as set in Kiri's settings
+    // the focus ring, border and insert hint of the normal view, as set in Kabochon's settings
     bool m_ringOn = true;
     qreal m_ringWidth = 4;
     QColor m_ringColor = QColor(0x7f, 0xc8, 0xff);
@@ -489,7 +489,7 @@ private:
     QElapsedTimer m_clock;
     qint64 m_lastFrame = 0;
     qint64 m_prePaint = 0; // when the frame being painted began (0: none)
-    qint64 m_ftApply = 0, m_ftTick = 0, m_ftPre = 0, m_ftStart = 0, m_ftLast = 0, m_ftCpu = 0; // KIRI_OVERVIEW_FRAMES timing (us)
+    qint64 m_ftApply = 0, m_ftTick = 0, m_ftPre = 0, m_ftStart = 0, m_ftLast = 0, m_ftCpu = 0; // KABOCHON_OVERVIEW_FRAMES timing (us)
     qint64 m_costMax = 0;  // the longest prePaint-to-postPaint time of this animation
     bool m_moving = false; // an animation runs: ask for the next frame (see postPaintScreen)
     // the scene was built once (see warm()); later calls do nothing

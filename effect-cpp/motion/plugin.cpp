@@ -1,9 +1,9 @@
 #include "KwinVersion.h"
 #include "MotionEffect.h"
 
-namespace KiriMotion
+namespace KabochonMotion
 {
-KWIN_EFFECT_FACTORY_SUPPORTED(Effect, "metadata.json", return kiriKwinMatches() && Effect::supported();)
+KWIN_EFFECT_FACTORY_SUPPORTED(Effect, "metadata.json", return kabochonKwinMatches() && Effect::supported();)
 }
 
 #include "plugin.moc"

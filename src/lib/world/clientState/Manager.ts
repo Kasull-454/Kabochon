@@ -30,7 +30,7 @@ namespace ClientState {
         }
     }
 
-    // the window of a state that failed to start: nothing of Kiri is left on it
+    // the window of a state that failed to start: nothing of Kabochon is left on it
     class Released implements State {
         public destroy(passFocus: FocusPassing.Type) {}
     }

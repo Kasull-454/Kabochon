@@ -1,4 +1,4 @@
-// Kiri's settings page: KWin's generic script page (config.ui + main.xml on kwinrc [Script-kiri]) with a reset
+// Kabochon's settings page: KWin's generic script page (config.ui + main.xml on kwinrc [Script-kabochon]) with a reset
 // button next to every setting and a "Reset page" button on every tab. Resetting only changes the widgets;
 // Apply or OK saves, like any other change.
 #include <algorithm>
@@ -190,15 +190,15 @@ public:
     }
 };
 
-// Kiri's texts are in English in the source and in config.ui (what the form loader and every tr() of the page's classes
-// ask Qt to translate) and are looked up in Kiri's own catalog, kiri.mo (po/ in the repository), with ki18n. One
+// Kabochon's texts are in English in the source and in config.ui (what the form loader and every tr() of the page's classes
+// ask Qt to translate) and are looked up in Kabochon's own catalog, kabochon.mo (po/ in the repository), with ki18n. One
 // translator for all of it, so no text has to be wrapped twice. The context of Qt's tr() is not used (the texts are
 // unique); a disambiguation (the "comment" of a text in Designer) becomes the msgctxt. A text without a translation
 // answers with nothing, so Qt's own translations (button boxes, file dialogs) still apply.
 // true once any text found a translation: the page is not in English (the Shortcuts tab then sorts its rows by what they are called now)
 static bool s_pageTranslated = false;
 
-class KiriTranslator : public QTranslator
+class KabochonTranslator : public QTranslator
 {
 public:
     using QTranslator::QTranslator;
@@ -214,7 +214,7 @@ public:
         const QByteArray comment = disambiguation ? QByteArray(disambiguation) : QByteArray();
         auto lookup = [&comment](const QString &what) {
             const QByteArray utf8 = what.toUtf8();
-            KLocalizedString message = comment.isEmpty() ? ki18nd("kiri", utf8.constData()) : ki18ndc("kiri", comment.constData(), utf8.constData());
+            KLocalizedString message = comment.isEmpty() ? ki18nd("kabochon", utf8.constData()) : ki18ndc("kabochon", comment.constData(), utf8.constData());
             // Qt fills in %1 ... itself (tr("%1 fingers").arg(n)): each one is handed back as it is, else ki18n marks it
             // "(I18N_ARGUMENT_MISSING)"
             static const QRegularExpression placeholder(QStringLiteral("%([1-9])"));
@@ -253,23 +253,23 @@ public:
 
 } // namespace
 
-class KiriConfig : public KCModule
+class KabochonConfig : public KCModule
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "org.kde.kiri.Settings")
+    Q_CLASSINFO("D-Bus Interface", "org.kde.kabochon.Settings")
 
 public:
-    KiriConfig(const QString &pluginId, const QString &action, QWidget *parent)
+    KabochonConfig(const QString &pluginId, const QString &action, QWidget *parent)
         : KCModule(parent, KPluginMetaData())
         , m_id(pluginId)
     {
-        QCoreApplication::installTranslator(new KiriTranslator(this)); // before any text is made
+        QCoreApplication::installTranslator(new KabochonTranslator(this)); // before any text is made
         widget()->installEventFilter(this); // the Show event starts the work that waits for the window
         createUi();
-        QTimer::singleShot(1000, this, &KiriConfig::afterShow); // in case the window is never shown (no Show event)
+        QTimer::singleShot(1000, this, &KabochonConfig::afterShow); // in case the window is never shown (no Show event)
         // lets the hotkey overlay show an action in a settings window that is open already
         QDBusConnection bus = QDBusConnection::sessionBus();
-        if (bus.registerService(QStringLiteral("org.kde.kiri.Settings"))) {
+        if (bus.registerService(QStringLiteral("org.kde.kabochon.Settings"))) {
             m_ownsService = true;
             bus.registerObject(QStringLiteral("/Settings"), this, QDBusConnection::ExportScriptableSlots);
         }
@@ -317,12 +317,12 @@ public:
         refreshAll();
     }
 
-    ~KiriConfig() override
+    ~KabochonConfig() override
     {
         // System Settings keeps running after the page is closed: the next page takes the name over
         if (m_ownsService) {
             QDBusConnection::sessionBus().unregisterObject(QStringLiteral("/Settings"));
-            QDBusConnection::sessionBus().unregisterService(QStringLiteral("org.kde.kiri.Settings"));
+            QDBusConnection::sessionBus().unregisterService(QStringLiteral("org.kde.kabochon.Settings"));
         }
     }
 
@@ -383,15 +383,15 @@ private:
 
         const QString root = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("kwin/scripts/") + m_id, QStandardPaths::LocateDirectory);
         if (root.isEmpty()) {
-            return fail(tr("Could not locate the Kiri package"));
+            return fail(tr("Could not locate the Kabochon package"));
         }
         QFile xml(root + QStringLiteral("/contents/config/main.xml"));
         QFile ui(root + QStringLiteral("/contents/ui/config.ui"));
         const QString missing = !xml.exists() ? xml.fileName() : !ui.open(QFile::ReadOnly) ? ui.fileName() : QString();
         if (!missing.isEmpty()) {
-            // the usual cause: Kiri was installed from GitHub's "Source code" download or a git clone, which is not built
-            return fail(tr("Could not read %1\n\nThis happens when Kiri is installed from the source code instead of a release.\n"
-                           "Install kiri_<version>.tar.gz from https://github.com/SeniorMatt/kiri/releases with ./install.sh.")
+            // the usual cause: Kabochon was installed from GitHub's "Source code" download or a git clone, which is not built
+            return fail(tr("Could not read %1\n\nThis happens when Kabochon is installed from the source code instead of a release.\n"
+                           "Install kabochon_<version>.tar.gz from https://github.com/Kasull-454/Kabochon/releases with ./install.sh.")
                             .arg(missing));
         }
 
@@ -504,7 +504,7 @@ private:
         const QByteArray placeholder = data.mid(start, titleEnd + 12 - start) + "<layout class=\"QVBoxLayout\"><property name=\"margin\"><number>0</number></property>"
                                                                                   "<property name=\"spacing\"><number>0</number></property></layout></widget>";
         data.replace(start, end - start, placeholder);
-        return QByteArray("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ui version=\"4.0\"><class>KiriShortcuts</class>") + page + "<connections>" + connection
+        return QByteArray("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ui version=\"4.0\"><class>KabochonShortcuts</class>") + page + "<connections>" + connection
             + "</connections></ui>";
     }
 
@@ -530,7 +530,7 @@ private:
         setupShortcuts(page);
         refreshAll();
         startWork();
-        QTimer::singleShot(0, this, &KiriConfig::fitWindow);
+        QTimer::singleShot(0, this, &KabochonConfig::fitWindow);
     }
 
     // the margins every page has: the style's, the same on every tab
@@ -1072,7 +1072,7 @@ private:
                         if (got.isValid()) {
                             const QVariantMap map = got.value();
                             const QString id = map.value(QStringLiteral("uniqueName")).toString();
-                            if (id.endsWith(QLatin1String(".desktop")) && id != QLatin1String("kiri-mode.desktop")) {
+                            if (id.endsWith(QLatin1String(".desktop")) && id != QLatin1String("kabochon-mode.desktop")) {
                                 m_progCandidates.append({id, map.value(QStringLiteral("friendlyName")).toString(), QString()});
                             }
                         }
@@ -1214,31 +1214,31 @@ private:
     // text). Every text setting has one except the niri config paste.
     void addListEditors(QWidget *form)
     {
-        swapInEditor(form, "gestureBinds", [](QPlainTextEdit *text) { return new KiriGestureEditor::Editor(text); });
-        swapInEditor(form, "windowRules", [](QPlainTextEdit *text) { return KiriWindowRules::create(text); });
-        swapInEditor(form, "desktopLayouts", [](QPlainTextEdit *text) { return KiriOverrides::create(text, false); });
-        swapInEditor(form, "outputOverrides", [](QPlainTextEdit *text) { return KiriOverrides::create(text, true); });
-        swapInEditor(form, "pointerBinds", [](QPlainTextEdit *text) { return new KiriPointerEditor::Editor(text); });
+        swapInEditor(form, "gestureBinds", [](QPlainTextEdit *text) { return new KabochonGestureEditor::Editor(text); });
+        swapInEditor(form, "windowRules", [](QPlainTextEdit *text) { return KabochonWindowRules::create(text); });
+        swapInEditor(form, "desktopLayouts", [](QPlainTextEdit *text) { return KabochonOverrides::create(text, false); });
+        swapInEditor(form, "outputOverrides", [](QPlainTextEdit *text) { return KabochonOverrides::create(text, true); });
+        swapInEditor(form, "pointerBinds", [](QPlainTextEdit *text) { return new KabochonPointerEditor::Editor(text); });
         swapInEditor(form, "floatClasses", [](QPlainTextEdit *text) {
-            return new KiriRuleEditors::ClassListEditor(text, QCoreApplication::translate("KiriRuleEditors", "Windows of these classes are never tiled."));
+            return new KabochonRuleEditors::ClassListEditor(text, QCoreApplication::translate("KabochonRuleEditors", "Windows of these classes are never tiled."));
         });
         swapInEditor(form, "tileClasses", [](QPlainTextEdit *text) {
-            return new KiriRuleEditors::ClassListEditor(text, QCoreApplication::translate("KiriRuleEditors", "Windows of these classes are always tiled."));
+            return new KabochonRuleEditors::ClassListEditor(text, QCoreApplication::translate("KabochonRuleEditors", "Windows of these classes are always tiled."));
         });
-        swapInEditor(form, "columnWidthRules", [](QPlainTextEdit *text) { return new KiriRuleEditors::ColumnWidthEditor(text); });
+        swapInEditor(form, "columnWidthRules", [](QPlainTextEdit *text) { return new KabochonRuleEditors::ColumnWidthEditor(text); });
         swapInLineEditor(form, "namedDesktops", [](QLineEdit *text) {
-            return new KiriRuleEditors::NameListEditor(text, QCoreApplication::translate("KiriRuleEditors", "Desktops that always exist, at the top, in this order."), true);
+            return new KabochonRuleEditors::NameListEditor(text, QCoreApplication::translate("KabochonRuleEditors", "Desktops that always exist, at the top, in this order."), true);
         });
         swapInLineEditor(form, "desktopBindNames", [](QLineEdit *text) {
-            return new KiriRuleEditors::NameListEditor(text, QCoreApplication::translate("KiriRuleEditors", "The first name is what \"Desktop: focus named 1\" goes to, the second is for 2, and so on."), true);
+            return new KabochonRuleEditors::NameListEditor(text, QCoreApplication::translate("KabochonRuleEditors", "The first name is what \"Desktop: focus named 1\" goes to, the second is for 2, and so on."), true);
         });
-        swapInLineEditor(form, "animWindowOpen", [](QLineEdit *text) { return new KiriAnimEditor::Editor(text, QStringLiteral("ease-out-expo 150")); });
-        swapInLineEditor(form, "animWindowClose", [](QLineEdit *text) { return new KiriAnimEditor::Editor(text, QStringLiteral("ease-out-quad 150")); });
-        swapInLineEditor(form, "animWindowMovement", [](QLineEdit *text) { return new KiriAnimEditor::Editor(text, QStringLiteral("spring 1 800 0.0001")); });
-        swapInLineEditor(form, "animWindowResize", [](QLineEdit *text) { return new KiriAnimEditor::Editor(text, QStringLiteral("spring 1 800 0.0001")); });
-        swapInLineEditor(form, "animHorizontalViewMovement", [](QLineEdit *text) { return new KiriAnimEditor::Editor(text, QStringLiteral("spring 1 800 0.0001")); });
-        swapInLineEditor(form, "animWorkspaceSwitch", [](QLineEdit *text) { return new KiriAnimEditor::Editor(text, QStringLiteral("spring 1 1000 0.0001")); });
-        swapInLineEditor(form, "animOverviewOpenClose", [](QLineEdit *text) { return new KiriAnimEditor::Editor(text, QStringLiteral("spring 1 800 0.0001")); });
+        swapInLineEditor(form, "animWindowOpen", [](QLineEdit *text) { return new KabochonAnimEditor::Editor(text, QStringLiteral("ease-out-expo 150")); });
+        swapInLineEditor(form, "animWindowClose", [](QLineEdit *text) { return new KabochonAnimEditor::Editor(text, QStringLiteral("ease-out-quad 150")); });
+        swapInLineEditor(form, "animWindowMovement", [](QLineEdit *text) { return new KabochonAnimEditor::Editor(text, QStringLiteral("spring 1 800 0.0001")); });
+        swapInLineEditor(form, "animWindowResize", [](QLineEdit *text) { return new KabochonAnimEditor::Editor(text, QStringLiteral("spring 1 800 0.0001")); });
+        swapInLineEditor(form, "animHorizontalViewMovement", [](QLineEdit *text) { return new KabochonAnimEditor::Editor(text, QStringLiteral("spring 1 800 0.0001")); });
+        swapInLineEditor(form, "animWorkspaceSwitch", [](QLineEdit *text) { return new KabochonAnimEditor::Editor(text, QStringLiteral("spring 1 1000 0.0001")); });
+        swapInLineEditor(form, "animOverviewOpenClose", [](QLineEdit *text) { return new KabochonAnimEditor::Editor(text, QStringLiteral("spring 1 800 0.0001")); });
         // more editors: one swapInEditor line each
     }
 
@@ -1292,12 +1292,12 @@ private:
         if (QToolButton *button = m_anchors.take(text)) {
             m_anchors.insert(editor, button);
             editor->installEventFilter(this);
-            text->setProperty("kiriAnchor", QVariant::fromValue<QWidget *>(editor));
+            text->setProperty("kabochonAnchor", QVariant::fromValue<QWidget *>(editor));
             place(editor, button);
         }
     }
 
-    // "Import niri config..." under the paste box: converts a niri config.kdl with niri2kiri --json and puts the
+    // "Import niri config..." under the paste box: converts a niri config.kdl with niri2kabochon --json and puts the
     // result into the widgets (Apply or OK saves, like any other change)
     void addImportButton(QWidget *form)
     {
@@ -1308,7 +1308,7 @@ private:
         }
         auto *button = new QPushButton(QIcon::fromTheme(QStringLiteral("document-import")), tr("Import niri config..."));
         button->setToolTip(tr("Convert a niri config.kdl into this dialog's settings, shortcuts and window rules, once. "
-                              "Nothing is saved until you press Apply. Things Kiri has no use for are listed afterwards."));
+                              "Nothing is saved until you press Apply. Things Kabochon has no use for are listed afterwards."));
         grid->addRow(button);
         connect(button, &QPushButton::clicked, this, [this, form] {
             importNiri(form);
@@ -1317,7 +1317,7 @@ private:
 
     static QString findConverter()
     {
-        for (const char *name : {"niri2kiri", "niri2kiri.py"}) {
+        for (const char *name : {"niri2kabochon", "niri2kabochon.py"}) {
             const QString found = QStandardPaths::findExecutable(QString::fromLatin1(name));
             if (!found.isEmpty()) {
                 return found;
@@ -1325,7 +1325,7 @@ private:
         }
         const QStringList dirs{QDir::homePath() + QStringLiteral("/.local/bin"), QDir::homePath() + QStringLiteral("/bin"), QStringLiteral("/usr/local/bin"), QStringLiteral("/usr/bin")};
         for (const QString &dir : dirs) {
-            for (const char *name : {"niri2kiri", "niri2kiri.py"}) {
+            for (const char *name : {"niri2kabochon", "niri2kabochon.py"}) {
                 const QFileInfo info(dir + QLatin1Char('/') + QLatin1String(name));
                 if (info.isExecutable()) {
                     return info.filePath();
@@ -1342,8 +1342,8 @@ private:
         const QString tool = findConverter();
         if (tool.isEmpty()) {
             QMessageBox::warning(box, tr("Import niri config"),
-                                 tr("The converter niri2kiri was not found. It is installed by Kiri's install.sh (as ~/.local/bin/niri2kiri); "
-                                    "run ./install.sh again from the release, or copy tools/niri2kiri.py to ~/.local/bin/niri2kiri."));
+                                 tr("The converter niri2kabochon was not found. It is installed by Kabochon's install.sh (as ~/.local/bin/niri2kabochon); "
+                                    "run ./install.sh again from the release, or copy tools/niri2kabochon.py to ~/.local/bin/niri2kabochon."));
             return;
         }
         auto *paste = form->findChild<QPlainTextEdit *>(QStringLiteral("kcfg_niriConfig"));
@@ -1368,13 +1368,13 @@ private:
         QProcess proc;
         proc.start(tool, {QStringLiteral("--json"), file});
         if (!proc.waitForFinished(30000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
-            QMessageBox::warning(box, tr("Import niri config"), tr("niri2kiri failed:\n%1").arg(QString::fromUtf8(proc.readAllStandardError()).left(1500)));
+            QMessageBox::warning(box, tr("Import niri config"), tr("niri2kabochon failed:\n%1").arg(QString::fromUtf8(proc.readAllStandardError()).left(1500)));
             return;
         }
         QJsonParseError err;
         const QJsonObject json = QJsonDocument::fromJson(proc.readAllStandardOutput(), &err).object();
         if (!json.contains(QStringLiteral("settings"))) {
-            QMessageBox::warning(box, tr("Import niri config"), tr("niri2kiri printed something unexpected (%1).").arg(err.errorString()));
+            QMessageBox::warning(box, tr("Import niri config"), tr("niri2kabochon printed something unexpected (%1).").arg(err.errorString()));
             return;
         }
 
@@ -1454,9 +1454,9 @@ private:
         QString text = tr("Filled in %1 settings and %2 shortcut keys in this dialog (%3 of them already had that value). Press Apply to save them.")
                            .arg(changed + same - keys).arg(keys).arg(same);
         if (spawns) {
-            text += tr("\n\n%1 binds that start programs were not imported. To turn them into Plasma shortcuts, run: niri2kiri --apply <your config.kdl>").arg(spawns);
+            text += tr("\n\n%1 binds that start programs were not imported. To turn them into Plasma shortcuts, run: niri2kabochon --apply <your config.kdl>").arg(spawns);
         }
-        text += tr("\n\nSkipped: %1 things Kiri has no use for (details below).").arg(skipped.size() + noWidget.size());
+        text += tr("\n\nSkipped: %1 things Kabochon has no use for (details below).").arg(skipped.size() + noWidget.size());
         text += tr("\n\n\"Use this niri config\" was switched off, so the pasted text no longer overrides your settings.");
         QMessageBox done(QMessageBox::Information, tr("Import niri config"), text, QMessageBox::Ok, box);
         QStringList detail = skipped;
@@ -1467,14 +1467,14 @@ private:
         done.exec();
     }
 
-    // niri2kiri lists, in English, what it could not use: "<what>: <reason>". The reasons are a fixed set (tools/niri2kiri.py,
+    // niri2kabochon lists, in English, what it could not use: "<what>: <reason>". The reasons are a fixed set (tools/niri2kabochon.py,
     // tr_noop), so a line is shown with its reason translated; the program reads the English lines (it counts the binds that
     // start programs in them). The niri words in the first part stay as they are.
     static QString translateSkipped(const QString &line)
     {
         auto translated = [](const QString &text) {
             const QByteArray utf8 = text.toUtf8();
-            const QString result = QCoreApplication::translate("KiriConfig", utf8.constData());
+            const QString result = QCoreApplication::translate("KabochonConfig", utf8.constData());
             return result == text ? QString() : result;
         };
         QString whole = translated(line);
@@ -1515,13 +1515,13 @@ private:
         bool queued = false;
     };
 
-    // the keys kglobalacceld has for Kiri's actions, from kglobalshortcutsrc: "keys,default keys,friendly name"
+    // the keys kglobalacceld has for Kabochon's actions, from kglobalshortcutsrc: "keys,default keys,friendly name"
     QHash<QString, QStringList> activeKeys() const
     {
         QHash<QString, QStringList> result;
         KSharedConfig::Ptr rc = KSharedConfig::openConfig(QStringLiteral("kglobalshortcutsrc"), KConfig::SimpleConfig);
         rc->reparseConfiguration();
-        const KConfigGroup group = rc->group(QStringLiteral("kiri"));
+        const KConfigGroup group = rc->group(QStringLiteral("kabochon"));
         const auto names = group.keyList();
         for (const QString &name : names) {
             const QStringList parts = group.readEntry(name, QStringList());
@@ -1534,7 +1534,7 @@ private:
         return result;
     }
 
-    // KWin's own actions that Kiri copies its keys to (Plasma mode); they are not clashes
+    // KWin's own actions that Kabochon copies its keys to (Plasma mode); they are not clashes
     static bool isTwin(const KGlobalShortcutInfo &info)
     {
         static const QSet<QString> twins{QStringLiteral("Window Move Center"), QStringLiteral("Window Close"), QStringLiteral("Window Fullscreen"),
@@ -1640,7 +1640,7 @@ private:
     {
         if (m_workStarted && !m_workScheduled) {
             m_workScheduled = true;
-            QTimer::singleShot(0, this, &KiriConfig::work);
+            QTimer::singleShot(0, this, &KabochonConfig::work);
         }
     }
 
@@ -1691,11 +1691,11 @@ private:
         if (it != m_conflicts.constEnd()) {
             return *it;
         }
-        const QString kiriComponent = QStringLiteral("kiri");
+        const QString kabochonComponent = QStringLiteral("kabochon");
         const auto infos = KGlobalAccel::globalShortcutsByKey(QKeySequence::fromString(key, QKeySequence::PortableText));
         QStringList others;
         for (const KGlobalShortcutInfo &info : infos) {
-            const bool same = info.componentUniqueName() == kiriComponent && info.uniqueName().replace(QLatin1Char('-'), QLatin1Char('_')) == action;
+            const bool same = info.componentUniqueName() == kabochonComponent && info.uniqueName().replace(QLatin1Char('-'), QLatin1Char('_')) == action;
             if (!same && !isTwin(info)) {
                 others << info.friendlyName();
             }
@@ -1901,8 +1901,8 @@ public:
     bool eventFilter(QObject *o, QEvent *e) override
     {
         if (e->type() == QEvent::Show && o == widget()) {
-            QTimer::singleShot(0, this, &KiriConfig::afterShow);
-            QTimer::singleShot(0, this, &KiriConfig::fitWindow);
+            QTimer::singleShot(0, this, &KabochonConfig::afterShow);
+            QTimer::singleShot(0, this, &KabochonConfig::fitWindow);
         }
         // scrolling the page over a combo box or spin box that has no focus scrolls the page: the box gets the
         // focus by a click or Tab only (StrongFocus), and its wheel event goes to the parent
@@ -2037,7 +2037,7 @@ private:
         button->setProperty("wanted", !unitIsDefault(u));
         QWidget *anchor = m_units[u].widgets.value(0);
         if (anchor) {
-            if (auto *proxy = anchor->property("kiriAnchor").value<QWidget *>()) {
+            if (auto *proxy = anchor->property("kabochonAnchor").value<QWidget *>()) {
                 anchor = proxy;
             }
         }
@@ -2094,7 +2094,7 @@ private:
 
     static constexpr int ButtonStrip = 28; // px kept free at the right of a form for the reset buttons
     QString m_id;
-    // this page holds org.kde.kiri.Settings (another one open at the same time may not)
+    // this page holds org.kde.kabochon.Settings (another one open at the same time may not)
     bool m_ownsService = false;
     QList<KeyRow> m_keyRows;
     QLineEdit *m_search = nullptr;
@@ -2138,10 +2138,10 @@ private:
     QList<QPushButton *> m_pageButtons;
 };
 
-class KiriConfigFactory : public KPluginFactory
+class KabochonConfigFactory : public KPluginFactory
 {
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID "org.kde.KPluginFactory" FILE "kiri_config.json")
+    Q_PLUGIN_METADATA(IID "org.kde.KPluginFactory" FILE "kabochon_config.json")
     Q_INTERFACES(KPluginFactory)
 
 protected:
@@ -2150,9 +2150,9 @@ protected:
         if (qstrcmp(iface, "KCModule") != 0 || args.isEmpty()) {
             return nullptr;
         }
-        // "kiri <action>": the second word is a shortcut to show (from the hotkey overlay)
-        return new KiriConfig(args.at(0).toString(), args.size() > 1 ? args.at(1).toString() : QString(), parentWidget);
+        // "kabochon <action>": the second word is a shortcut to show (from the hotkey overlay)
+        return new KabochonConfig(args.at(0).toString(), args.size() > 1 ? args.at(1).toString() : QString(), parentWidget);
     }
 };
 
-#include "KiriConfig.moc"
+#include "KabochonConfig.moc"

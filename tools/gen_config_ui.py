@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates package/contents/ui/config.ui (Kiri's settings page) from the two definition files.
+"""Generates package/contents/ui/config.ui (Kabochon's settings page) from the two definition files.
 
     python3 tools/gen_config_ui.py          # run from the repository root
 
@@ -31,9 +31,9 @@ PATH = "package/contents/ui/config.ui"
 CONFIG_DEF = "src/lib/config/definition.ts"
 KEYS_DEF = "src/lib/keyBindings/definition.ts"
 
-# The support link at the bottom of the page. One place for the address (tools/kiri-update, README.md and the po files have it too).
+# The support link at the bottom of the page. One place for the address (tools/kabochon-update, README.md and the po files have it too).
 SUPPORT_URL = "https://ko-fi.com/seniormatthew"
-SUPPORT_TEXT = f'Enjoying Kiri? <a href="{SUPPORT_URL}">Support it on Ko-fi</a> &lt;3'
+SUPPORT_TEXT = f'Enjoying Kabochon? <a href="{SUPPORT_URL}">Support it on Ko-fi</a> &lt;3'
 
 # "&" is a mnemonic marker in Qt tab titles, "&&" shows one
 TABS = ["Layout", "Focus & Mouse", "Animations", "Appearance", "Gestures & Overview", "Window Rules", "Shortcuts", "Advanced"]
@@ -56,7 +56,7 @@ AUTO_TABS = [
 def F(key, tab, group, label, tip="", **o):
     return (key, tab, group, label, tip, o)
 
-# Settings that do nothing without the compiled effects (kiri_decorations, overview, motion, swipe, switch): the
+# Settings that do nothing without the compiled effects (kabochon_decorations, overview, motion, swipe, switch): the
 # KDE Store version has no effects, so tools/store-config-ui.mjs drops the rows of these keys from its copy of the page.
 # The full page (this file's output) keeps them. A key not in this list is shown in both. Why each one is here:
 #   animations: only the effects play them (and the raw 3-finger swipe); the script moves windows without animation
@@ -84,7 +84,7 @@ EFFECT_ONLY = {
     "overviewShadowEnabled", "overviewShadowSoftness", "overviewShadowSpread", "overviewShadowOffsetX", "overviewShadowOffsetY", "overviewShadowColor",
 }
 # a dynamic property on the widgets (and labels) of such a row
-EFFECT_ONLY_MARK = '<property name="kiriEffectOnly" stdset="0"><bool>true</bool></property>'
+EFFECT_ONLY_MARK = '<property name="kabochonEffectOnly" stdset="0"><bool>true</bool></property>'
 
 def mark(widget_xml):
     return widget_xml[:-len("</widget>")] + EFFECT_ONLY_MARK + "</widget>"
@@ -129,7 +129,7 @@ FIELDS = [
     F("reMaximize", "Layout", "Windows", "", "Re-maximize and re-fullscreen tiled windows when they are focused again", label_text="Restore maximized and full-screen state on focus"),
 
     # Focus & Mouse
-    F("focusFollowsMouse", "Focus & Mouse", "Focus", "", "Like niri: the window under the mouse gets the focus, except while a Plasma popup such as the launcher is open. Kiri sets KWin's focus policy to \"Click to focus\" when installing", label_text="Focus follows mouse"),
+    F("focusFollowsMouse", "Focus & Mouse", "Focus", "", "Like niri: the window under the mouse gets the focus, except while a Plasma popup such as the launcher is open. Kabochon sets KWin's focus policy to \"Click to focus\" when installing", label_text="Focus follows mouse"),
     F("focusFollowsMouseModifier", "Focus & Mouse", "Focus", "Only while holding", "Focus follows the mouse only while this key is held, so that crossing a window on the way to a screen-edge bar does not change the focus. Needs the compiled effects (not in the store version): without them focus always follows the mouse. Meta alone, pressed and released, also opens Plasma's launcher", labels=["Always", "Meta", "Alt", "Ctrl", "Shift"]),
     F("focusFollowsMouseMaxScroll", "Focus & Mouse", "Focus", "Max scroll", "Like niri's max-scroll-amount: do not focus a window that needs more scrolling than this to be fully shown, in percent of the screen width", suffix="%", hi=100),
     F("followMinVisiblePercent", "Focus & Mouse", "Focus", "Scroll only if hidden", "Not in niri. When the mouse focuses a window that is at least this much visible, the view stays where it is instead of scrolling it fully into view. 0 always scrolls", suffix="%", hi=100),
@@ -161,9 +161,9 @@ FIELDS = [
     F("animOverviewOpenClose", "Animations", "View and desktops", "Overview opens and closes", "How the overview opens and closes", placeholder="spring 1 800 0.0001"),
 
     # Appearance
-    F("hideTitlebars", "Appearance", "Windows", "", "Like niri: tiled windows lose their title bar and frame (the focus ring is the outline). They get them back when they float or Kiri stops", label_text="Hide title bars of tiled windows"),
-    F("tiledState", "Appearance", "Windows", "", "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kiri's corners and ring look the same on every window. Needs the Kiri decorations effect; a window rule can set it per window", label_text="Tell tiled windows they are tiled (square corners, no app shadows)"),
-    F("cornerRadius", "Appearance", "Windows", "Corner radius", "Rounds window corners, needs the Kiri decorations effect (0 = square, like niri's default)", suffix="px", hi=99),
+    F("hideTitlebars", "Appearance", "Windows", "", "Like niri: tiled windows lose their title bar and frame (the focus ring is the outline). They get them back when they float or Kabochon stops", label_text="Hide title bars of tiled windows"),
+    F("tiledState", "Appearance", "Windows", "", "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kabochon's corners and ring look the same on every window. Needs the Kabochon decorations effect; a window rule can set it per window", label_text="Tell tiled windows they are tiled (square corners, no app shadows)"),
+    F("cornerRadius", "Appearance", "Windows", "Corner radius", "Rounds window corners, needs the Kabochon decorations effect (0 = square, like niri's default)", suffix="px", hi=99),
     F("offScreenOpacity", "Appearance", "Windows", "Off-screen opacity", "Opacity of windows that are not fully visible", suffix="%", hi=100),
     F("focusRingEnabled", "Appearance", "Focus ring", "", "Draw a ring around the focused window", label_text="Show a focus ring around the focused window"),
     F("focusRingWidth", "Appearance", "Focus ring", "Width", "Thickness of the ring", suffix="px", hi=99),
@@ -258,7 +258,7 @@ FIELDS = [
 
     # Window Rules
     F("floatClasses", "Window Rules", "Simple rules", "Always float", "Window classes that are never tiled. One per line, regular expressions are allowed", lines=4, above=True, placeholder="calc\nmpv"),
-    F("tileClasses", "Window Rules", "Simple rules", "Always tile", "Window classes that are always tiled, even if Kiri would float them. One per line", lines=4, above=True, placeholder="kfind"),
+    F("tileClasses", "Window Rules", "Simple rules", "Always tile", "Window classes that are always tiled, even if Kabochon would float them. One per line", lines=4, above=True, placeholder="kfind"),
     F("columnWidthRules", "Window Rules", "Simple rules", "Column width", "One class=width per line, like firefox=66.667%", lines=4, above=True, placeholder="firefox=66.667%\norg\\.kde\\.dolphin=800px"),
     F("windowRules", "Window Rules", "JSON rules", "Rules", "Window rules like niri's window-rule", lines=12, above=True),
 
@@ -269,7 +269,7 @@ FIELDS = [
     F("rememberColumnWidth", "Advanced", "Window state", "", "When on, an app's column reopens at the width it was closed with, including a column expanded with Meta+F. A window rule's width or maximized setting takes precedence", label_text="Remember column width per app"),
     F("closeFocusLastActive", "Advanced", "Window state", "", "When a column closes, focus whichever immediate neighbour was focused most recently. A window opened to the right of the active column still returns focus to where it came from; if neither neighbour has been focused, focus the one to the right", label_text="Focus the last active neighbour when a column closes"),
     F("closeFocusFullWidth", "Advanced", "Window state", "", "When a column narrower than the tiling area closes, focus a neighbouring column that fills the tiling area width, such as one expanded with Meta+F, before the other neighbour. If both neighbours fill it, the last active neighbour decides; a window opened to the right of the active column still returns focus to where it came from", label_text="Prefer a neighbour filling the screen width"),
-    F("hotkeyOverlaySkipAtStartup", "Advanced", "Hotkey overlay", "", "Like niri's hotkey-overlay skip-at-startup: on, the list of important hotkeys (Meta+Shift+/) shows only once, at Kiri's first start; off, it shows every time Kiri starts. The overlay's \"Show at startup\" box changes this too", label_text="Do not show the hotkey overlay at startup"),
+    F("hotkeyOverlaySkipAtStartup", "Advanced", "Hotkey overlay", "", "Like niri's hotkey-overlay skip-at-startup: on, the list of important hotkeys (Meta+Shift+/) shows only once, at Kabochon's first start; off, it shows every time Kabochon starts. The overlay's \"Show at startup\" box changes this too", label_text="Do not show the hotkey overlay at startup"),
     F("hotkeyOverlayHideNotBound", "Advanced", "Hotkey overlay", "", "Like niri's hotkey-overlay hide-not-bound: actions without a key are left out of the hotkey overlay instead of showing \"not bound\"", label_text="Hide actions without a key in the hotkey overlay"),
     F("dynamicDesktops", "Advanced", "Desktops", "Dynamic desktops", "Like niri's workspaces: there is always one empty desktop at the bottom, and empty desktops are removed when you leave them. Moving a window or column down from the last desktop opens a new one", label_text="Always keep one empty desktop"),
     F("emptyDesktopAboveFirst", "Advanced", "Desktops", "", "With dynamic desktops: also keep an empty desktop above the first one (niri: empty-workspace-above-first)", label_text="Keep an empty desktop above the first too"),
@@ -280,14 +280,14 @@ FIELDS = [
     F("desktopBindNames", "Advanced", "Desktops", "Names for shortcuts", "The names the \"Desktop: focus named N\" shortcuts go to, Nth name for N (a JSON list). The niri import fills it", placeholder='["web", "chat"]'),
     F("tiledDesktops", "Advanced", "Desktops", "Tiled desktops", "Regular expression matched against the virtual desktop names. Only matching desktops are tiled", placeholder=".* (all)"),
     F("niriConfigEnabled", "Advanced", "Import niri config", "", "When off, the pasted text is kept but not used", label_text="Use this niri config"),
-    F("niriConfig", "Advanced", "Import niri config", "", "Paste your niri config.kdl; Kiri applies it on top of the other tabs", lines=14, above=True, placeholder="layout {\n    gaps 16\n}\nbinds {\n    Mod+H { focus-column-left; }\n}"),
+    F("niriConfig", "Advanced", "Import niri config", "", "Paste your niri config.kdl; Kabochon applies it on top of the other tabs", lines=14, above=True, placeholder="layout {\n    gaps 16\n}\nbinds {\n    Mod+H { focus-column-left; }\n}"),
 ]
 
 # One-line hints shown at the top of a group: (tab, group) -> text. Keep them to a line or two, details go in tooltips.
 NOTES = {
     ("Window Rules", "Simple rules"): "Window classes can be regular expressions. To find a window's class, run: qdbus6 org.kde.KWin /KWin org.kde.KWin.queryWindowInfo and click the window",
     ("Window Rules", "JSON rules"): "Rules like niri's window-rule: what a window matches, and what it gets.",
-    ("Advanced", "Import niri config"): "Kiri applies the pasted config on top of the other tabs.",
+    ("Advanced", "Import niri config"): "Kabochon applies the pasted config on top of the other tabs.",
     ("Appearance", "Focus ring"): "Every color can be #RRGGBB[AA], a CSS color, or a role of the Plasma color scheme that follows it: accent, highlight, text, window, link, focus, positive... An opacity can follow: text 20%",
 }
 
@@ -313,7 +313,7 @@ def read_config_def():
             section=section.group(1) if section else None))
     return entries
 
-# kept in the config but drawn by the Shortcuts tab: the overlay's check boxes and titles write it (KiriConfig.cpp)
+# kept in the config but drawn by the Shortcuts tab: the overlay's check boxes and titles write it (KabochonConfig.cpp)
 HIDDEN = {"hotkeyOverlayEntries"}
 OVERLAY_DEFS = "src/lib/hotkeyOverlay/hotkeyOverlay.ts"
 
@@ -327,8 +327,8 @@ def overlay_defaults():
 def read_key_bindings():
     """[(name, description)] in file order; numbered ones keep their "{}" """
     src = open(KEYS_DEF, encoding="utf-8").read()
-    # "Kiri internal: ..." are triggers that the effects send to the script; they have no place on the page
-    return [(m.group(1), m.group(2).replace('\\"', '"')) for m in re.finditer(r'name:\s*"([\w{}-]+)",\s*description:\s*"((?:[^"\\]|\\.)*)"', src) if not m.group(2).startswith("Kiri internal")] + \
+    # "Kabochon internal: ..." are triggers that the effects send to the script; they have no place on the page
+    return [(m.group(1), m.group(2).replace('\\"', '"')) for m in re.finditer(r'name:\s*"([\w{}-]+)",\s*description:\s*"((?:[^"\\]|\\.)*)"', src) if not m.group(2).startswith("Kabochon internal")] + \
            [(m.group(1), m.group(2).replace('\\"', '"')) for m in re.finditer(r'name:\s*"([\w{}-]+)",\s*defaultModifiers:[^\n]*\n\s*description:\s*"((?:[^"\\]|\\.)*)"', src)]
 
 # ---------------------------------------------------------------- XML helpers
@@ -552,7 +552,7 @@ def shortcut_rows():
     return {g: result[g] for g in order}
 
 def overlay_cell(row, key, label, defaults):
-    """a check box: shown in the hotkey overlay; KiriConfig.cpp keeps hotkeyOverlayEntries in step"""
+    """a check box: shown in the hotkey overlay; KabochonConfig.cpp keeps hotkeyOverlayEntries in step"""
     action = key.replace("_", "-")
     default = action in defaults
     return (f'<item row="{row}" column="5"><widget class="QCheckBox" name="overlayShow_{key}"><property name="overlayDefault" stdset="0"><bool>{str(default).lower()}</bool></property>'
@@ -592,7 +592,7 @@ def shortcuts_page():
     return ('<widget class="QWidget" name="tab_Shortcuts"><attribute name="title"><string>Shortcuts</string></attribute><layout class="QVBoxLayout">'
             '<item><widget class="QPlainTextEdit" name="kcfg_hotkeyOverlayEntries"><property name="visible"><bool>false</bool></property></widget></item>'
             '<item><widget class="QLabel" name="label_shortcutsRule">' +
-            sprop("text", "Keys set here override Shortcuts > Kiri in System Settings. An empty row uses the keys System Settings has for it (shown in grey).") +
+            sprop("text", "Keys set here override Shortcuts > Kabochon in System Settings. An empty row uses the keys System Settings has for it (shown in grey).") +
             '<property name="wordWrap"><bool>true</bool></property></widget></item>'
             '<item><widget class="QLineEdit" name="edit_shortcutSearch">' + sprop("placeholderText", "Search shortcuts by name or key") +
             '<property name="clearButtonEnabled"><bool>true</bool></property></widget></item>'
@@ -615,7 +615,7 @@ def main():
         if tab not in TABS and layout[tab]:
             pages.append(settings_page(tab, layout[tab]))  # a section field named a tab that does not exist yet
     doc = ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0">\n<class>KWin::KarouselConfigForm</class>\n'
-           '<widget class="QWidget" name="KWin::KarouselConfigForm"><property name="windowTitle"><string>Kiri</string></property>'
+           '<widget class="QWidget" name="KWin::KarouselConfigForm"><property name="windowTitle"><string>Kabochon</string></property>'
            '<layout class="QVBoxLayout" name="layout_main"><item><widget class="QTabWidget" name="tabContainer">'
            + "".join(pages) +
            '</widget></item>'

@@ -821,7 +821,7 @@ class Column {
     public onWindowRemoved(window: Window, passFocus: FocusPassing.Type) {
         const lastWindow = this.windows.length() === 1;
         const windowToFocus = this.getBelowWindow(window) ?? this.getAboveWindow(window);
-        // a full-screen or horizontally maximized window fills the tiling area even when Kiri keeps it out of the grid
+        // a full-screen or horizontally maximized window fills the tiling area even when Kabochon keeps it out of the grid
         const mode = window.client.getMaximizedMode() ?? MaximizedMode.Unmaximized;
         const fillsWidth = (window.client.kwinClient.fullScreen && !window.client.leavingFullScreen &&
             !window.client.windowedFullScreen) || mode === MaximizedMode.Horizontally || mode === MaximizedMode.Maximized;

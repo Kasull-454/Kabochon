@@ -16,14 +16,14 @@
 #include "GestureBinds.h"
 #include "ListEditorCommon.h"
 
-namespace KiriGestureEditor
+namespace KabochonGestureEditor
 {
 
-using KiriListEditor::ModsButton;
-using KiriListEditor::Named;
-using KiriListEditor::RowFrame;
-using KiriListEditor::actionTable;
-using KiriListEditor::modifierTable;
+using KabochonListEditor::ModsButton;
+using KabochonListEditor::Named;
+using KabochonListEditor::RowFrame;
+using KabochonListEditor::actionTable;
+using KabochonListEditor::modifierTable;
 
 inline const QList<Named> &triggerTable()
 {
@@ -66,9 +66,9 @@ inline bool following(const QString &action, const QString &trigger)
     return continuousAction(action) || (action == QLatin1String("overview") && trigger == QLatin1String("Vertical"));
 }
 
-inline QString triggerName(KiriGestures::Trigger trigger)
+inline QString triggerName(KabochonGestures::Trigger trigger)
 {
-    using T = KiriGestures::Trigger;
+    using T = KabochonGestures::Trigger;
     switch (trigger) {
     case T::Left: return QStringLiteral("Left");
     case T::Right: return QStringLiteral("Right");
@@ -231,7 +231,7 @@ public:
     }
 };
 
-class Editor : public KiriListEditor::ListEditorBase
+class Editor : public KabochonListEditor::ListEditorBase
 {
 public:
     explicit Editor(QPlainTextEdit *text, QWidget *parent = nullptr)
@@ -243,12 +243,12 @@ public:
 protected:
     QString defaultText() const override
     {
-        return KiriGestures::defaultBinds();
+        return KabochonGestures::defaultBinds();
     }
 
     bool lineValid(const QString &line) const override
     {
-        const KiriGestures::Settings parsed = KiriGestures::parse(line);
+        const KabochonGestures::Settings parsed = KabochonGestures::parse(line);
         return parsed.errors.isEmpty() && parsed.binds.size() == 1;
     }
 
@@ -310,7 +310,7 @@ protected:
 
     void beforeEditAsText() override { syncLines(); }
 
-    // a bind that repeats an earlier one is ignored by Kiri; a row whose line does not parse back is shown, never dropped quietly
+    // a bind that repeats an earlier one is ignored by Kabochon; a row whose line does not parse back is shown, never dropped quietly
     void refreshWarnings() override
     {
         QSet<QString> seen;
@@ -322,7 +322,7 @@ protected:
             seen.insert(row->id());
             const bool bad = !lineValid(row->line());
             markDuplicate(row, dup || bad,
-                          bad ? tr("This row could not be written as a valid line (%1), so Kiri ignores it.").arg(row->line())
+                          bad ? tr("This row could not be written as a valid line (%1), so Kabochon ignores it.").arg(row->line())
                               : tr("Same fingers, gesture and modifiers as a bind above: only the first one works."));
         }
     }
@@ -336,14 +336,14 @@ private:
             row->kind = Row::Comment;
             return row;
         }
-        const KiriGestures::Settings parsed = KiriGestures::parse(line);
+        const KabochonGestures::Settings parsed = KabochonGestures::parse(line);
         auto *layout = new QHBoxLayout(row);
         layout->setContentsMargins(4, 2, 4, 2);
         if (!parsed.errors.isEmpty() || parsed.binds.size() != 1) {
             buildWarningRow(row, layout, tr("This line is not a valid gesture bind, so it does nothing. Edit it here or remove it; it is kept as it is."), QSize(60, 42));
             return row;
         }
-        const KiriGestures::Bind &bind = parsed.binds.first();
+        const KabochonGestures::Bind &bind = parsed.binds.first();
         row->fingers = bind.fingers;
         row->trigger = triggerName(bind.trigger);
         row->action = bind.action;
@@ -362,7 +362,7 @@ private:
 
     static bool hasModifier(Qt::KeyboardModifiers modifiers, const QLatin1String &name)
     {
-        using namespace KiriGestures;
+        using namespace KabochonGestures;
         if (name == QLatin1String("Meta")) return modifiers & Qt::MetaModifier;
         if (name == QLatin1String("Ctrl")) return modifiers & Qt::ControlModifier;
         if (name == QLatin1String("Alt")) return modifiers & Qt::AltModifier;
@@ -390,7 +390,7 @@ private:
             row->mods = row->modsButton->mods();
             edited(row);
         };
-        row->actionBox = KiriListEditor::makeActionCombo(true);
+        row->actionBox = KabochonListEditor::makeActionCombo(true);
         row->repeatBox = new QComboBox;
         row->stepSpin = new QSpinBox;
         row->stepSpin->setRange(1, 9999);
@@ -476,7 +476,7 @@ private:
     }
     static void setAction(Row *row)
     {
-        KiriListEditor::setActionCombo(row->actionBox, row->action);
+        KabochonListEditor::setActionCombo(row->actionBox, row->action);
     }
 
     // the controls show the fields; what an action allows limits the other controls
@@ -535,4 +535,4 @@ private:
     }
 };
 
-} // namespace KiriGestureEditor
+} // namespace KabochonGestureEditor

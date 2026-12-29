@@ -350,7 +350,7 @@ class World {
             });
         }
         const floating = this.clientManager.captureFloating();
-        // where tiled windows were before Kiri tiled them, and where the tile is now: the next run tells a window that
+        // where tiled windows were before Kabochon tiled them, and where the tile is now: the next run tells a window that
         // has not yet moved back (a fast switch) from one the user moved
         const ownFrames: World.Layout["ownFrames"] = [];
         for (const [, desktop] of this.desktopManager.getKeyedDesktops()) {
@@ -776,7 +776,7 @@ class World {
         });
     }
 
-    // raw swipe from kiri_swipe: the uncapped finger travel of a 3-finger horizontal swipe
+    // raw swipe from kabochon_swipe: the uncapped finger travel of a 3-finger horizontal swipe
     public gestureRaw(json: string) {
         let swipe: { id?: number, phase: string, end: boolean, ev: number[][], f?: number, d0?: number, ptr?: boolean, a?: string, c?: boolean };
         try {
@@ -966,10 +966,10 @@ class World {
         }
     }
 
-    // the settings-toggle shortcut: closes Kiri's settings window when there is one, otherwise starts it. While a
+    // the settings-toggle shortcut: closes Kabochon's settings window when there is one, otherwise starts it. While a
     // started one has not shown its window yet, more presses do nothing, so a quick double press opens only one.
     public toggleSettings() {
-        const open = Workspace.windows.filter(window => Clients.isKiriSettings(window));
+        const open = Workspace.windows.filter(window => Clients.isKabochonSettings(window));
         if (open.length === 0) {
             if (this.settingsStartedAt !== 0 && Date.now() - this.settingsStartedAt < World.settingsStartTimeout) {
                 return;

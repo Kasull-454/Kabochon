@@ -4,7 +4,7 @@ namespace ClientState {
         private readonly config: ClientManager.Config;
         private readonly signalManager: SignalManager;
         private readonly recoverDelayer: Delayer | null = null;
-        private raisedKeepAbove = false; // Kiri set keepAbove, so it takes it back
+        private raisedKeepAbove = false; // Kabochon set keepAbove, so it takes it back
 
         constructor(world: World, client: ClientWrapper, config: ClientManager.Config, limitHeight: boolean, tileAfterFullScreen = false, recoverTiling = false) {
             this.client = client;
@@ -20,7 +20,7 @@ namespace ClientState {
             const kwinClient = client.kwinClient;
             if (recoverTiling || tileAfterFullScreen) {
                 // debounced: a window that is on two desktops for a moment (Pager drag) or on none (lock, sleep).
-                // A window Kiri floated by itself (on all desktops, not resizable yet) is tiled once it is on one
+                // A window Kabochon floated by itself (on all desktops, not resizable yet) is tiled once it is on one
                 // desktop; one the user floated by hand stays floating
                 this.recoverDelayer = new Delayer(1000, () => {
                     world.do((clientManager, desktopManager) => {
@@ -72,7 +72,7 @@ namespace ClientState {
             }
 
             if (tileAfterFullScreen) {
-                // floating only because Kiri could not tile it when it appeared (games that are not resizable
+                // floating only because Kabochon could not tile it when it appeared (games that are not resizable
                 // until they go full-screen, or leave it): try again whenever full-screen mode changes
                 manager.connect(kwinClient.fullScreenChanged, () => {
                     world.do((clientManager, desktopManager) => {

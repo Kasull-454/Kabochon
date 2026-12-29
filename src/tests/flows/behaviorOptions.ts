@@ -180,7 +180,7 @@ tests.register("Reload settings", 5, () => {
 
     const settings: any = { ...config };
     KWin = { __brand: "KWin", readConfig: (key: string, defaultValue: any) => settings[key] ?? defaultValue };
-    const kiri = new Kiri(config, world);
+    const kabochon = new Kabochon(config, world);
 
     const [client0, client1, client2] = workspaceMock.createClientsWithWidths(200, 200, 200);
     qtMock.fireShortcut("window-move-left"); // client2 joins client1's column
@@ -189,11 +189,11 @@ tests.register("Reload settings", 5, () => {
     const heightBefore = client1.getActualFrameGeometry().height;
     const xBefore = client0.getActualFrameGeometry().x;
 
-    Assert.equal(kiri.reloadConfig(), false);
+    Assert.equal(kabochon.reloadConfig(), false);
 
     settings.gapsInnerHorizontal = 20;
     settings.gapsInnerVertical = 20;
-    Assert.equal(kiri.reloadConfig(), true);
+    Assert.equal(kabochon.reloadConfig(), true);
 
     // same layout, new gaps
     const g0 = client0.getActualFrameGeometry();
@@ -222,16 +222,16 @@ tests.register("Reload removed key field", 1, () => {
     const { world } = init(config);
     const settings: any = Object.assign({}, config);
     KWin = { __brand: "KWin", readConfig: (key: string, defaultValue: any) => settings[key] ?? defaultValue };
-    const kiri = new Kiri(config, world);
+    const kabochon = new Kabochon(config, world);
     const accel = kglobalaccel as MockKGlobalAccel;
     const defaultKeys = accel.registered.get("focus-left");
 
     settings.key1_focus_left = "Meta+D";
-    Assert.equal(kiri.reloadConfig(), true);
+    Assert.equal(kabochon.reloadConfig(), true);
     Assert.equal(String(accel.registered.get("focus-left")), String(parseKeySequence("Meta+D")));
 
     settings.key1_focus_left = "";
-    Assert.equal(kiri.reloadConfig(), true);
+    Assert.equal(kabochon.reloadConfig(), true);
     Assert.equal(String(accel.registered.get("focus-left")), String(defaultKeys), { message: "default keys are back" });
 });
 
@@ -256,13 +256,13 @@ tests.register("Shortcut keys from settings or a niri config apply at once", 1, 
     const { world } = init(config);
     const settings: any = Object.assign({}, config);
     KWin = { __brand: "KWin", readConfig: (key: string, defaultValue: any) => settings[key] ?? defaultValue };
-    const kiri = new Kiri(config, world);
+    const kabochon = new Kabochon(config, world);
     const accel = kglobalaccel as MockKGlobalAccel;
 
-    // what niri2kiri --apply writes: key fields in kwinrc
+    // what niri2kabochon --apply writes: key fields in kwinrc
     settings.key1_focus_left = "Meta+Alt+J";
     settings.key2_focus_left = "Meta+Alt+K";
-    Assert.equal(kiri.reloadConfig(), true);
+    Assert.equal(kabochon.reloadConfig(), true);
     Assert.equal(String(accel.registered.get("focus-left")), String([parseKeySequence("Meta+Alt+J"), parseKeySequence("Meta+Alt+K")]));
 
     // a niri config pasted into the settings
@@ -270,7 +270,7 @@ tests.register("Shortcut keys from settings or a niri config apply at once", 1, 
     settings.key2_focus_left = "";
     settings.niriConfigEnabled = true;
     settings.niriConfig = "binds { Mod+Alt+H { focus-column-left; } }";
-    Assert.equal(kiri.reloadConfig(), true);
+    Assert.equal(kabochon.reloadConfig(), true);
     Assert.assert(accel.registered.get("focus-left")!.includes(parseKeySequence("Meta+Alt+H")!));
     Assert.equal(accel.registered.get("focus-left")!.includes(parseKeySequence("Meta+Alt+J")!), false);
 });
@@ -288,18 +288,18 @@ tests.register("Reload settings that fail to apply leaves one world", 2, () => {
     const { workspaceMock, world } = init(config);
     const settings: any = { ...config };
     KWin = { __brand: "KWin", readConfig: (key: string, defaultValue: any) => settings[key] ?? defaultValue };
-    const kiri = new Kiri(config, world);
+    const kabochon = new Kabochon(config, world);
     const [client0] = workspaceMock.createClientsWithWidths(200);
     const handlers = workspaceMock.windowAdded.handlerCount;
 
-    const proto = Kiri.prototype as any;
+    const proto = Kabochon.prototype as any;
     const original = proto.makeEdgeScroll;
     settings.gapsInnerHorizontal = 20;
 
     // the new world is built, then the rest of the settings fail
     proto.makeEdgeScroll = () => { throw new Error("boom"); };
     try {
-        Assert.equal(kiri.reloadConfig(), true);
+        Assert.equal(kabochon.reloadConfig(), true);
     } finally {
         proto.makeEdgeScroll = original;
     }
@@ -310,7 +310,7 @@ tests.register("Reload settings that fail to apply leaves one world", 2, () => {
     (World.prototype as any).addExistingClients = () => { throw new Error("boom"); };
     settings.gapsInnerHorizontal = 30;
     try {
-        kiri.reloadConfig();
+        kabochon.reloadConfig();
     } catch (error) {
         // the old settings need a world: building it here fails too, that is fine
     } finally {

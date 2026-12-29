@@ -1,11 +1,11 @@
 {
     "KPackageStructure": "KWin/Effect",
     "KPlugin": {
-        "Name": "Kiri animations",
-        "Name[zh_CN]": "Kiri 动画",
-        "Name[ru]": "Kiri: анимации",
-        "Name[uk]": "Kiri: анімації",
-        "Name[de]": "Kiri-Animationen",
+        "Name": "Kabochon animations",
+        "Name[zh_CN]": "Kabochon 动画",
+        "Name[ru]": "Kabochon: анимации",
+        "Name[uk]": "Kabochon: анімації",
+        "Name[de]": "Kabochon-Animationen",
         "Description": "Smoothly animates window moves and resizes of tiled windows, like niri",
         "Description[zh_CN]": "像 niri 一样，为平铺窗口的移动和调整大小提供平滑动画",
         "Description[ru]": "Плавная анимация перемещения и изменения размера окон в мозаике, как в niri",
@@ -17,10 +17,10 @@
         }],
         "Category": "Window Management",
         "EnabledByDefault": false,
-        "Id": "kiri_animations",
+        "Id": "kabochon_animations",
         "Version": "1.6",
         "License": "GPLv3",
-        "Website": "https://github.com/SeniorMatt/kiri"
+        "Website": "https://github.com/Kasull-454/Kabochon"
     },
     "X-Plasma-API": "javascript",
     "X-Plasma-MainScript": "code/main.js"
