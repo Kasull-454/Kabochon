@@ -141,6 +141,7 @@ namespace ClientState {
             let dragHome = { x: 0, y: 0 };
             manager.connect(kwinClient.interactiveMoveResizeStarted, () => {
                 if (kwinClient.move) {
+                    world.do((clientManager, desktopManager) => clientManager.dragMoveStarted(client));
                     if (config.untileOnDrag) {
                         // niri: the window stays in the grid until the pointer has travelled 256 px
                         dragStart = { x: Workspace.cursorPos.x, y: Workspace.cursorPos.y };

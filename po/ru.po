@@ -1157,6 +1157,10 @@ msgid "Bottom-right corner"
 msgstr "Нижний правый угол"
 
 #: package/contents/ui/config.ui
+msgid "Center a window made floating by a drag"
+msgstr "Центрировать окно, ставшее плавающим при перетаскивании"
+
+#: package/contents/ui/config.ui
 msgid "Center all columns when they fit"
 msgstr "Центрировать все столбцы, когда они помещаются"
 
@@ -1389,6 +1393,10 @@ msgid "Do not show the hotkey overlay at startup"
 msgstr "Не показывать список горячих клавиш при запуске"
 
 #: package/contents/ui/config.ui
+msgid "Drag popup"
+msgstr "Всплывающее окно перетаскивания"
+
+#: package/contents/ui/config.ui
 msgid "Dragging a tiled window takes it out of the grid"
 msgstr "Перетаскивание окна из мозаики выводит его из сетки"
 
@@ -1487,6 +1495,10 @@ msgstr "Делать окно плавающим при перетаскиван
 #: package/contents/ui/config.ui
 msgid "Floating or tiled"
 msgstr "Плавающее или в мозаике"
+
+#: package/contents/ui/config.ui
+msgid "Floating sizes"
+msgstr "Плавающие размеры"
 
 #: package/contents/ui/config.ui
 msgid "Floating windows"
@@ -1803,6 +1815,14 @@ msgid "JSON rules"
 msgstr "Правила в JSON"
 
 #: package/contents/ui/config.ui
+msgid "Kabochon"
+msgstr "Kabochon"
+
+#: package/contents/ui/config.ui
+msgid "Kabochon applies the pasted config on top of the other tabs."
+msgstr "Kabochon применяет вставленный конфиг поверх остальных вкладок."
+
+#: package/contents/ui/config.ui
 msgid "Keep above"
 msgstr "Поверх остальных"
 
@@ -1833,14 +1853,6 @@ msgstr "Шаг клавиш"
 #: package/contents/ui/config.ui
 msgid "Keys set here override Shortcuts > Kabochon in System Settings. An empty row uses the keys System Settings has for it (shown in grey)."
 msgstr "Клавиши, заданные здесь, переопределяют «Сочетания клавиш» > Kabochon в системных параметрах. Пустая строка использует клавиши из системных параметров (показаны серым)."
-
-#: package/contents/ui/config.ui
-msgid "Kabochon"
-msgstr "Kabochon"
-
-#: package/contents/ui/config.ui
-msgid "Kabochon applies the pasted config on top of the other tabs."
-msgstr "Kabochon применяет вставленный конфиг поверх остальных вкладок."
 
 #: package/contents/ui/config.ui
 msgid "Last column"
@@ -2251,12 +2263,20 @@ msgid "None"
 msgstr "Нет"
 
 #: package/contents/ui/config.ui
+msgid "Not in niri. A tiled window that a drag leaves floating (dropped with the other mouse button held, on a floating size of the drag popup, or with tiling on drop off) goes to the middle of its screen, keeping its size. A floating window that is only moved stays where it is dropped"
+msgstr "Нет в niri. Мозаичное окно, которое после перетаскивания осталось плавающим (отпущено с зажатой другой кнопкой мыши, на плавающем размере всплывающего окна или при выключенном размещении при отпускании), перемещается в центр своего экрана с сохранением размера. Плавающее окно, которое просто перемещают, остаётся там, где его отпустили"
+
+#: package/contents/ui/config.ui
 msgid "Not in niri. Pushing the pointer against the left or right edge of the screen focuses the neighbouring column, so the view scrolls to windows that are off screen. Only at an edge no other monitor continues past, and not while a button is held, in the overview or with a full-screen window focused"
 msgstr "Нет в niri. Прижатие указателя к левому или правому краю экрана переводит фокус на соседний столбец, так что вид прокручивается к окнам за пределами экрана. Только у края, за которым нет другого монитора, и не при удерживаемой кнопке, не в обзоре и не при полноэкранном окне в фокусе"
 
 #: package/contents/ui/config.ui
 msgid "Not in niri. When the mouse focuses a window that is at least this much visible, the view stays where it is instead of scrolling it fully into view. 0 always scrolls"
 msgstr "Нет в niri. Если мышь фокусирует окно, видимое хотя бы на столько, вид остаётся на месте и не прокручивается до полного показа окна. 0 прокручивает всегда"
+
+#: package/contents/ui/config.ui
+msgid "Not in niri. While a window is dragged, a popup at the top of the screen offers: minimize, maximize, close and full screen; tiling it before or after the column in the middle of the screen (keep the pointer there to go on moving); floating at one of the sizes below, centered; moving it, tiled, to another desktop. Let go over a button to choose it"
+msgstr "Нет в niri. Пока окно перетаскивается, всплывающее окно вверху экрана предлагает: свернуть, развернуть, закрыть и полноэкранный режим; разместить его перед колонкой в центре экрана или после неё (держите указатель там, чтобы двигать дальше); плавающим одного из размеров ниже, по центру; переместить его мозаикой на другой рабочий стол. Отпустите над кнопкой, чтобы выбрать её"
 
 #: package/contents/ui/config.ui
 msgid "Off-screen opacity"
@@ -2612,6 +2632,10 @@ msgid "Show in the hotkey overlay (Meta+Shift+/)"
 msgstr "Показывать в списке горячих клавиш (Meta+Shift+/)"
 
 #: package/contents/ui/config.ui
+msgid "Show the drag popup"
+msgstr "Показывать всплывающее окно перетаскивания"
+
+#: package/contents/ui/config.ui
 msgid "Show the insert hint"
 msgstr "Показывать подсказку вставки"
 
@@ -2702,6 +2726,10 @@ msgstr "Уместить правый столбец на экране"
 #: package/contents/ui/config.ui
 msgid "Stacking order"
 msgstr "Порядок окон"
+
+#: package/contents/ui/config.ui
+msgid "Step every"
+msgstr "Шаг каждые"
 
 #: package/contents/ui/config.ui
 msgid "Step when making a window taller or shorter with the up/down resize keys"
@@ -2802,6 +2830,10 @@ msgstr "Привязки жестов ниже работают и на сенс
 #: package/contents/ui/config.ui
 msgid "The names the \"Desktop: focus named N\" shortcuts go to, Nth name for N (a JSON list). The niri import fills it"
 msgstr "Имена, на которые ведут сочетания «Рабочий стол: перейти на именованный N», N-е имя для N (JSON-список). Заполняется при импорте из niri"
+
+#: package/contents/ui/config.ui
+msgid "The popup's floating sizes, one button each: WIDTHxHEIGHT, each in % of the work area or in px, separated by commas. The window gets the size and goes to the middle of the screen"
+msgstr "Плавающие размеры всплывающего окна, по кнопке на каждый: ШИРИНАxВЫСОТА, каждая в % рабочей области или в px, через запятую. Окно получает этот размер и перемещается в центр экрана"
 
 #: package/contents/ui/config.ui
 msgid "The window's title at the bottom of every window in the overview: never, only on the window under the pointer, or on every window"
@@ -3048,6 +3080,10 @@ msgid "When on, an app's column reopens at the width it was closed with, includi
 msgstr "Если включено, столбец приложения открывается с той же шириной, с которой был закрыт, включая развёрнутый с помощью Meta+F. Значения width или maximized правила окна имеют приоритет."
 
 #: package/contents/ui/config.ui
+msgid "While the pointer stays on the popup's previous or next column, the target moves one more column this often"
+msgstr "Пока указатель остаётся на предыдущей или следующей колонке всплывающего окна, цель сдвигается ещё на одну колонку с этим интервалом"
+
+#: package/contents/ui/config.ui
 msgid "Width"
 msgstr "Ширина"
 
@@ -3282,17 +3318,17 @@ msgid "window's own width"
 msgstr "собственная ширина окна"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1198
+#: package/contents/ui/main.qml:1227
 msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
 msgstr "Регулярное выражение в параметре «Рабочие столы с мозаикой» некорректно. Проверьте настройки Kabochon."
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1209
+#: package/contents/ui/main.qml:1238
 msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
 msgstr "JSON в параметре «Правила окон» некорректен. Проверьте настройки Kabochon."
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1220
+#: package/contents/ui/main.qml:1249
 msgid "Your preset widths are malformed, please review your Kabochon configuration"
 msgstr "Заданные ширины столбцов некорректны. Проверьте настройки Kabochon."
 
@@ -4346,7 +4382,8 @@ msgstr "настройки клавиатуры Plasma (их записывае�
 msgid "Plasma's Touchpad settings (tools/niri2kabochon.py --input writes them)"
 msgstr "настройки тачпада Plasma (их записывает tools/niri2kabochon.py --input)"
 
-#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161 tools/niri2kabochon.py:1162
+#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161
+#: tools/niri2kabochon.py:1162
 msgid "Plasma's Mouse settings"
 msgstr "настройки мыши Plasma"
 
@@ -4362,7 +4399,8 @@ msgstr "настройки графического планшета Plasma"
 msgid "only used when niri runs inside another window"
 msgstr "используется, только когда niri работает внутри другого окна"
 
-#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167 tools/niri2kabochon.py:1168
+#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167
+#: tools/niri2kabochon.py:1168
 msgid "not configurable yet"
 msgstr "пока не настраивается"
 

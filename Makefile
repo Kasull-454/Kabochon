@@ -23,6 +23,13 @@ test:
 	sh ./tools/test-version.sh
 	sh ./tools/test-store-ui.sh
 	sh ./tools/test-color.sh
+	sh ./tools/test-settings-schema.sh
+
+# settings/schema.json, the settings window's list of settings (tools/gen_settings_schema.py)
+settings-schema:
+	mkdir -p ./package/contents/config
+	./run-ts.sh ./src/generators/config > ./package/contents/config/main.xml
+	python3 ./tools/gen_settings_schema.py ./package/contents/config/main.xml > ./settings/schema.json
 
 # a long seeded stress run: make fuzz FUZZ_SEEDS=2000 (FUZZ_STEPS=300; FUZZ_ONLY=<seed> replays one seed)
 fuzz:
@@ -50,6 +57,9 @@ package: build
 	# when kcm_kabochon is missing; the Configure button is gone otherwise
 	cp -r ./package ./kabochon-pkg-tmp
 	sed -i 's#kwin/effects/configs/kcm_kabochon#kwin/effects/configs/kcm_kwin4_genericscripted#' ./kabochon-pkg-tmp/metadata.json
+	# nothing installs the "kabochon" icon from the .kwinscript: it keeps a theme icon
+	sed -i 's#"Icon": "kabochon"#"Icon": "preferences-system-windows"#' ./kabochon-pkg-tmp/metadata.json
+	grep -q '"Icon": "preferences-system-windows"' ./kabochon-pkg-tmp/metadata.json
 	# it has no effects either: the settings page shows only what works without them, and says where the rest is
 	node ./tools/store-config-ui.mjs ./package/contents/ui/config.ui ./kabochon-pkg-tmp/contents/ui/config.ui
 	# and it knows it is the light version: Edition.qml says so, and the popup that offers the full install comes with its launcher

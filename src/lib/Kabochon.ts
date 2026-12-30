@@ -420,6 +420,50 @@ function setInsertHint(rect: { x: number, y: number, width: number, height: numb
     }
 }
 
+// The drag popup (DragPopup.qml, see DragPopup.ts): the script shows it with a model, tells it which button the pointer
+// is on, and asks it which button is under a point. Without qml (the tests) the calls are recorded and the hit test is the
+// tests' own.
+let dragPopupShownForTests: DragPopup.Model | null = null;
+let dragPopupHoverForTests: string | null = null;
+let dragPopupHitForTests: (x: number, y: number) => string | null = () => null;
+
+function showDragPopup(model: DragPopup.Model | null) {
+    if (typeof qmlBase === "undefined") {
+        dragPopupShownForTests = model;
+        return;
+    }
+    (qmlBase as any).dragPopup = model === null ? "null" : JSON.stringify(model);
+}
+
+function setDragPopupHover(id: string | null) {
+    if (typeof qmlBase === "undefined") {
+        dragPopupHoverForTests = id;
+        return;
+    }
+    (qmlBase as any).dragPopupHover = id ?? "";
+}
+
+// the id of the popup's button under a point of the screen, null where there is none
+function dragPopupHit(x: number, y: number): string | null {
+    if (typeof qmlBase === "undefined") {
+        return dragPopupHitForTests(x, y);
+    }
+    // a qml without the popup (an older main.qml, a mock): no button anywhere
+    if (typeof (qmlBase as any).dragPopupHit !== "function") {
+        return null;
+    }
+    const id = (qmlBase as any).dragPopupHit(x, y);
+    return typeof id === "string" && id !== "" ? id : null;
+}
+
+function setDragPopupHitForTests(hit: (x: number, y: number) => string | null) {
+    dragPopupHitForTests = hit;
+}
+
+function getDragPopupForTests() {
+    return { model: dragPopupShownForTests, hover: dragPopupHoverForTests };
+}
+
 // the compiled effect kabochon_overview is driven through main.qml with JSON calls {m, a, n}; answers come back through
 // Kabochon.overviewPoll()
 let overviewCallSeq = 0;
@@ -764,6 +808,11 @@ class Kabochon {
 
     public overviewPoll(json: string) {
         this.world.overviewPoll(json);
+    }
+
+    // the drag popup's timer: the pointer is still on its previous or next column, the target moves one more column
+    public dragPopupStep() {
+        this.world.do(clientManager => clientManager.dragPopupStep());
     }
 
     public gestureSwipeDesktop(down: boolean, natural: boolean) {

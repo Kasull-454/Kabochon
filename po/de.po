@@ -1156,6 +1156,10 @@ msgid "Bottom-right corner"
 msgstr "Ecke unten rechts"
 
 #: package/contents/ui/config.ui
+msgid "Center a window made floating by a drag"
+msgstr "Ein durch Ziehen schwebend gewordenes Fenster zentrieren"
+
+#: package/contents/ui/config.ui
 msgid "Center all columns when they fit"
 msgstr "Alle Spalten zentrieren, wenn sie passen"
 
@@ -1388,6 +1392,10 @@ msgid "Do not show the hotkey overlay at startup"
 msgstr "Die Tastenkürzel-Übersicht beim Start nicht zeigen"
 
 #: package/contents/ui/config.ui
+msgid "Drag popup"
+msgstr "Zieh-Popup"
+
+#: package/contents/ui/config.ui
 msgid "Dragging a tiled window takes it out of the grid"
 msgstr "Das Ziehen eines gekachelten Fensters nimmt es aus dem Raster"
 
@@ -1486,6 +1494,10 @@ msgstr "Ein Fenster beim Ziehen schweben lassen"
 #: package/contents/ui/config.ui
 msgid "Floating or tiled"
 msgstr "Schwebend oder gekachelt"
+
+#: package/contents/ui/config.ui
+msgid "Floating sizes"
+msgstr "Schwebende Größen"
 
 #: package/contents/ui/config.ui
 msgid "Floating windows"
@@ -1802,6 +1814,14 @@ msgid "JSON rules"
 msgstr "JSON-Regeln"
 
 #: package/contents/ui/config.ui
+msgid "Kabochon"
+msgstr "Kabochon"
+
+#: package/contents/ui/config.ui
+msgid "Kabochon applies the pasted config on top of the other tabs."
+msgstr "Kabochon wendet die eingefügte Konfiguration zusätzlich zu den anderen Tabs an."
+
+#: package/contents/ui/config.ui
 msgid "Keep above"
 msgstr "Immer im Vordergrund"
 
@@ -1832,14 +1852,6 @@ msgstr "Tastenschritt"
 #: package/contents/ui/config.ui
 msgid "Keys set here override Shortcuts > Kabochon in System Settings. An empty row uses the keys System Settings has for it (shown in grey)."
 msgstr "Hier gesetzte Tasten überschreiben „Tastenkürzel > Kabochon“ in den Systemeinstellungen. Eine leere Zeile verwendet die Tasten der Systemeinstellungen (grau dargestellt)."
-
-#: package/contents/ui/config.ui
-msgid "Kabochon"
-msgstr "Kabochon"
-
-#: package/contents/ui/config.ui
-msgid "Kabochon applies the pasted config on top of the other tabs."
-msgstr "Kabochon wendet die eingefügte Konfiguration zusätzlich zu den anderen Tabs an."
 
 #: package/contents/ui/config.ui
 msgid "Last column"
@@ -2250,12 +2262,20 @@ msgid "None"
 msgstr "Keine"
 
 #: package/contents/ui/config.ui
+msgid "Not in niri. A tiled window that a drag leaves floating (dropped with the other mouse button held, on a floating size of the drag popup, or with tiling on drop off) goes to the middle of its screen, keeping its size. A floating window that is only moved stays where it is dropped"
+msgstr "Nicht in niri. Ein gekacheltes Fenster, das ein Ziehen schwebend zurücklässt (mit gedrückter anderer Maustaste abgelegt, auf einer schwebenden Größe des Zieh-Popups oder mit ausgeschaltetem Kacheln beim Ablegen), kommt in die Mitte seines Bildschirms und behält seine Größe. Ein schwebendes Fenster, das nur verschoben wird, bleibt, wo es abgelegt wird"
+
+#: package/contents/ui/config.ui
 msgid "Not in niri. Pushing the pointer against the left or right edge of the screen focuses the neighbouring column, so the view scrolls to windows that are off screen. Only at an edge no other monitor continues past, and not while a button is held, in the overview or with a full-screen window focused"
 msgstr "Nicht in niri. Das Schieben des Zeigers an den linken oder rechten Bildschirmrand setzt den Fokus auf die Nachbarspalte, sodass die Ansicht zu Fenstern außerhalb des Bildschirms scrollt. Nur an einem Rand, hinter dem kein anderer Monitor liegt, und nicht bei gehaltener Taste, in der Übersicht oder bei fokussiertem Vollbildfenster"
 
 #: package/contents/ui/config.ui
 msgid "Not in niri. When the mouse focuses a window that is at least this much visible, the view stays where it is instead of scrolling it fully into view. 0 always scrolls"
 msgstr "Nicht in niri. Fokussiert die Maus ein Fenster, das mindestens so weit sichtbar ist, bleibt die Ansicht stehen, statt es ganz ins Bild zu scrollen. 0 scrollt immer"
+
+#: package/contents/ui/config.ui
+msgid "Not in niri. While a window is dragged, a popup at the top of the screen offers: minimize, maximize, close and full screen; tiling it before or after the column in the middle of the screen (keep the pointer there to go on moving); floating at one of the sizes below, centered; moving it, tiled, to another desktop. Let go over a button to choose it"
+msgstr "Nicht in niri. Während ein Fenster gezogen wird, bietet ein Popup oben am Bildschirm: Minimieren, Maximieren, Schließen und Vollbild; Kacheln vor oder nach der Spalte in der Bildschirmmitte (den Zeiger dort lassen, um weiterzuschieben); schwebend in einer der Größen unten, zentriert; gekachelt auf eine andere Arbeitsfläche verschieben. Über einer Schaltfläche loslassen, um sie zu wählen"
 
 #: package/contents/ui/config.ui
 msgid "Off-screen opacity"
@@ -2611,6 +2631,10 @@ msgid "Show in the hotkey overlay (Meta+Shift+/)"
 msgstr "In der Tastenkürzel-Übersicht zeigen (Meta+Shift+/)"
 
 #: package/contents/ui/config.ui
+msgid "Show the drag popup"
+msgstr "Zieh-Popup anzeigen"
+
+#: package/contents/ui/config.ui
 msgid "Show the insert hint"
 msgstr "Den Einfügehinweis zeigen"
 
@@ -2701,6 +2725,10 @@ msgstr "Rechte Spalte auf den Bildschirm holen"
 #: package/contents/ui/config.ui
 msgid "Stacking order"
 msgstr "Stapelreihenfolge"
+
+#: package/contents/ui/config.ui
+msgid "Step every"
+msgstr "Schritt alle"
 
 #: package/contents/ui/config.ui
 msgid "Step when making a window taller or shorter with the up/down resize keys"
@@ -2801,6 +2829,10 @@ msgstr "Die Gesten-Belegungen unten funktionieren auch mit drei oder mehr Finger
 #: package/contents/ui/config.ui
 msgid "The names the \"Desktop: focus named N\" shortcuts go to, Nth name for N (a JSON list). The niri import fills it"
 msgstr "Die Namen, zu denen die Tastenkürzel „Arbeitsfläche: zur benannten N wechseln“ führen, der N-te Name für N (eine JSON-Liste). Der niri-Import füllt sie"
+
+#: package/contents/ui/config.ui
+msgid "The popup's floating sizes, one button each: WIDTHxHEIGHT, each in % of the work area or in px, separated by commas. The window gets the size and goes to the middle of the screen"
+msgstr "Die schwebenden Größen des Popups, je eine Schaltfläche: BREITExHÖHE, jeweils in % des Arbeitsbereichs oder in px, durch Kommas getrennt. Das Fenster bekommt die Größe und kommt in die Mitte des Bildschirms"
 
 #: package/contents/ui/config.ui
 msgid "The window's title at the bottom of every window in the overview: never, only on the window under the pointer, or on every window"
@@ -3047,6 +3079,10 @@ msgid "When on, an app's column reopens at the width it was closed with, includi
 msgstr "Wenn eingeschaltet, öffnet sich die Spalte einer App wieder mit der Breite, mit der sie geschlossen wurde, auch wenn sie mit Meta+F erweitert war. Die Einstellung „width“ oder „maximized“ einer Fensterregel hat Vorrang."
 
 #: package/contents/ui/config.ui
+msgid "While the pointer stays on the popup's previous or next column, the target moves one more column this often"
+msgstr "Solange der Zeiger auf der vorherigen oder nächsten Spalte des Popups bleibt, rückt das Ziel so oft um eine weitere Spalte"
+
+#: package/contents/ui/config.ui
 msgid "Width"
 msgstr "Breite"
 
@@ -3281,17 +3317,17 @@ msgid "window's own width"
 msgstr "eigene Breite des Fensters"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1198
+#: package/contents/ui/main.qml:1227
 msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
 msgstr "Der reguläre Ausdruck bei „Gekachelte Arbeitsflächen“ ist ungültig. Bitte überprüfen Sie die Kabochon-Einstellungen."
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1209
+#: package/contents/ui/main.qml:1238
 msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
 msgstr "Das JSON bei „Fensterregeln“ ist ungültig. Bitte überprüfen Sie die Kabochon-Einstellungen."
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1220
+#: package/contents/ui/main.qml:1249
 msgid "Your preset widths are malformed, please review your Kabochon configuration"
 msgstr "Die voreingestellten Breiten sind ungültig. Bitte überprüfen Sie die Kabochon-Einstellungen."
 
@@ -4345,7 +4381,8 @@ msgstr "Tastatureinstellungen von Plasma (tools/niri2kabochon.py --input schreib
 msgid "Plasma's Touchpad settings (tools/niri2kabochon.py --input writes them)"
 msgstr "Touchpad-Einstellungen von Plasma (tools/niri2kabochon.py --input schreibt sie)"
 
-#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161 tools/niri2kabochon.py:1162
+#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161
+#: tools/niri2kabochon.py:1162
 msgid "Plasma's Mouse settings"
 msgstr "Mauseinstellungen von Plasma"
 
@@ -4361,7 +4398,8 @@ msgstr "Zeichentablett-Einstellungen von Plasma"
 msgid "only used when niri runs inside another window"
 msgstr "wird nur verwendet, wenn niri in einem anderen Fenster läuft"
 
-#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167 tools/niri2kabochon.py:1168
+#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167
+#: tools/niri2kabochon.py:1168
 msgid "not configurable yet"
 msgstr "noch nicht einstellbar"
 

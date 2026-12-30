@@ -8,3 +8,9 @@ run-ts-tmp.js
 *.kwinscript
 __pycache__/
 /locale
+
+# the settings app built in place
+/settings/kabochon-settings-dummy
+/settings/settings
+/settings/kabochon-settings
+/settings/dummy/dummy

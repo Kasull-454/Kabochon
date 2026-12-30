@@ -231,9 +231,9 @@ fi
 if command -v distrobox >/dev/null 2>&1 && distrobox list 2>/dev/null | awk -F'|' '{ gsub(/ /, "", $2) } $2 == "kabochon-build" { f = 1 } END { exit !f }'; then
     distrobox rm --force kabochon-build >/dev/null 2>&1 && echo "Removed the kabochon-build distrobox."
 fi
-for icon in "$data/icons/hicolor/scalable/apps/kabochon.svg" "$data/icons/hicolor/48x48/apps/kabochon.png"; do
-    [ -L "$icon" ] && rm -f "$icon"
-done
+# the gem install.sh copied, or the link to KWin's icon an older install made
+rm -f "$data/icons/hicolor/scalable/apps/kabochon.svg"
+[ -L "$data/icons/hicolor/48x48/apps/kabochon.png" ] && rm -f "$data/icons/hicolor/48x48/apps/kabochon.png"
 rmdir "$data/icons/hicolor/scalable/apps" "$data/icons/hicolor/scalable" "$data/icons/hicolor/48x48/apps" "$data/icons/hicolor/48x48" 2>/dev/null || true
 # the layout the script saves between sessions (a cache; it only restores the columns after a restart)
 rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/kabochon-state.conf"

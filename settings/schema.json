@@ -1,0 +1,2179 @@
+{
+ "group": "Script-kabochon",
+ "file": "kwinrc",
+ "tabs": [
+  {
+   "title": "Layout",
+   "groups": [
+    {
+     "title": "Gaps",
+     "settings": [
+      {
+       "key": "gapsInnerHorizontal",
+       "type": "UInt",
+       "default": "16",
+       "widget": "number",
+       "label": "Between columns",
+       "text": "",
+       "tooltip": "Horizontal gap between neighbouring columns",
+       "min": 0,
+       "max": 999,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "gapsInnerVertical",
+       "type": "UInt",
+       "default": "16",
+       "widget": "number",
+       "label": "Between windows",
+       "text": "",
+       "tooltip": "Vertical gap between windows in a column",
+       "min": 0,
+       "max": 999,
+       "step": 1,
+       "suffix": "px"
+      }
+     ]
+    },
+    {
+     "title": "Outer gaps",
+     "settings": [
+      {
+       "key": "gapsOuterTop",
+       "type": "UInt",
+       "default": "16",
+       "widget": "number",
+       "label": "Top",
+       "text": "",
+       "tooltip": "Gap between the windows and the top screen edge",
+       "min": 0,
+       "max": 999,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "gapsOuterBottom",
+       "type": "UInt",
+       "default": "16",
+       "widget": "number",
+       "label": "Bottom",
+       "text": "",
+       "tooltip": "Gap between the windows and the bottom screen edge",
+       "min": 0,
+       "max": 999,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "gapsOuterLeft",
+       "type": "UInt",
+       "default": "16",
+       "widget": "number",
+       "label": "Left",
+       "text": "",
+       "tooltip": "Gap between the windows and the left screen edge",
+       "min": 0,
+       "max": 999,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "gapsOuterRight",
+       "type": "UInt",
+       "default": "16",
+       "widget": "number",
+       "label": "Right",
+       "text": "",
+       "tooltip": "Gap between the windows and the right screen edge",
+       "min": 0,
+       "max": 999,
+       "step": 1,
+       "suffix": "px"
+      }
+     ]
+    },
+    {
+     "title": "Column width",
+     "settings": [
+      {
+       "key": "defaultColumnWidth",
+       "type": "String",
+       "default": "50%",
+       "widget": "text",
+       "label": "Default width",
+       "text": "",
+       "tooltip": "Width of new columns, like 50% or 800px. Empty keeps the window's own width",
+       "placeholder": "window's own width"
+      },
+      {
+       "key": "presetWidths",
+       "type": "String",
+       "default": "33.333%, 50%, 66.667%",
+       "widget": "text",
+       "label": "Preset widths",
+       "text": "",
+       "tooltip": "Widths used when cycling the column width. Comma-separated, units: px and %",
+       "placeholder": "33.333%, 50%, 66.667%"
+      },
+      {
+       "key": "columnWidthStep",
+       "type": "UInt",
+       "default": "10",
+       "widget": "number",
+       "label": "Key step",
+       "text": "",
+       "tooltip": "Share of the screen a column grows or shrinks by with the width keys (niri: set-column-width \"+10%\")",
+       "min": 1,
+       "max": 100,
+       "step": 1,
+       "suffix": "%"
+      },
+      {
+       "key": "columnWidthSet",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Widths to set",
+       "text": "",
+       "tooltip": "Sizes for the \"Width: preset N\" keys",
+       "placeholder": "50%, 800, +10%"
+      }
+     ]
+    },
+    {
+     "title": "Window height",
+     "settings": [
+      {
+       "key": "presetHeights",
+       "type": "String",
+       "default": "33.333%, 50%, 66.667%",
+       "widget": "text",
+       "label": "Preset heights",
+       "text": "",
+       "tooltip": "Heights used when cycling the window height. Comma-separated, units: px and %",
+       "placeholder": "33.333%, 50%, 66.667%"
+      },
+      {
+       "key": "windowHeightSet",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Heights to set",
+       "text": "",
+       "tooltip": "Sizes for the \"Height: preset N\" keys",
+       "placeholder": "50%, 400, +10%"
+      },
+      {
+       "key": "windowHeightStep",
+       "type": "UInt",
+       "default": "10",
+       "widget": "number",
+       "label": "Key step",
+       "text": "",
+       "tooltip": "Share of the screen a window grows or shrinks by with the height keys",
+       "min": 1,
+       "max": 100,
+       "step": 1,
+       "suffix": "%"
+      },
+      {
+       "key": "verticalResizeStep",
+       "type": "UInt",
+       "default": "32",
+       "widget": "number",
+       "label": "Fine key step",
+       "text": "",
+       "tooltip": "Step when making a window taller or shorter with the up/down resize keys",
+       "min": 1,
+       "max": 999,
+       "step": 1,
+       "suffix": "px"
+      }
+     ]
+    },
+    {
+     "title": "Centering",
+     "settings": [
+      {
+       "key": "scrollingLazy",
+       "type": "Bool",
+       "default": "true",
+       "widget": "radio",
+       "label": "Focused column",
+       "text": "Scroll only as needed (niri)",
+       "tooltip": "Move the view just enough to show the focused column (niri: never)"
+      },
+      {
+       "key": "scrollingCentered",
+       "type": "Bool",
+       "default": "false",
+       "widget": "radio",
+       "label": "",
+       "text": "Always center it",
+       "tooltip": "Keep the focused column in the middle of the screen (niri: always)"
+      },
+      {
+       "key": "scrollingOnOverflow",
+       "type": "Bool",
+       "default": "false",
+       "widget": "radio",
+       "label": "",
+       "text": "Center it when columns overflow",
+       "tooltip": "No scrolling while the focused column fits next to its neighbours, otherwise center it (niri: on-overflow)"
+      },
+      {
+       "key": "scrollingGrouped",
+       "type": "Bool",
+       "default": "false",
+       "widget": "radio",
+       "label": "",
+       "text": "Center all visible columns",
+       "tooltip": "Center the group of columns that fit on screen"
+      },
+      {
+       "key": "centerGridWhenFits",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Center all columns when they fit",
+       "tooltip": "If every column fits on screen, center them instead of aligning to the left"
+      },
+      {
+       "key": "alwaysCenterSingleColumn",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Always center a single column",
+       "tooltip": "A lone column is centered even if the other settings would not"
+      },
+      {
+       "key": "maximizeSingleColumn",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Make a single column full width",
+       "tooltip": "A lone column fills the width of the screen; it goes back to its own width when another column appears. Columns you resized yourself are left alone"
+      }
+     ]
+    },
+    {
+     "title": "Scrolling",
+     "settings": [
+      {
+       "key": "manualScrollStep",
+       "type": "UInt",
+       "default": "200",
+       "widget": "number",
+       "label": "Scroll key distance",
+       "text": "",
+       "tooltip": "Distance moved by the scroll left/right keys",
+       "min": 1,
+       "max": 99999,
+       "step": 1,
+       "suffix": "px"
+      }
+     ]
+    },
+    {
+     "title": "Windows",
+     "settings": [
+      {
+       "key": "tabbedColumnsByDefault",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "New columns are tabbed",
+       "tooltip": "New columns start in tabbed display (only the active window is visible)"
+      },
+      {
+       "key": "tileMaximized",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Keep maximized windows in the grid",
+       "tooltip": "They stay in their column and fill the work area; they stay maximized when focus moves away"
+      },
+      {
+       "key": "tileFullScreen",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Keep full-screen windows in the grid",
+       "tooltip": "They stay in their column and fill the screen; you can scroll past them"
+      },
+      {
+       "key": "reMaximize",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Restore maximized and full-screen state on focus",
+       "tooltip": "Re-maximize and re-fullscreen tiled windows when they are focused again"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Focus & Mouse",
+   "groups": [
+    {
+     "title": "Focus",
+     "settings": [
+      {
+       "key": "focusFollowsMouse",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Focus follows mouse",
+       "tooltip": "Like niri: the window under the mouse gets the focus, except while a Plasma popup such as the launcher is open. Kabochon sets KWin's focus policy to \"Click to focus\" when installing"
+      },
+      {
+       "key": "focusFollowsMouseModifier",
+       "type": "Enum",
+       "default": "off",
+       "widget": "select",
+       "label": "Only while holding",
+       "text": "",
+       "tooltip": "Focus follows the mouse only while this key is held, so that crossing a window on the way to a screen-edge bar does not change the focus. Needs the compiled effects (not in the store version): without them focus always follows the mouse. Meta alone, pressed and released, also opens Plasma's launcher",
+       "choices": [
+        {
+         "value": "off",
+         "label": "Always"
+        },
+        {
+         "value": "Meta",
+         "label": "Meta"
+        },
+        {
+         "value": "Alt",
+         "label": "Alt"
+        },
+        {
+         "value": "Ctrl",
+         "label": "Ctrl"
+        },
+        {
+         "value": "Shift",
+         "label": "Shift"
+        }
+       ],
+       "effectOnly": true
+      },
+      {
+       "key": "focusFollowsMouseMaxScroll",
+       "type": "UInt",
+       "default": "100",
+       "widget": "number",
+       "label": "Max scroll",
+       "text": "",
+       "tooltip": "Like niri's max-scroll-amount: do not focus a window that needs more scrolling than this to be fully shown, in percent of the screen width",
+       "min": 0,
+       "max": 100,
+       "step": 1,
+       "suffix": "%"
+      },
+      {
+       "key": "followMinVisiblePercent",
+       "type": "UInt",
+       "default": "0",
+       "widget": "number",
+       "label": "Scroll only if hidden",
+       "text": "",
+       "tooltip": "Not in niri. When the mouse focuses a window that is at least this much visible, the view stays where it is instead of scrolling it fully into view. 0 always scrolls",
+       "min": 0,
+       "max": 100,
+       "step": 1,
+       "suffix": "%"
+      },
+      {
+       "key": "edgeScroll",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Scroll at the screen edges",
+       "tooltip": "Not in niri. Pushing the pointer against the left or right edge of the screen focuses the neighbouring column, so the view scrolls to windows that are off screen. Only at an edge no other monitor continues past, and not while a button is held, in the overview or with a full-screen window focused"
+      },
+      {
+       "key": "edgeScrollInner",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Also at edges between screens",
+       "tooltip": "Also at an edge next to another monitor, after the same delay: moving across quickly still just crosses. Needs KWin's edge barrier (System Settings > Screen Edges)"
+      },
+      {
+       "key": "edgeScrollDelay",
+       "type": "UInt",
+       "default": "250",
+       "widget": "number",
+       "label": "Edge delay",
+       "text": "",
+       "tooltip": "How long the pointer must rest at the edge before the first step",
+       "min": 0,
+       "max": 5000,
+       "step": 1,
+       "suffix": "ms"
+      },
+      {
+       "key": "edgeScrollRepeat",
+       "type": "UInt",
+       "default": "450",
+       "widget": "number",
+       "label": "Edge repeat",
+       "text": "",
+       "tooltip": "Time between further steps while the pointer stays at the edge",
+       "min": 50,
+       "max": 5000,
+       "step": 1,
+       "suffix": "ms"
+      },
+      {
+       "key": "cursorFollowsFocus",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Cursor follows keyboard focus",
+       "tooltip": "Move the mouse cursor to a window focused from the keyboard (niri: warp-mouse-to-focus)"
+      },
+      {
+       "key": "skipSwitcher",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Hide tiled windows from Alt+Tab",
+       "tooltip": "Hide tiled windows from the window switcher"
+      }
+     ]
+    },
+    {
+     "title": "Mouse wheel and buttons",
+     "settings": [
+      {
+       "key": "pointerBinds",
+       "type": "String",
+       "default": "Meta+WheelScrollDown=desktop-next@150\nMeta+WheelScrollUp=desktop-previous@150\nMeta+Ctrl+WheelScrollDown=column-move-to-next-desktop@150\nMeta+Ctrl+WheelScrollUp=column-move-to-previous-desktop@150\nMeta+WheelScrollRight=focus-right\nMeta+WheelScrollLeft=focus-left\nMeta+Ctrl+WheelScrollRight=column-move-right\nMeta+Ctrl+WheelScrollLeft=column-move-left\nMeta+Shift+WheelScrollDown=focus-right\nMeta+Shift+WheelScrollUp=focus-left\nMeta+Ctrl+Shift+WheelScrollDown=column-move-right\nMeta+Ctrl+Shift+WheelScrollUp=column-move-left",
+       "widget": "editor",
+       "label": "",
+       "text": "",
+       "tooltip": "Mouse wheel and button binds",
+       "placeholder": "Meta+WheelScrollDown=desktop-next@150",
+       "lines": 8,
+       "editor": "pointerBinds",
+       "effectOnly": true
+      },
+      {
+       "key": "middleDragScroll",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Mod+middle drag scrolls the view",
+       "tooltip": "Like niri, Mod+middle button and dragging scrolls the view (horizontally) or switches the workspace (vertically). Turn off to give Mod+middle click back to Plasma's window actions",
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorWheelSwitches",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Scroll on the tab indicator switches tabs",
+       "tooltip": "A plain wheel notch over the tab indicator of a tabbed column focuses the next (down, right) or previous (up, left) window of the column, and the window underneath does not scroll. Touchpad scrolling is not used",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Dragging windows",
+     "settings": [
+      {
+       "key": "untileOnDrag",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Float a window when it is dragged",
+       "tooltip": "Dragging a tiled window takes it out of the grid"
+      },
+      {
+       "key": "dropToTile",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Tile a window where it is dropped",
+       "tooltip": "Like niri: a window dragged out of the grid goes back in at the gap closest to the cursor when you let go"
+      },
+      {
+       "key": "centerFloatingOnDrop",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Center a window made floating by a drag",
+       "tooltip": "Not in niri. A tiled window that a drag leaves floating (dropped with the other mouse button held, on a floating size of the drag popup, or with tiling on drop off) goes to the middle of its screen, keeping its size. A floating window that is only moved stays where it is dropped"
+      },
+      {
+       "key": "resizeNeighborColumn",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Resize the neighbouring column too",
+       "tooltip": "When dragging a column's edge, inversely resize the column on the other side"
+      }
+     ]
+    },
+    {
+     "title": "Drag popup",
+     "settings": [
+      {
+       "key": "dragPopup",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Show the drag popup",
+       "tooltip": "Not in niri. While a window is dragged, a popup at the top of the screen offers: minimize, maximize, close and full screen; tiling it before or after the column in the middle of the screen (keep the pointer there to go on moving); floating at one of the sizes below, centered; moving it, tiled, to another desktop. Let go over a button to choose it"
+      },
+      {
+       "key": "dragPopupFloatSizes",
+       "type": "String",
+       "default": "40%x50%, 60%x70%, 80%x90%",
+       "widget": "text",
+       "label": "Floating sizes",
+       "text": "",
+       "tooltip": "The popup's floating sizes, one button each: WIDTHxHEIGHT, each in % of the work area or in px, separated by commas. The window gets the size and goes to the middle of the screen",
+       "placeholder": "40%x50%, 60%x70%, 80%x90%"
+      },
+      {
+       "key": "dragPopupRepeatDelay",
+       "type": "UInt",
+       "default": "500",
+       "widget": "number",
+       "label": "Step every",
+       "text": "",
+       "tooltip": "While the pointer stays on the popup's previous or next column, the target moves one more column this often",
+       "min": 100,
+       "max": 5000,
+       "step": 1,
+       "suffix": "ms"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Animations",
+   "groups": [
+    {
+     "title": "Closing windows",
+     "settings": [
+      {
+       "key": "closeRelayoutDelay",
+       "type": "UInt",
+       "default": "0",
+       "widget": "number",
+       "label": "Delay before the gap closes",
+       "text": "",
+       "tooltip": "Wait this long before the other columns close the gap, so the closing animation can finish",
+       "min": 0,
+       "max": 5000,
+       "step": 1,
+       "special": "None",
+       "suffix": "ms"
+      }
+     ]
+    },
+    {
+     "title": "All animations",
+     "settings": [
+      {
+       "key": "animationsOff",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Turn off all animations",
+       "tooltip": "Like niri's `off` in the animations block: every animation ends at once",
+       "effectOnly": true
+      },
+      {
+       "key": "animationsSlowdown",
+       "type": "Double",
+       "default": "1",
+       "widget": "number",
+       "label": "Slow down by",
+       "text": "",
+       "tooltip": "Like niri's `slowdown`: all animations take this many times as long. Below 1 they are faster. It comes on top of Plasma's animation speed",
+       "min": 0.0,
+       "max": 100.0,
+       "step": 0.1,
+       "suffix": "x",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Windows",
+     "settings": [
+      {
+       "key": "animWindowOpen",
+       "type": "String",
+       "default": "ease-out-expo 150",
+       "widget": "editor",
+       "label": "Window opens",
+       "text": "",
+       "tooltip": "How a new window appears",
+       "placeholder": "ease-out-expo 150",
+       "editor": "animation",
+       "effectOnly": true
+      },
+      {
+       "key": "animWindowClose",
+       "type": "String",
+       "default": "ease-out-quad 150",
+       "widget": "editor",
+       "label": "Window closes",
+       "text": "",
+       "tooltip": "How a closing window disappears",
+       "placeholder": "ease-out-quad 150",
+       "editor": "animation",
+       "effectOnly": true
+      },
+      {
+       "key": "animWindowMovement",
+       "type": "String",
+       "default": "spring 1 800 0.0001",
+       "widget": "editor",
+       "label": "Windows move",
+       "text": "",
+       "tooltip": "How windows move to a new place",
+       "placeholder": "spring 1 800 0.0001",
+       "editor": "animation",
+       "effectOnly": true
+      },
+      {
+       "key": "animWindowResize",
+       "type": "String",
+       "default": "spring 1 800 0.0001",
+       "widget": "editor",
+       "label": "Windows resize",
+       "text": "",
+       "tooltip": "How windows change size",
+       "placeholder": "spring 1 800 0.0001",
+       "editor": "animation",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "View and desktops",
+     "settings": [
+      {
+       "key": "animHorizontalViewMovement",
+       "type": "String",
+       "default": "spring 1 800 0.0001",
+       "widget": "editor",
+       "label": "View scrolls",
+       "text": "",
+       "tooltip": "How the columns scroll sideways",
+       "placeholder": "spring 1 800 0.0001",
+       "editor": "animation",
+       "effectOnly": true
+      },
+      {
+       "key": "animWorkspaceSwitch",
+       "type": "String",
+       "default": "spring 1 1000 0.0001",
+       "widget": "editor",
+       "label": "Desktop switch",
+       "text": "",
+       "tooltip": "How the desktops switch",
+       "placeholder": "spring 1 1000 0.0001",
+       "editor": "animation",
+       "effectOnly": true
+      },
+      {
+       "key": "desktopSwitchSlideWallpaper",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Slide the wallpaper with the desktops",
+       "tooltip": "When off, the wallpaper stays still and only the windows slide while the desktops switch",
+       "effectOnly": true
+      },
+      {
+       "key": "animOverviewOpenClose",
+       "type": "String",
+       "default": "spring 1 800 0.0001",
+       "widget": "editor",
+       "label": "Overview opens and closes",
+       "text": "",
+       "tooltip": "How the overview opens and closes",
+       "placeholder": "spring 1 800 0.0001",
+       "editor": "animation",
+       "effectOnly": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Appearance",
+   "groups": [
+    {
+     "title": "Windows",
+     "settings": [
+      {
+       "key": "hideTitlebars",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Hide title bars of tiled windows",
+       "tooltip": "Like niri: tiled windows lose their title bar and frame (the focus ring is the outline). They get them back when they float or Kabochon stops"
+      },
+      {
+       "key": "tiledState",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Tell tiled windows they are tiled (square corners, no app shadows)",
+       "tooltip": "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kabochon's corners and ring look the same on every window. Needs the Kabochon decorations effect; a window rule can set it per window"
+      },
+      {
+       "key": "cornerRadius",
+       "type": "UInt",
+       "default": "0",
+       "widget": "number",
+       "label": "Corner radius",
+       "text": "",
+       "tooltip": "Rounds window corners, needs the Kabochon decorations effect (0 = square, like niri's default)",
+       "min": 0,
+       "max": 99,
+       "step": 1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "offScreenOpacity",
+       "type": "UInt",
+       "default": "100",
+       "widget": "number",
+       "label": "Off-screen opacity",
+       "text": "",
+       "tooltip": "Opacity of windows that are not fully visible",
+       "min": 0,
+       "max": 100,
+       "step": 1,
+       "suffix": "%"
+      }
+     ]
+    },
+    {
+     "title": "Focus ring",
+     "settings": [
+      {
+       "key": "focusRingEnabled",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Show a focus ring around the focused window",
+       "tooltip": "Draw a ring around the focused window"
+      },
+      {
+       "key": "focusRingWidth",
+       "type": "UInt",
+       "default": "4",
+       "widget": "number",
+       "label": "Width",
+       "text": "",
+       "tooltip": "Thickness of the ring",
+       "min": 0,
+       "max": 99,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "focusRingUseAccent",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Use the Plasma accent color",
+       "tooltip": "The active color follows the accent color chosen in System Settings. A gradient below still wins"
+      },
+      {
+       "key": "focusRingActiveColor",
+       "type": "String",
+       "default": "#7fc8ff",
+       "widget": "color",
+       "label": "Active color",
+       "text": "",
+       "tooltip": "Ring color on the active screen",
+       "placeholder": "#7fc8ff"
+      },
+      {
+       "key": "focusRingInactiveColor",
+       "type": "String",
+       "default": "#505050",
+       "widget": "color",
+       "label": "Inactive color",
+       "text": "",
+       "tooltip": "Ring color when the screen is not active",
+       "placeholder": "#505050",
+       "effectOnly": true
+      },
+      {
+       "key": "focusRingUrgentColor",
+       "type": "String",
+       "default": "#9b0000",
+       "widget": "color",
+       "label": "Urgent color",
+       "text": "",
+       "tooltip": "Ring color of a window that asks for attention",
+       "placeholder": "#9b0000",
+       "effectOnly": true
+      },
+      {
+       "key": "focusRingActiveGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Active gradient",
+       "text": "",
+       "tooltip": "Overrides the active color with a gradient",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      },
+      {
+       "key": "focusRingInactiveGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Inactive gradient",
+       "text": "",
+       "tooltip": "Overrides the inactive color with a gradient",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      },
+      {
+       "key": "focusRingUrgentGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Urgent gradient",
+       "text": "",
+       "tooltip": "Overrides the urgent color with a gradient",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      }
+     ],
+     "note": "Every color can be #RRGGBB[AA], a CSS color, or a role of the Plasma color scheme that follows it: accent, highlight, text, window, link, focus, positive... An opacity can follow: text 20%"
+    },
+    {
+     "title": "Border",
+     "settings": [
+      {
+       "key": "borderEnabled",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Show a border around every window",
+       "tooltip": "Always-visible border, drawn inside the window frame"
+      },
+      {
+       "key": "borderWidth",
+       "type": "UInt",
+       "default": "4",
+       "widget": "number",
+       "label": "Width",
+       "text": "",
+       "tooltip": "Thickness of the border",
+       "min": 0,
+       "max": 99,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "borderUseAccent",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Use the Plasma accent color",
+       "tooltip": "The active color follows the accent color chosen in System Settings. A gradient below still wins"
+      },
+      {
+       "key": "borderActiveColor",
+       "type": "String",
+       "default": "#ffc87f",
+       "widget": "color",
+       "label": "Active color",
+       "text": "",
+       "tooltip": "Border color of the focused window",
+       "placeholder": "#ffc87f"
+      },
+      {
+       "key": "borderInactiveColor",
+       "type": "String",
+       "default": "#505050",
+       "widget": "color",
+       "label": "Inactive color",
+       "text": "",
+       "tooltip": "Border color of other windows",
+       "placeholder": "#505050"
+      },
+      {
+       "key": "borderUrgentColor",
+       "type": "String",
+       "default": "#9b0000",
+       "widget": "color",
+       "label": "Urgent color",
+       "text": "",
+       "tooltip": "Border color of a window that asks for attention",
+       "placeholder": "#9b0000",
+       "effectOnly": true
+      },
+      {
+       "key": "borderActiveGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Active gradient",
+       "text": "",
+       "tooltip": "Overrides the active color with a gradient",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      },
+      {
+       "key": "borderInactiveGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Inactive gradient",
+       "text": "",
+       "tooltip": "Overrides the inactive color with a gradient",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      },
+      {
+       "key": "borderUrgentGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Urgent gradient",
+       "text": "",
+       "tooltip": "Overrides the urgent color with a gradient",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Tab indicator",
+     "settings": [
+      {
+       "key": "tabIndicatorEnabled",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Show the tab indicator next to tabbed columns",
+       "tooltip": "A strip next to a tabbed column showing its windows"
+      },
+      {
+       "key": "tabIndicatorStyle",
+       "type": "Enum",
+       "default": "indicator",
+       "widget": "select",
+       "label": "Style",
+       "text": "",
+       "tooltip": "A thin strip beside the column, or a bar on top of it with a tab per window showing its icon and title: separate tiles in the tab indicator colors, or attached to the window like a browser's tabs, in the window's colors with the focus ring around bar and window. On the bar a click shows the window, a middle click closes it, the wheel switches tabs, and dragging a tab moves it along the bar or, dragged away, takes the window out of the column. The tab bar always sits inside the column, on top or on the left (Tab bar position), so position, length and placement below do not apply to it",
+       "choices": [
+        {
+         "value": "indicator",
+         "label": "Thin strip"
+        },
+        {
+         "value": "tabs",
+         "label": "Tab bar with titles"
+        },
+        {
+         "value": "attached",
+         "label": "Tab bar attached to the window"
+        }
+       ],
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorBarHeight",
+       "type": "UInt",
+       "default": "28",
+       "widget": "number",
+       "label": "Tab bar height",
+       "text": "",
+       "tooltip": "Height of the tab bar, or its width on the left. Thickness is used by the thin strip only",
+       "min": 12,
+       "max": 99,
+       "step": 1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorBarPosition",
+       "type": "Enum",
+       "default": "top",
+       "widget": "select",
+       "label": "Tab bar position",
+       "text": "",
+       "tooltip": "Side of the column where the tab bar sits. On the left the tabs share the column's height and their titles read upwards",
+       "choices": [
+        {
+         "value": "top",
+         "label": "Top"
+        },
+        {
+         "value": "left",
+         "label": "Left"
+        }
+       ],
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorBarColors",
+       "type": "Enum",
+       "default": "window",
+       "widget": "select",
+       "label": "Tab bar colors",
+       "text": "",
+       "tooltip": "Colors of the attached tab bar and the titles: the color scheme's window colors, or its header colors (the toolbars of KDE apps like Dolphin and Kate), so the active tab blends into their toolbar",
+       "choices": [
+        {
+         "value": "window",
+         "label": "Window"
+        },
+        {
+         "value": "header",
+         "label": "Header"
+        }
+       ],
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorHideWhenSingleTab",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Hide it when the column has one window",
+       "tooltip": "Hide the strip when the column has only one window"
+      },
+      {
+       "key": "tabIndicatorPosition",
+       "type": "Enum",
+       "default": "left",
+       "widget": "select",
+       "label": "Position",
+       "text": "",
+       "tooltip": "Side of the column where the indicator is drawn",
+       "choices": [
+        {
+         "value": "left",
+         "label": "Left"
+        },
+        {
+         "value": "right",
+         "label": "Right"
+        },
+        {
+         "value": "top",
+         "label": "Top"
+        },
+        {
+         "value": "bottom",
+         "label": "Bottom"
+        }
+       ]
+      },
+      {
+       "key": "tabIndicatorWidth",
+       "type": "UInt",
+       "default": "4",
+       "widget": "number",
+       "label": "Thickness",
+       "text": "",
+       "tooltip": "Thickness of the indicator strip",
+       "min": 1,
+       "max": 99,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "tabIndicatorGap",
+       "type": "Int",
+       "default": "5",
+       "widget": "number",
+       "label": "Gap to column",
+       "text": "",
+       "tooltip": "Distance between the column and the indicator",
+       "min": 0,
+       "max": 99,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "tabIndicatorLength",
+       "type": "Double",
+       "default": "0.5",
+       "widget": "number",
+       "label": "Length",
+       "text": "",
+       "tooltip": "Length of the strip as a share of the column side (1 = full)",
+       "min": 0.05,
+       "max": 1.0,
+       "step": 0.05
+      },
+      {
+       "key": "tabIndicatorPlaceWithinColumn",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Place it inside the column",
+       "tooltip": "Shrink the windows so the indicator fits inside the column"
+      },
+      {
+       "key": "tabIndicatorGapsBetweenTabs",
+       "type": "UInt",
+       "default": "0",
+       "widget": "number",
+       "label": "Gap between tabs",
+       "text": "",
+       "tooltip": "Space between the tabs of the indicator",
+       "min": 0,
+       "max": 99,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "tabIndicatorCornerRadius",
+       "type": "UInt",
+       "default": "0",
+       "widget": "number",
+       "label": "Corner radius",
+       "text": "",
+       "tooltip": "Rounding of each tab. At 0 the tab bar is rounded like the windows",
+       "min": 0,
+       "max": 99,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "tabIndicatorActiveColor",
+       "type": "String",
+       "default": "",
+       "widget": "color",
+       "label": "Active color",
+       "text": "",
+       "tooltip": "Empty uses the focus ring colors",
+       "placeholder": "focus ring color"
+      },
+      {
+       "key": "tabIndicatorInactiveColor",
+       "type": "String",
+       "default": "",
+       "widget": "color",
+       "label": "Inactive color",
+       "text": "",
+       "tooltip": "Empty uses the focus ring colors",
+       "placeholder": "focus ring color"
+      },
+      {
+       "key": "tabIndicatorTitleActiveColor",
+       "type": "String",
+       "default": "",
+       "widget": "color",
+       "label": "Active title color",
+       "text": "",
+       "tooltip": "Title of the shown window on the tab bar. Empty uses Plasma's text color",
+       "placeholder": "text color",
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorTitleInactiveColor",
+       "type": "String",
+       "default": "",
+       "widget": "color",
+       "label": "Inactive title color",
+       "text": "",
+       "tooltip": "Titles of the other windows on the tab bar. Empty uses Plasma's text color",
+       "placeholder": "text color",
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorUrgentColor",
+       "type": "String",
+       "default": "",
+       "widget": "color",
+       "label": "Urgent color",
+       "text": "",
+       "tooltip": "Empty uses the focus ring colors",
+       "placeholder": "focus ring color",
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorActiveGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Active gradient",
+       "text": "",
+       "tooltip": "Overrides the active color with a gradient",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorInactiveGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Inactive gradient",
+       "text": "",
+       "tooltip": "Overrides the inactive color with a gradient",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      },
+      {
+       "key": "tabIndicatorUrgentGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Urgent gradient",
+       "text": "",
+       "tooltip": "Overrides the urgent color with a gradient",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Shadow",
+     "settings": [
+      {
+       "key": "shadowEnabled",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Draw window shadows",
+       "tooltip": "A soft shadow under every window, like niri's",
+       "effectOnly": true
+      },
+      {
+       "key": "shadowSoftness",
+       "type": "UInt",
+       "default": "30",
+       "widget": "number",
+       "label": "Softness",
+       "text": "",
+       "tooltip": "Blur radius of the shadow",
+       "min": 0,
+       "max": 999,
+       "step": 1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "shadowSpread",
+       "type": "Int",
+       "default": "5",
+       "widget": "number",
+       "label": "Spread",
+       "text": "",
+       "tooltip": "How far the shadow grows past the window",
+       "min": -999,
+       "max": 999,
+       "step": 1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "shadowOffsetX",
+       "type": "Int",
+       "default": "0",
+       "widget": "number",
+       "label": "Offset X",
+       "text": "",
+       "tooltip": "Horizontal shift of the shadow",
+       "min": -999,
+       "max": 999,
+       "step": 1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "shadowOffsetY",
+       "type": "Int",
+       "default": "5",
+       "widget": "number",
+       "label": "Offset Y",
+       "text": "",
+       "tooltip": "Vertical shift of the shadow",
+       "min": -999,
+       "max": 999,
+       "step": 1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "shadowColor",
+       "type": "String",
+       "default": "#00000077",
+       "widget": "color",
+       "label": "Color",
+       "text": "",
+       "tooltip": "#RRGGBBAA, alpha allowed",
+       "placeholder": "#00000077",
+       "effectOnly": true
+      },
+      {
+       "key": "shadowInactiveColor",
+       "type": "String",
+       "default": "",
+       "widget": "color",
+       "label": "Inactive color",
+       "text": "",
+       "tooltip": "Shadow of unfocused windows. Empty uses the color above",
+       "placeholder": "same as color",
+       "effectOnly": true
+      },
+      {
+       "key": "shadowDrawBehindWindow",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Draw behind the window too",
+       "tooltip": "Also draw the shadow under the window itself, for see-through windows",
+       "effectOnly": true
+      },
+      {
+       "key": "shadowUnderTiled",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Shadows stay under tiled windows",
+       "tooltip": "Every tiled window's shadow is drawn below all tiled windows, so it falls only on the gaps and the wallpaper, not on the neighbouring windows (niri lets the focused window's shadow fall on them). Floating windows still cast onto tiled ones",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Insert hint",
+     "settings": [
+      {
+       "key": "insertHintEnabled",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Show the insert hint",
+       "tooltip": "Shows where a dragged window will land",
+       "effectOnly": true
+      },
+      {
+       "key": "insertHintUseAccent",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Use the Plasma accent color",
+       "tooltip": "The color follows the accent color chosen in System Settings, keeping the transparency set below. A gradient below still wins",
+       "effectOnly": true
+      },
+      {
+       "key": "insertHintColor",
+       "type": "String",
+       "default": "#7fc8ff80",
+       "widget": "color",
+       "label": "Color",
+       "text": "",
+       "tooltip": "#RRGGBBAA, alpha allowed",
+       "placeholder": "#7fc8ff80",
+       "effectOnly": true
+      },
+      {
+       "key": "insertHintGradient",
+       "type": "String",
+       "default": "",
+       "widget": "text",
+       "label": "Gradient",
+       "text": "",
+       "tooltip": "Overrides the color. Format: from=COLOR to=COLOR [angle=DEG]",
+       "placeholder": "from=#80c8ff to=#bbddff angle=45",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Background",
+     "settings": [
+      {
+       "key": "backgroundColor",
+       "type": "String",
+       "default": "",
+       "widget": "color",
+       "label": "Desktop color",
+       "text": "",
+       "tooltip": "Paints the desktop in one color instead of the wallpaper. Empty keeps the wallpaper",
+       "placeholder": "wallpaper",
+       "effectOnly": true
+      },
+      {
+       "key": "fullscreenBackdropColor",
+       "type": "String",
+       "default": "#000000",
+       "widget": "color",
+       "label": "Behind full screen",
+       "text": "",
+       "tooltip": "Color shown around a full-screen window that does not fill the screen",
+       "placeholder": "#000000",
+       "effectOnly": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Gestures & Overview",
+   "groups": [
+    {
+     "title": "Touchpad",
+     "settings": [
+      {
+       "key": "gestureBinds",
+       "type": "String",
+       "default": "3+SwipeHorizontal=view-scroll\n3+SwipeVertical=desktop-switch\n4+SwipeVertical=overview",
+       "widget": "editor",
+       "label": "Gesture binds",
+       "text": "",
+       "tooltip": "Touchpad gesture binds",
+       "placeholder": "3+SwipeHorizontal=view-scroll",
+       "lines": 6,
+       "editor": "gestures",
+       "effectOnly": true
+      },
+      {
+       "key": "touchscreenGestures",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Use the gestures on a touchscreen too",
+       "tooltip": "The gesture binds below also work with three or more fingers on a touchscreen: the view follows the fingers one to one. niri has no such swipes, so this is off by default; touches of three fingers then no longer reach the windows",
+       "effectOnly": true
+      },
+      {
+       "key": "gestureDiscreteThreshold",
+       "type": "UInt",
+       "default": "100",
+       "widget": "number",
+       "label": "Swipe threshold",
+       "text": "",
+       "tooltip": "How far a swipe has to travel (or a pinch to scale: 100 units are a pinch to 0.7 times the size or out to 1.4 times) before letting go runs the action (about 100 is a deliberate swipe)",
+       "min": 1,
+       "max": 10000,
+       "step": 1,
+       "suffix": "units",
+       "effectOnly": true
+      },
+      {
+       "key": "gestureScroll",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Scroll the columns with a three-finger horizontal swipe",
+       "tooltip": "Scroll the columns with a three-finger horizontal swipe"
+      },
+      {
+       "key": "gestureScrollInvert",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Natural scrolling",
+       "tooltip": "Invert the swipe direction"
+      },
+      {
+       "key": "gestureScrollStep",
+       "type": "UInt",
+       "default": "1920",
+       "widget": "number",
+       "label": "Swipe distance",
+       "text": "",
+       "tooltip": "Distance scrolled by one edge-to-edge swipe",
+       "min": 1,
+       "max": 99999,
+       "step": 1,
+       "suffix": "px"
+      },
+      {
+       "key": "gestureSettleDuration",
+       "type": "UInt",
+       "default": "250",
+       "widget": "number",
+       "label": "Settle time",
+       "text": "",
+       "tooltip": "How long the view keeps following the fingers' momentum after release",
+       "min": 0,
+       "max": 5000,
+       "step": 1,
+       "suffix": "ms"
+      },
+      {
+       "key": "gestureDesktopSwitch",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Switch desktops with a three-finger vertical swipe",
+       "tooltip": "Three-finger swipe up/down changes the virtual desktop"
+      },
+      {
+       "key": "gestureOverview",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Open the overview with a four-finger vertical swipe",
+       "tooltip": "Four-finger swipe up/down opens and closes the overview. Turn the gestures off to leave them to KWin or to tools such as InputActions",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Hot corners",
+     "settings": [
+      {
+       "key": "hotCorner",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Hot corners open the overview",
+       "tooltip": "Like niri: pushing the pointer into a hot corner of the screen toggles the overview. Off turns every corner off",
+       "effectOnly": true
+      },
+      {
+       "key": "hotCornerTopLeft",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Top-left corner",
+       "tooltip": "niri's default corner. niri turns it off when other corners are named and top-left is not",
+       "effectOnly": true
+      },
+      {
+       "key": "hotCornerTopRight",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Top-right corner",
+       "effectOnly": true
+      },
+      {
+       "key": "hotCornerBottomLeft",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Bottom-left corner",
+       "effectOnly": true
+      },
+      {
+       "key": "hotCornerBottomRight",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Bottom-right corner",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Overview",
+     "settings": [
+      {
+       "key": "overviewZoom",
+       "type": "Double",
+       "default": "0.5",
+       "widget": "number",
+       "label": "Zoom",
+       "text": "",
+       "tooltip": "How far the overview zooms out: 0.5 shows every desktop at half size (niri's overview zoom, 0 to 1)",
+       "min": 0.0,
+       "max": 1.0,
+       "step": 0.05,
+       "effectOnly": true
+      },
+      {
+       "key": "overviewBackdropColor",
+       "type": "String",
+       "default": "#262626",
+       "widget": "color",
+       "label": "Backdrop color",
+       "text": "",
+       "tooltip": "Color behind the desktops in the overview (niri's backdrop-color)",
+       "placeholder": "#262626",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewBackdropBlur",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Blurred wallpaper behind the desktops (instead of the plain backdrop color)",
+       "tooltip": "Shows this screen's wallpaper, blurred and enlarged to fill the screen, behind the desktops. The backdrop color then tints it when it has an alpha (#RRGGBBAA). The wallpaper is blurred once, at a quarter of the screen size, and kept while the overview is open; the cost is one small texture per screen and one blur each time the overview opens",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewBackdropBlurRadius",
+       "type": "UInt",
+       "default": "48",
+       "widget": "number",
+       "label": "Wallpaper blur radius",
+       "text": "",
+       "tooltip": "How strong the wallpaper blur is, 0 to 64 (about that many pixels at a quarter of the screen size, so 48 is a strong blur)",
+       "min": 0,
+       "max": 64,
+       "step": 1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewDesktopCornerRadius",
+       "type": "UInt",
+       "default": "0",
+       "widget": "number",
+       "label": "Desktop corner radius",
+       "text": "",
+       "tooltip": "Rounds the corners of each desktop in the overview: its wallpaper and its shadow, and a full-screen window on it. In pixels of the normal view, so it shrinks with the zoom like the windows' corners; 0 keeps them square",
+       "min": 0,
+       "max": 256,
+       "step": 1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewWindowIcons",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Show app icons on windows",
+       "tooltip": "The app's icon at the bottom of every window in the overview",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewWindowTitles",
+       "type": "Enum",
+       "default": "off",
+       "widget": "select",
+       "label": "Window titles",
+       "text": "",
+       "tooltip": "The window's title at the bottom of every window in the overview: never, only on the window under the pointer, or on every window",
+       "choices": [
+        {
+         "value": "off",
+         "label": "Never"
+        },
+        {
+         "value": "hover",
+         "label": "On hover"
+        },
+        {
+         "value": "always",
+         "label": "Always"
+        }
+       ],
+       "effectOnly": true
+      },
+      {
+       "key": "overviewMinimap",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Show a desktop minimap at the right edge",
+       "tooltip": "A strip of desktops at the right edge of the overview, shown while a window is dragged or when the pointer reaches the edge. Drop a window on a desktop there to send it to that desktop, or click one to scroll to it",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Desktop shadow",
+     "settings": [
+      {
+       "key": "overviewShadowEnabled",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Draw desktop shadows in the overview",
+       "tooltip": "A shadow under every desktop in the overview (niri's workspace-shadow)",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewShadowSoftness",
+       "type": "Double",
+       "default": "40",
+       "widget": "number",
+       "label": "Softness",
+       "text": "",
+       "tooltip": "Blur radius of the shadow",
+       "min": 0.0,
+       "max": 1024,
+       "step": 0.1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewShadowSpread",
+       "type": "Double",
+       "default": "10",
+       "widget": "number",
+       "label": "Spread",
+       "text": "",
+       "tooltip": "How far the shadow grows past the desktop",
+       "min": -1024,
+       "max": 1024,
+       "step": 0.1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewShadowOffsetX",
+       "type": "Double",
+       "default": "0",
+       "widget": "number",
+       "label": "Offset X",
+       "text": "",
+       "tooltip": "Horizontal shift of the shadow",
+       "min": -999,
+       "max": 999,
+       "step": 0.1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewShadowOffsetY",
+       "type": "Double",
+       "default": "10",
+       "widget": "number",
+       "label": "Offset Y",
+       "text": "",
+       "tooltip": "Vertical shift of the shadow",
+       "min": -999,
+       "max": 999,
+       "step": 0.1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewShadowColor",
+       "type": "String",
+       "default": "#00000050",
+       "widget": "color",
+       "label": "Color",
+       "text": "",
+       "tooltip": "#RRGGBBAA, alpha allowed",
+       "placeholder": "#00000050",
+       "effectOnly": true
+      }
+     ]
+    },
+    {
+     "title": "Edge scrolling while dragging",
+     "settings": [
+      {
+       "key": "dndEdgeViewScrollTriggerWidth",
+       "type": "Double",
+       "default": "30",
+       "widget": "number",
+       "label": "Side width",
+       "text": "",
+       "tooltip": "Dragging a window this close to the left or right screen edge scrolls the columns (niri dnd-edge-view-scroll trigger-width)",
+       "min": 0.0,
+       "max": 65535,
+       "step": 0.1,
+       "suffix": "px"
+      },
+      {
+       "key": "dndEdgeViewScrollDelay",
+       "type": "UInt",
+       "default": "100",
+       "widget": "number",
+       "label": "Side delay",
+       "text": "",
+       "tooltip": "How long the pointer must stay in the zone before the columns scroll",
+       "min": 0,
+       "max": 65535,
+       "step": 1,
+       "suffix": "ms"
+      },
+      {
+       "key": "dndEdgeViewScrollMaxSpeed",
+       "type": "Double",
+       "default": "1500",
+       "widget": "number",
+       "label": "Side max speed",
+       "text": "",
+       "tooltip": "Scroll speed at the very edge",
+       "min": 0.0,
+       "max": 1000000,
+       "step": 0.1,
+       "suffix": "px/s"
+      },
+      {
+       "key": "dndEdgeWorkspaceSwitchTriggerHeight",
+       "type": "Double",
+       "default": "50",
+       "widget": "number",
+       "label": "Top/bottom height",
+       "text": "",
+       "tooltip": "In the overview, dragging this close to the top or bottom edge scrolls the desktops (niri dnd-edge-workspace-switch trigger-height)",
+       "min": 0.0,
+       "max": 65535,
+       "step": 0.1,
+       "suffix": "px",
+       "effectOnly": true
+      },
+      {
+       "key": "dndEdgeWorkspaceSwitchDelay",
+       "type": "UInt",
+       "default": "100",
+       "widget": "number",
+       "label": "Top/bottom delay",
+       "text": "",
+       "tooltip": "How long the pointer must stay in the zone before the desktops scroll",
+       "min": 0,
+       "max": 65535,
+       "step": 1,
+       "suffix": "ms",
+       "effectOnly": true
+      },
+      {
+       "key": "dndEdgeWorkspaceSwitchMaxSpeed",
+       "type": "Double",
+       "default": "1500",
+       "widget": "number",
+       "label": "Top/bottom max speed",
+       "text": "",
+       "tooltip": "Scroll speed at the very edge",
+       "min": 0.0,
+       "max": 1000000,
+       "step": 0.1,
+       "suffix": "px/s",
+       "effectOnly": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Window Rules",
+   "groups": [
+    {
+     "title": "Simple rules",
+     "settings": [
+      {
+       "key": "floatClasses",
+       "type": "String",
+       "default": "",
+       "widget": "editor",
+       "label": "Always float",
+       "text": "",
+       "tooltip": "Window classes that are never tiled. One per line, regular expressions are allowed",
+       "placeholder": "calc\nmpv",
+       "lines": 4,
+       "editor": "classList"
+      },
+      {
+       "key": "tileClasses",
+       "type": "String",
+       "default": "",
+       "widget": "editor",
+       "label": "Always tile",
+       "text": "",
+       "tooltip": "Window classes that are always tiled, even if Kabochon would float them. One per line",
+       "placeholder": "kfind",
+       "lines": 4,
+       "editor": "classList"
+      },
+      {
+       "key": "columnWidthRules",
+       "type": "String",
+       "default": "",
+       "widget": "editor",
+       "label": "Column width",
+       "text": "",
+       "tooltip": "One class=width per line, like firefox=66.667%",
+       "placeholder": "firefox=66.667%\norg\\.kde\\.dolphin=800px",
+       "lines": 4,
+       "editor": "columnWidths"
+      }
+     ],
+     "note": "Window classes can be regular expressions. To find a window's class, run: qdbus6 org.kde.KWin /KWin org.kde.KWin.queryWindowInfo and click the window"
+    },
+    {
+     "title": "JSON rules",
+     "settings": [
+      {
+       "key": "windowRules",
+       "type": "String",
+       "default": "[\n    {\n        \"class\": \"(org\\\\.kde\\\\.)?plasmashell\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"(org\\\\.kde\\\\.)?polkit-kde-authentication-agent-1\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"(org\\\\.kde\\\\.)?kded6\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"(org\\\\.kde\\\\.)?kcalc\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"(org\\\\.kde\\\\.)?kfind\",\n        \"tile\": true\n    },\n    {\n        \"class\": \"(org\\\\.kde\\\\.)?kruler\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"(org\\\\.kde\\\\.)?krunner\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"(org\\\\.kde\\\\.)?yakuake\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"(org\\\\.kde\\\\.)?spectacle\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"wl-copy|wl-paste\",\n        \"caption\": \"wl-clipboard\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"steam\",\n        \"caption\": \"Steam Big Picture Mode\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"zoom\",\n        \"caption\": \"Zoom Cloud Meetings|zoom|zoom <2>\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"(org\\\\.mozilla\\\\.)?(firefox|firefox-esr|librewolf|zen|floorp|waterfox)\",\n        \"caption\": \"Picture-in-Picture\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"(org\\\\.chromium\\\\.Chromium|com\\\\.google\\\\.Chrome|com\\\\.brave\\\\.Browser|chromium|chromium-browser|[Gg]oogle-chrome|brave-browser|vivaldi-stable|microsoft-edge|opera)\",\n        \"caption\": \"Picture in picture\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"jetbrains-.*\",\n        \"caption\": \"splash\",\n        \"tile\": false\n    },\n    {\n        \"class\": \"jetbrains-.*\",\n        \"caption\": \"Unstash Changes|Paths Affected by stash@.*\",\n        \"tile\": true\n    }\n]",
+       "widget": "editor",
+       "label": "Rules",
+       "text": "",
+       "tooltip": "Window rules like niri's window-rule",
+       "lines": 12,
+       "editor": "windowRules"
+      }
+     ],
+     "note": "Rules like niri's window-rule: what a window matches, and what it gets."
+    }
+   ]
+  },
+  {
+   "title": "Advanced",
+   "groups": [
+    {
+     "title": "Stacking order",
+     "settings": [
+      {
+       "key": "tiledKeepBelow",
+       "type": "Bool",
+       "default": "true",
+       "widget": "radio",
+       "label": "Tiled windows",
+       "text": "Keep below",
+       "tooltip": "Sets \"Keep Below\" on tiled windows so floating ones stay on top"
+      },
+      {
+       "key": "floatingKeepAbove",
+       "type": "Bool",
+       "default": "false",
+       "widget": "radio",
+       "label": "Floating windows",
+       "text": "Keep above",
+       "tooltip": "Sets \"Keep Above\" on floating windows"
+      },
+      {
+       "key": "noLayering",
+       "type": "Bool",
+       "default": "false",
+       "widget": "radio",
+       "label": "",
+       "text": "Do not change it",
+       "tooltip": "Leave the stacking order to KWin"
+      }
+     ]
+    },
+    {
+     "title": "Window state",
+     "settings": [
+      {
+       "key": "rememberColumnWidth",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Remember column width per app",
+       "tooltip": "When on, an app's column reopens at the width it was closed with, including a column expanded with Meta+F. A window rule's width or maximized setting takes precedence"
+      },
+      {
+       "key": "closeFocusLastActive",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Focus the last active neighbour when a column closes",
+       "tooltip": "When a column closes, focus whichever immediate neighbour was focused most recently. A window opened to the right of the active column still returns focus to where it came from; if neither neighbour has been focused, focus the one to the right"
+      },
+      {
+       "key": "closeFocusFullWidth",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Prefer a neighbour filling the screen width",
+       "tooltip": "When a column narrower than the tiling area closes, focus a neighbouring column that fills the tiling area width, such as one expanded with Meta+F, before the other neighbour. If both neighbours fill it, the last active neighbour decides; a window opened to the right of the active column still returns focus to where it came from"
+      }
+     ]
+    },
+    {
+     "title": "Hotkey overlay",
+     "settings": [
+      {
+       "key": "hotkeyOverlaySkipAtStartup",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "",
+       "text": "Do not show the hotkey overlay at startup",
+       "tooltip": "Like niri's hotkey-overlay skip-at-startup: on, the list of important hotkeys (Meta+Shift+/) shows only once, at Kabochon's first start; off, it shows every time Kabochon starts. The overlay's \"Show at startup\" box changes this too"
+      },
+      {
+       "key": "hotkeyOverlayHideNotBound",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Hide actions without a key in the hotkey overlay",
+       "tooltip": "Like niri's hotkey-overlay hide-not-bound: actions without a key are left out of the hotkey overlay instead of showing \"not bound\""
+      }
+     ]
+    },
+    {
+     "title": "Desktops",
+     "settings": [
+      {
+       "key": "dynamicDesktops",
+       "type": "Bool",
+       "default": "true",
+       "widget": "switch",
+       "label": "Dynamic desktops",
+       "text": "Always keep one empty desktop",
+       "tooltip": "Like niri's workspaces: there is always one empty desktop at the bottom, and empty desktops are removed when you leave them. Moving a window or column down from the last desktop opens a new one"
+      },
+      {
+       "key": "emptyDesktopAboveFirst",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Keep an empty desktop above the first too",
+       "tooltip": "With dynamic desktops: also keep an empty desktop above the first one (niri: empty-workspace-above-first)"
+      },
+      {
+       "key": "desktopAutoBackAndForth",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Go back when switching to the current desktop",
+       "tooltip": "Switching to the desktop you are on goes back to the previous one (niri: workspace-auto-back-and-forth)"
+      },
+      {
+       "key": "namedDesktops",
+       "type": "String",
+       "default": "",
+       "widget": "editor",
+       "label": "Named desktops",
+       "text": "",
+       "tooltip": "Desktops that always exist, at the top, in this order (niri: workspace \"name\"). A JSON list, e.g. [\"web\", \"chat\"]. The niri import fills it",
+       "placeholder": "[\"web\", \"chat\"]",
+       "editor": "nameList"
+      },
+      {
+       "key": "desktopLayouts",
+       "type": "String",
+       "default": "",
+       "widget": "editor",
+       "label": "Layout per desktop",
+       "text": "",
+       "tooltip": "Layout settings that differ on a desktop",
+       "placeholder": "{\"web\": {\"gapsInnerHorizontal\": 0, \"presetWidths\": \"1/3, 2/3\"}}",
+       "lines": 4,
+       "editor": "overrides"
+      },
+      {
+       "key": "outputOverrides",
+       "type": "String",
+       "default": "",
+       "widget": "editor",
+       "label": "Settings per output",
+       "text": "",
+       "tooltip": "Settings that differ on a screen",
+       "placeholder": "{\"DP-1\": {\"layout\": {\"gapsInnerHorizontal\": 4}, \"backdropColor\": \"#101010\"}}",
+       "lines": 4,
+       "editor": "overrides"
+      },
+      {
+       "key": "desktopBindNames",
+       "type": "String",
+       "default": "",
+       "widget": "editor",
+       "label": "Names for shortcuts",
+       "text": "",
+       "tooltip": "The names the \"Desktop: focus named N\" shortcuts go to, Nth name for N (a JSON list). The niri import fills it",
+       "placeholder": "[\"web\", \"chat\"]",
+       "editor": "nameList"
+      },
+      {
+       "key": "tiledDesktops",
+       "type": "String",
+       "default": ".*",
+       "widget": "text",
+       "label": "Tiled desktops",
+       "text": "",
+       "tooltip": "Regular expression matched against the virtual desktop names. Only matching desktops are tiled",
+       "placeholder": ".* (all)"
+      }
+     ]
+    },
+    {
+     "title": "Import niri config",
+     "settings": [
+      {
+       "key": "niriConfigEnabled",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Use this niri config",
+       "tooltip": "When off, the pasted text is kept but not used"
+      },
+      {
+       "key": "niriConfig",
+       "type": "String",
+       "default": "",
+       "widget": "textarea",
+       "label": "",
+       "text": "",
+       "tooltip": "Paste your niri config.kdl; Kabochon applies it on top of the other tabs",
+       "placeholder": "layout {\n    gaps 16\n}\nbinds {\n    Mod+H { focus-column-left; }\n}",
+       "lines": 14
+      }
+     ],
+     "note": "Kabochon applies the pasted config on top of the other tabs."
+    }
+   ]
+  }
+ ]
+}

@@ -84,7 +84,10 @@ namespace ClientState {
             // niri: a floating window is dragged as a floating one; the other mouse button turns it into a tiled drag
             manager.connect(kwinClient.interactiveMoveResizeStarted, () => {
                 if (kwinClient.move) {
-                    world.do((clientManager, desktopManager) => clientManager.floatingDragStarted(client));
+                    world.do((clientManager, desktopManager) => {
+                        clientManager.dragMoveStarted(client);
+                        clientManager.floatingDragStarted(client);
+                    });
                 }
             });
 

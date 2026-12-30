@@ -50,6 +50,23 @@ Item {
     property string windowOutputs: "{}"
     property string windowOpacities: "{}"
     property string insertHint: "null"
+    // the drag popup (DragPopup.qml): its model as JSON ("null": hidden) and the button the pointer is on
+    property string dragPopup: "null"
+    property string dragPopupHover: ""
+    onDragPopupChanged: {
+        if (dragPopupLoader.item !== null) {
+            dragPopupLoader.item.model = JSON.parse(dragPopup);
+        }
+    }
+    onDragPopupHoverChanged: {
+        if (dragPopupLoader.item !== null) {
+            dragPopupLoader.item.hover = dragPopupHover;
+        }
+    }
+    // the script asks which of the popup's buttons is under a point of the screen
+    function dragPopupHit(x, y) {
+        return dragPopupLoader.item !== null ? dragPopupLoader.item.hit(x, y) : "";
+    }
     // JSON for the compiled effect: every appearance setting as the script resolves it (niri import included), the per-window
     // overrides of niri's window rules, and the ids of the windows that ask for attention
     property string decorationsConfig: ""
@@ -1290,6 +1307,20 @@ Item {
         onStatusChanged: {
             if (status === Loader.Error) {
                 console.log("Kabochon: the hotkey overlay could not be loaded");
+            }
+        }
+    }
+
+    // a Loader, as for the hotkey overlay: without the Plasma QML modules there is no popup, the drag works as before
+    Loader {
+        id: dragPopupLoader
+        source: "DragPopup.qml"
+        onLoaded: {
+            item.step.connect(() => qmlBase.karouselInstance.dragPopupStep());
+        }
+        onStatusChanged: {
+            if (status === Loader.Error) {
+                console.log("Kabochon: the drag popup could not be loaded");
             }
         }
     }

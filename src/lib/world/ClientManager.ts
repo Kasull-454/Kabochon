@@ -854,7 +854,7 @@ class ClientManager {
         if (this.drag !== null || !this.config.dropToTile) {
             return;
         }
-        this.startDrag(client, true);
+        this.startDrag(client, true, false);
     }
 
     public floatDragged(client: ClientWrapper, floating = false) {
@@ -870,10 +870,10 @@ class ClientManager {
                 client.keepTitlebarHidden = false;
             }
         }
-        this.startDrag(client, floating);
+        this.startDrag(client, floating, true);
     }
 
-    private startDrag(client: ClientWrapper, floating: boolean) {
+    private startDrag(client: ClientWrapper, floating: boolean, wasTiled: boolean) {
         this.lastInsert = null;
         const kwinClient = client.kwinClient;
         const opacityBefore = kwinClient.opacity;
@@ -881,7 +881,7 @@ class ClientManager {
         const id = String(kwinClient.internalId);
         const manager = new SignalManager();
         let edgeScroll: DndEdgeScroll | null = null;
-        const drag: ClientManager.Drag = { client: client, floating: floating, apply: () => {} };
+        const drag: ClientManager.Drag = { client: client, floating: floating, wasTiled: wasTiled, apply: () => {} };
         const update = () => this.world.do(() => this.updateInsertHint(kwinClient));
         const stopEdgeScroll = () => {
             edgeScroll?.stop();
@@ -936,8 +936,13 @@ class ClientManager {
                 kwinClient.opacity = opacityBefore;
             }
             setInsertHint(null);
-            if (this.config.dropToTile && !drag.floating) {
+            // the drag popup did the drop (its handler runs first: it was connected when the drag began)
+            const byPopup = this.dragPopupTookDrop(kwinClient);
+            if (this.config.dropToTile && !drag.floating && !byPopup) {
                 this.world.do(() => this.dropTile(kwinClient));
+            }
+            if (!byPopup && drag.wasTiled && this.config.centerFloatingOnDrop && client.stateManager.getState() instanceof ClientState.Floating) {
+                this.centerFloating(client);
             }
             if (!(client.stateManager.getState() instanceof ClientState.Tiled)) {
                 client.restoreTitlebar();
@@ -1037,17 +1042,32 @@ class ClientManager {
             }
             return { column: columnIndex, tile: tileGap.windowIndex, rect: { x: x, y: y, width: w, height: h } };
         }
-        const gapsOuter = gapV;
-        let hx = xs[closest] + gap / 2 - 150 - gap / 2;
-        if (closest === 0) {
-            hx = xs[0] + gap / 2 - 300 - gap;
-        } else if (closest === columns.length) {
-            hx = xs[closest] + gap / 2;
+        return { column: closest, tile: null, rect: this.columnGapRect(desktop, columns, closest) };
+    }
+
+    // the insert hint of the gap before columns[index] (index columns.length: after the last), like niri's insert_hint_area
+    private columnGapRect(desktop: Desktop, columns: Column[], index: number) {
+        const area = desktop.tilingArea;
+        const gap = desktop.grid.config.gapsInnerHorizontal;
+        const gapsOuter = desktop.grid.config.gapsInnerVertical;
+        const offsetX = area.x - desktop.getScrollX();
+        if (columns.length === 0) {
+            return { x: area.x + area.width / 2 - 150, y: area.y + gapsOuter, width: 300, height: area.height - gapsOuter * 2 };
         }
-        return { column: closest, tile: null, rect: { x: hx, y: area.y + gapsOuter, width: 300, height: area.height - gapsOuter * 2 } };
+        const x = index < columns.length ? columns[index].getLeft() + offsetX - gap / 2 : columns[columns.length - 1].getRight() + offsetX + gap / 2;
+        let hx = x - 150;
+        if (index === 0) {
+            hx = x - 300 - gap / 2;
+        } else if (index === columns.length) {
+            hx = x + gap / 2;
+        }
+        return { x: hx, y: area.y + gapsOuter, width: 300, height: area.height - gapsOuter * 2 };
     }
 
     private updateInsertHint(kwinClient: KwinClient) {
+        if (this.dragPopupState !== null && this.dragPopupState.hover !== null) {
+            return; // the pointer is on the drag popup: its previous/next show their own target
+        }
         const client = this.clientMap.get(kwinClient);
         if (client === undefined || !(client.stateManager.getState() instanceof ClientState.Floating)) {
             setInsertHint(null, String(kwinClient.internalId));
@@ -1088,6 +1108,302 @@ class ClientManager {
             grid.moveColumn(window.column, target.column === 0 ? null : columns[target.column - 1]);
         }
         window.focus();
+    }
+
+    // ---- the drag popup (DragPopup.ts): shown while a window is dragged, it does its button's action when the drag ends
+    // over it. Its interactiveMoveResizeFinished handler is connected when the drag begins, so it runs before startDrag's:
+    // `dragPopupDrop` tells startDrag the drop is taken.
+    private dragPopupState: DragPopup.State | null = null;
+    private dragPopupDrop: KwinClient | null = null;
+
+    // a managed window began an interactive move (Tiled and Floating call it)
+    public dragMoveStarted(client: ClientWrapper) {
+        this.dragPopupDrop = null;
+        if (!this.config.dragPopup || this.dragPopupState !== null) {
+            return;
+        }
+        const kwinClient = client.kwinClient;
+        const desktop = this.desktopManager.getDesktopForClient(kwinClient);
+        const kwinDesktop = desktop?.kwinDesktop ?? currentDesktopOn(kwinClient.output);
+        const screen = desktop?.fullScreenArea ?? Workspace.clientArea(ClientAreaOption.FullScreenArea, kwinClient.output, kwinDesktop);
+        const area = desktop?.clientArea ?? Workspace.clientArea(ClientAreaOption.MaximizeArea, kwinClient.output, kwinDesktop);
+        const sizes = DragPopup.parseSizes(this.config.dragPopupFloatSizes);
+        const state: DragPopup.State = {
+            client: client,
+            wasTiled: client.stateManager.getState() instanceof ClientState.Tiled,
+            hover: null,
+            target: null,
+            sizes: sizes,
+            manager: new SignalManager(),
+        };
+        this.dragPopupState = state;
+        const rect = (r: QmlRect) => ({ x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) });
+        showDragPopup({
+            screen: rect(screen),
+            area: rect(area),
+            sizes: sizes.map(size => {
+                const px = DragPopup.resolve(size, area);
+                return { width: area.width > 0 ? px.width / area.width : 0, height: area.height > 0 ? px.height / area.height : 0 };
+            }),
+            desktops: Workspace.desktops.map(d => ({ name: d.name, current: d === kwinDesktop })),
+            canTile: desktop !== undefined && Clients.canTileEver(kwinClient),
+            repeatDelay: Math.max(100, this.config.dragPopupRepeatDelay),
+        });
+        state.manager.connect(kwinClient.frameGeometryChanged, () => this.dragPopupMoved(state));
+        state.manager.connect(kwinClient.interactiveMoveResizeFinished, () => this.world.do(() => this.dragPopupFinished(state)));
+    }
+
+    // startDrag asks: the popup did this drop (once)
+    private dragPopupTookDrop(kwinClient: KwinClient) {
+        const took = this.dragPopupDrop === kwinClient;
+        this.dragPopupDrop = null;
+        return took;
+    }
+
+    // the button under the pointer, leaving out the ones that do nothing for this window
+    private dragPopupButtonAt(state: DragPopup.State, x: number, y: number) {
+        const id = dragPopupHit(x, y);
+        if (id === null) {
+            return null;
+        }
+        const kwinClient = state.client.kwinClient;
+        const desktop = this.desktopManager.getDesktopForClient(kwinClient);
+        const canTile = desktop !== undefined && Clients.canTileEver(kwinClient);
+        const target = DragPopup.desktopOf(id);
+        if (target !== null) {
+            const current = Workspace.desktops.indexOf(desktop?.kwinDesktop ?? currentDesktopOn(kwinClient.output));
+            return canTile && target !== current ? id : null;
+        }
+        if ((id === DragPopup.previous || id === DragPopup.next) && !canTile) {
+            return null;
+        }
+        const size = DragPopup.floatOf(id);
+        if (size !== null && state.sizes[size] === undefined) {
+            return null;
+        }
+        return id;
+    }
+
+    private dragPopupMoved(state: DragPopup.State) {
+        if (this.dragPopupState !== state) {
+            return;
+        }
+        const cursor = Workspace.cursorPos;
+        const hover = this.dragPopupButtonAt(state, cursor.x, cursor.y);
+        if (hover === state.hover) {
+            return;
+        }
+        const wasStepping = state.hover === DragPopup.previous || state.hover === DragPopup.next;
+        state.hover = hover;
+        setDragPopupHover(hover);
+        const id = String(state.client.kwinClient.internalId);
+        if (hover === DragPopup.previous || hover === DragPopup.next) {
+            // the gap right before or after the column in the middle of the screen
+            this.world.do(() => {
+                const columns = this.dragPopupColumns(state);
+                if (columns === null) {
+                    return;
+                }
+                const middle = this.dragPopupMiddleColumn(columns.desktop, columns.columns);
+                state.target = hover === DragPopup.previous ? middle : Math.min(columns.columns.length, middle + 1);
+                this.dragPopupShowTarget(state);
+            });
+        } else {
+            state.target = null;
+            if (wasStepping || hover !== null) {
+                setInsertHint(null, id);
+            }
+            if (hover === null) {
+                this.updateInsertHint(state.client.kwinClient);
+            }
+        }
+    }
+
+    // the columns the window can go between: those of its desktop, without its own when it is alone in it
+    private dragPopupColumns(state: DragPopup.State) {
+        const desktop = this.desktopManager.getDesktopForClient(state.client.kwinClient);
+        if (desktop === undefined) {
+            return null;
+        }
+        const columns = desktop.grid.getColumns().filter(column =>
+            !(column.getWindowCount() === 1 && column.getWindows()[0].client === state.client));
+        return { desktop: desktop, columns: columns };
+    }
+
+    // the index of the column in the middle of the view (the nearest one where none is there)
+    private dragPopupMiddleColumn(desktop: Desktop, columns: Column[]) {
+        if (columns.length === 0) {
+            return 0;
+        }
+        const middle = desktop.getScrollX() + desktop.tilingArea.width / 2;
+        let best = 0;
+        let bestDistance = Infinity;
+        columns.forEach((column, i) => {
+            const distance = middle < column.getLeft() ? column.getLeft() - middle : middle > column.getRight() ? middle - column.getRight() : 0;
+            if (distance < bestDistance) {
+                best = i;
+                bestDistance = distance;
+            }
+        });
+        return best;
+    }
+
+    // scrolls the target gap to the middle of the view and shows it with the insert hint
+    private dragPopupShowTarget(state: DragPopup.State) {
+        const found = this.dragPopupColumns(state);
+        if (found === null || state.target === null) {
+            return;
+        }
+        const { desktop, columns } = found;
+        const gap = desktop.grid.config.gapsInnerHorizontal;
+        if (columns.length > 0) {
+            const x = state.target < columns.length ? columns[state.target].getLeft() - gap / 2 : columns[columns.length - 1].getRight() + gap / 2;
+            desktop.scrollCenterRange(Range.create(x - 1, 2));
+        }
+        setInsertHint(this.columnGapRect(desktop, columns, state.target), String(state.client.kwinClient.internalId));
+    }
+
+    // DragPopup.qml's timer: the pointer stays on previous or next, the target moves one more column
+    public dragPopupStep() {
+        const state = this.dragPopupState;
+        if (state === null || state.target === null || (state.hover !== DragPopup.previous && state.hover !== DragPopup.next)) {
+            return;
+        }
+        const found = this.dragPopupColumns(state);
+        if (found === null) {
+            return;
+        }
+        const step = state.hover === DragPopup.previous ? -1 : 1;
+        const target = Math.max(0, Math.min(found.columns.length, state.target + step));
+        if (target !== state.target) {
+            state.target = target;
+            this.dragPopupShowTarget(state);
+        }
+    }
+
+    private dragPopupFinished(state: DragPopup.State) {
+        if (this.dragPopupState !== state) {
+            return;
+        }
+        state.manager.destroy();
+        this.dragPopupState = null;
+        showDragPopup(null);
+        setDragPopupHover(null);
+        const kwinClient = state.client.kwinClient;
+        const cursor = Workspace.cursorPos;
+        const id = this.dragPopupButtonAt(state, cursor.x, cursor.y);
+        if (id === null || this.clientMap.get(kwinClient) !== state.client) {
+            return;
+        }
+        this.dragPopupDrop = kwinClient;
+        setInsertHint(null);
+        this.dragPopupAction(state, id);
+    }
+
+    private dragPopupAction(state: DragPopup.State, id: string) {
+        const client = state.client;
+        const kwinClient = client.kwinClient;
+        switch (id) {
+        case DragPopup.minimize:
+            kwinClient.minimized = true;
+            return;
+        case DragPopup.maximize:
+            kwinClient.setMaximize(true, true);
+            return;
+        case DragPopup.close:
+            kwinClient.closeWindow();
+            return;
+        case DragPopup.fullScreen:
+            kwinClient.fullScreen = true;
+            return;
+        case DragPopup.previous:
+        case DragPopup.next:
+            this.dragPopupTile(state, id);
+            return;
+        }
+        const size = DragPopup.floatOf(id);
+        if (size !== null) {
+            this.dragPopupFloat(state, state.sizes[size]);
+            return;
+        }
+        const desktop = DragPopup.desktopOf(id);
+        if (desktop !== null) {
+            this.dragPopupToDesktop(state, desktop);
+        }
+    }
+
+    // floating at the size, in the middle of the work area
+    private dragPopupFloat(state: DragPopup.State, size: DragPopup.Size) {
+        const client = state.client;
+        const kwinClient = client.kwinClient;
+        this.floatClient(client);
+        const desktop = this.desktopManager.getDesktopForClient(kwinClient);
+        const area = desktop?.clientArea ?? Workspace.clientArea(ClientAreaOption.MaximizeArea, kwinClient.output, currentDesktopOn(kwinClient.output));
+        const px = DragPopup.resolve(size, area);
+        const frame = DragPopup.centered(px.width, px.height, area);
+        client.place(frame.x, frame.y, frame.width, frame.height);
+        this.floatingFrames.set(kwinClient, frame);
+        client.restoreTitlebar();
+    }
+
+    // tiled as a column of its own in the target gap
+    private dragPopupTile(state: DragPopup.State, id: string) {
+        const found = this.dragPopupColumns(state);
+        if (found === null || !Clients.canTileEver(state.client.kwinClient)) {
+            return;
+        }
+        const { desktop, columns } = found;
+        const target = state.target ?? (id === DragPopup.previous ? this.dragPopupMiddleColumn(desktop, columns) : Math.min(columns.length, this.dragPopupMiddleColumn(desktop, columns) + 1));
+        const client = state.client;
+        // out of its column first (it may share it), then into the grid as a column of its own
+        this.floatClient(client);
+        this.tileClient(client, desktop.grid);
+        const window = this.findTiledWindow(client.kwinClient);
+        if (window === null) {
+            return;
+        }
+        if (columns.length > 0) {
+            desktop.grid.moveColumn(window.column, target === 0 ? null : columns[target - 1]);
+        }
+        window.focus();
+    }
+
+    // tiled on another desktop (a new one at the end for "new"), which is then shown
+    private dragPopupToDesktop(state: DragPopup.State, target: number | "new") {
+        const client = state.client;
+        const kwinClient = client.kwinClient;
+        const output = kwinClient.output;
+        const from = this.desktopManager.getDesktopForClient(kwinClient);
+        if (from === undefined || !Clients.canTileEver(kwinClient)) {
+            return;
+        }
+        if (target === "new") {
+            Workspace.createDesktop(Workspace.desktops.length, "");
+            target = Workspace.desktops.length - 1;
+        }
+        const kwinDesktop = Workspace.desktops[target];
+        if (kwinDesktop === undefined || kwinDesktop === from.kwinDesktop) {
+            return;
+        }
+        const to = this.desktopManager.getDesktopInCurrentActivity(kwinDesktop, from.outputName);
+        if (to === undefined) {
+            return;
+        }
+        this.floatClient(client);
+        kwinClient.desktops = [kwinDesktop];
+        this.tileClient(client, to.grid);
+        gotoDesktop(kwinDesktop, "drag-popup-desktop", output);
+        this.findTiledWindow(kwinClient)?.focus();
+    }
+
+    // a window that a drag left floating goes to the middle of its work area, at its size
+    private centerFloating(client: ClientWrapper) {
+        const kwinClient = client.kwinClient;
+        const desktop = this.desktopManager.getDesktopForClient(kwinClient);
+        const area = desktop?.clientArea ?? Workspace.clientArea(ClientAreaOption.MaximizeArea, kwinClient.output, currentDesktopOn(kwinClient.output));
+        const frame = kwinClient.frameGeometry;
+        const placed = DragPopup.centered(Math.round(frame.width), Math.round(frame.height), area);
+        client.place(placed.x, placed.y, placed.width, placed.height);
     }
 
     // ---- the window-drag touchpad gesture (kabochon_swipe sends the finger travel in pixels, the effect paints the window under the
@@ -2284,6 +2600,8 @@ namespace ClientManager {
     export interface Drag {
         client: ClientWrapper;
         floating: boolean;
+        // the window was tiled when the drag began
+        wasTiled: boolean;
         apply: () => void;
     }
 
@@ -2295,6 +2613,10 @@ namespace ClientManager {
         defaultColumnWidth: string;
         gapsInnerHorizontal: number;
         dropToTile: boolean;
+        centerFloatingOnDrop: boolean;
+        dragPopup: boolean;
+        dragPopupFloatSizes: string;
+        dragPopupRepeatDelay: number;
         dndEdgeViewScrollTriggerWidth: number;
         dndEdgeViewScrollDelay: number;
         dndEdgeViewScrollMaxSpeed: number;

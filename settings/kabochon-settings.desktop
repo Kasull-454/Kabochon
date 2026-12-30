@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Kabochon Settings
+Name[it]=Impostazioni di Kabochon
+GenericName=Scrolling tiling settings
+GenericName[it]=Impostazioni della disposizione a scorrimento
+Comment=Settings of Kabochon, niri's scrolling tiling for KDE Plasma
+Comment[it]=Impostazioni di Kabochon, la disposizione a scorrimento di niri per KDE Plasma
+Exec=kabochon-settings
+Icon=kabochon-settings
+Categories=Settings;DesktopSettings;
+Keywords=kabochon;niri;tiling;scrolling;kwin;windows;columns;
+Keywords[it]=kabochon;niri;tiling;scorrimento;kwin;finestre;colonne;affiancamento;
+StartupWMClass=kabochon-settings

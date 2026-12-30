@@ -1141,6 +1141,10 @@ msgid "Bottom-right corner"
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "Center a window made floating by a drag"
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Center all columns when they fit"
 msgstr ""
 
@@ -1373,6 +1377,10 @@ msgid "Do not show the hotkey overlay at startup"
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "Drag popup"
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Dragging a tiled window takes it out of the grid"
 msgstr ""
 
@@ -1470,6 +1478,10 @@ msgstr ""
 
 #: package/contents/ui/config.ui
 msgid "Floating or tiled"
+msgstr ""
+
+#: package/contents/ui/config.ui
+msgid "Floating sizes"
 msgstr ""
 
 #: package/contents/ui/config.ui
@@ -1787,6 +1799,14 @@ msgid "JSON rules"
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "Kabochon"
+msgstr ""
+
+#: package/contents/ui/config.ui
+msgid "Kabochon applies the pasted config on top of the other tabs."
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Keep above"
 msgstr ""
 
@@ -1816,14 +1836,6 @@ msgstr ""
 
 #: package/contents/ui/config.ui
 msgid "Keys set here override Shortcuts > Kabochon in System Settings. An empty row uses the keys System Settings has for it (shown in grey)."
-msgstr ""
-
-#: package/contents/ui/config.ui
-msgid "Kabochon"
-msgstr ""
-
-#: package/contents/ui/config.ui
-msgid "Kabochon applies the pasted config on top of the other tabs."
 msgstr ""
 
 #: package/contents/ui/config.ui
@@ -2235,11 +2247,19 @@ msgid "None"
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "Not in niri. A tiled window that a drag leaves floating (dropped with the other mouse button held, on a floating size of the drag popup, or with tiling on drop off) goes to the middle of its screen, keeping its size. A floating window that is only moved stays where it is dropped"
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Not in niri. Pushing the pointer against the left or right edge of the screen focuses the neighbouring column, so the view scrolls to windows that are off screen. Only at an edge no other monitor continues past, and not while a button is held, in the overview or with a full-screen window focused"
 msgstr ""
 
 #: package/contents/ui/config.ui
 msgid "Not in niri. When the mouse focuses a window that is at least this much visible, the view stays where it is instead of scrolling it fully into view. 0 always scrolls"
+msgstr ""
+
+#: package/contents/ui/config.ui
+msgid "Not in niri. While a window is dragged, a popup at the top of the screen offers: minimize, maximize, close and full screen; tiling it before or after the column in the middle of the screen (keep the pointer there to go on moving); floating at one of the sizes below, centered; moving it, tiled, to another desktop. Let go over a button to choose it"
 msgstr ""
 
 #: package/contents/ui/config.ui
@@ -2596,6 +2616,10 @@ msgid "Show in the hotkey overlay (Meta+Shift+/)"
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "Show the drag popup"
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Show the insert hint"
 msgstr ""
 
@@ -2685,6 +2709,10 @@ msgstr ""
 
 #: package/contents/ui/config.ui
 msgid "Stacking order"
+msgstr ""
+
+#: package/contents/ui/config.ui
+msgid "Step every"
 msgstr ""
 
 #: package/contents/ui/config.ui
@@ -2785,6 +2813,10 @@ msgstr ""
 
 #: package/contents/ui/config.ui
 msgid "The names the \"Desktop: focus named N\" shortcuts go to, Nth name for N (a JSON list). The niri import fills it"
+msgstr ""
+
+#: package/contents/ui/config.ui
+msgid "The popup's floating sizes, one button each: WIDTHxHEIGHT, each in % of the work area or in px, separated by commas. The window gets the size and goes to the middle of the screen"
 msgstr ""
 
 #: package/contents/ui/config.ui
@@ -3032,6 +3064,10 @@ msgid "When on, an app's column reopens at the width it was closed with, includi
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "While the pointer stays on the popup's previous or next column, the target moves one more column this often"
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Width"
 msgstr ""
 
@@ -3266,17 +3302,17 @@ msgid "window's own width"
 msgstr ""
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1198
+#: package/contents/ui/main.qml:1227
 msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
 msgstr ""
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1209
+#: package/contents/ui/main.qml:1238
 msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
 msgstr ""
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1220
+#: package/contents/ui/main.qml:1249
 msgid "Your preset widths are malformed, please review your Kabochon configuration"
 msgstr ""
 
@@ -4330,7 +4366,8 @@ msgstr ""
 msgid "Plasma's Touchpad settings (tools/niri2kabochon.py --input writes them)"
 msgstr ""
 
-#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161 tools/niri2kabochon.py:1162
+#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161
+#: tools/niri2kabochon.py:1162
 msgid "Plasma's Mouse settings"
 msgstr ""
 
@@ -4346,7 +4383,8 @@ msgstr ""
 msgid "only used when niri runs inside another window"
 msgstr ""
 
-#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167 tools/niri2kabochon.py:1168
+#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167
+#: tools/niri2kabochon.py:1168
 msgid "not configurable yet"
 msgstr ""
 

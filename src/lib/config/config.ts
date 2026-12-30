@@ -31,6 +31,10 @@ interface Config {
     offScreenOpacity: number;
     untileOnDrag: boolean;
     dropToTile: boolean;
+    centerFloatingOnDrop: boolean;
+    dragPopup: boolean;
+    dragPopupFloatSizes: string;
+    dragPopupRepeatDelay: number;
     dndEdgeViewScrollTriggerWidth: number;
     dndEdgeViewScrollDelay: number;
     dndEdgeViewScrollMaxSpeed: number;

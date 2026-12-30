@@ -7,7 +7,7 @@
         "Description[ru]": "Прокручиваемая мозаика окон, как в niri (форк Karousel)",
         "Description[uk]": "Прокручувані плитки вікон, як у niri (відгалуження Karousel)",
         "Description[de]": "Scrollbares Kacheln wie in niri, ein Fork von Karousel",
-        "Icon": "preferences-system-windows",
+        "Icon": "kabochon",
         "Authors": [{
             "Email": "peter.fajdiga@gmail.com",
             "Name": "Peter Fajdiga"

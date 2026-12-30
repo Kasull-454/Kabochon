@@ -1152,6 +1152,10 @@ msgid "Bottom-right corner"
 msgstr "右下角"
 
 #: package/contents/ui/config.ui
+msgid "Center a window made floating by a drag"
+msgstr "将拖动后变为浮动的窗口居中"
+
+#: package/contents/ui/config.ui
 msgid "Center all columns when they fit"
 msgstr "当所有列放得下时将其居中"
 
@@ -1384,6 +1388,10 @@ msgid "Do not show the hotkey overlay at startup"
 msgstr "启动时不显示热键提示层"
 
 #: package/contents/ui/config.ui
+msgid "Drag popup"
+msgstr "拖动弹窗"
+
+#: package/contents/ui/config.ui
 msgid "Dragging a tiled window takes it out of the grid"
 msgstr "拖动平铺窗口会将其移出网格"
 
@@ -1482,6 +1490,10 @@ msgstr "拖动时将窗口浮动"
 #: package/contents/ui/config.ui
 msgid "Floating or tiled"
 msgstr "浮动或平铺"
+
+#: package/contents/ui/config.ui
+msgid "Floating sizes"
+msgstr "浮动尺寸"
 
 #: package/contents/ui/config.ui
 msgid "Floating windows"
@@ -1798,6 +1810,14 @@ msgid "JSON rules"
 msgstr "JSON 规则"
 
 #: package/contents/ui/config.ui
+msgid "Kabochon"
+msgstr "Kabochon"
+
+#: package/contents/ui/config.ui
+msgid "Kabochon applies the pasted config on top of the other tabs."
+msgstr "Kabochon 会将粘贴的配置应用在其他标签页之上。"
+
+#: package/contents/ui/config.ui
 msgid "Keep above"
 msgstr "保持置顶"
 
@@ -1828,14 +1848,6 @@ msgstr "按键步进"
 #: package/contents/ui/config.ui
 msgid "Keys set here override Shortcuts > Kabochon in System Settings. An empty row uses the keys System Settings has for it (shown in grey)."
 msgstr "此处设置的按键会覆盖系统设置中“快捷键 > Kabochon”的设置。空行使用系统设置中为其配置的按键（以灰色显示）。"
-
-#: package/contents/ui/config.ui
-msgid "Kabochon"
-msgstr "Kabochon"
-
-#: package/contents/ui/config.ui
-msgid "Kabochon applies the pasted config on top of the other tabs."
-msgstr "Kabochon 会将粘贴的配置应用在其他标签页之上。"
 
 #: package/contents/ui/config.ui
 msgid "Last column"
@@ -2246,12 +2258,20 @@ msgid "None"
 msgstr "无"
 
 #: package/contents/ui/config.ui
+msgid "Not in niri. A tiled window that a drag leaves floating (dropped with the other mouse button held, on a floating size of the drag popup, or with tiling on drop off) goes to the middle of its screen, keeping its size. A floating window that is only moved stays where it is dropped"
+msgstr "niri 中没有。拖动后变为浮动的平铺窗口（按住另一个鼠标键放下、放在拖动弹窗的浮动尺寸上，或关闭了放下时平铺）会移到其屏幕中央，并保持大小。只是被移动的浮动窗口会留在放下的位置"
+
+#: package/contents/ui/config.ui
 msgid "Not in niri. Pushing the pointer against the left or right edge of the screen focuses the neighbouring column, so the view scrolls to windows that are off screen. Only at an edge no other monitor continues past, and not while a button is held, in the overview or with a full-screen window focused"
 msgstr "niri 中没有此功能。将指针抵住屏幕的左边缘或右边缘会聚焦相邻列，从而让视图滚动到屏幕外的窗口。仅在没有其他显示器延续过去的边缘处生效，且按住按键、处于概览或聚焦全屏窗口时不生效"
 
 #: package/contents/ui/config.ui
 msgid "Not in niri. When the mouse focuses a window that is at least this much visible, the view stays where it is instead of scrolling it fully into view. 0 always scrolls"
 msgstr "niri 中没有。鼠标聚焦的窗口至少有这么多可见时，视图保持不动，不再滚动到完全显示。0 表示总是滚动"
+
+#: package/contents/ui/config.ui
+msgid "Not in niri. While a window is dragged, a popup at the top of the screen offers: minimize, maximize, close and full screen; tiling it before or after the column in the middle of the screen (keep the pointer there to go on moving); floating at one of the sizes below, centered; moving it, tiled, to another desktop. Let go over a button to choose it"
+msgstr "niri 中没有。拖动窗口时，屏幕顶部的弹窗提供: 最小化、最大化、关闭和全屏；平铺到屏幕中央那一列之前或之后（指针停在那里会继续移动）；以下方某个尺寸浮动并居中；平铺移动到另一个桌面。在按钮上松开即可选择"
 
 #: package/contents/ui/config.ui
 msgid "Off-screen opacity"
@@ -2607,6 +2627,10 @@ msgid "Show in the hotkey overlay (Meta+Shift+/)"
 msgstr "在热键浮层中显示（Meta+Shift+/）"
 
 #: package/contents/ui/config.ui
+msgid "Show the drag popup"
+msgstr "显示拖动弹窗"
+
+#: package/contents/ui/config.ui
 msgid "Show the insert hint"
 msgstr "显示插入提示"
 
@@ -2697,6 +2721,10 @@ msgstr "将右侧列压缩到屏幕内"
 #: package/contents/ui/config.ui
 msgid "Stacking order"
 msgstr "堆叠顺序"
+
+#: package/contents/ui/config.ui
+msgid "Step every"
+msgstr "每隔"
 
 #: package/contents/ui/config.ui
 msgid "Step when making a window taller or shorter with the up/down resize keys"
@@ -2797,6 +2825,10 @@ msgstr "下方的手势绑定也可在触摸屏上用三指或更多手指使用
 #: package/contents/ui/config.ui
 msgid "The names the \"Desktop: focus named N\" shortcuts go to, Nth name for N (a JSON list). The niri import fills it"
 msgstr "“Desktop: focus named N”快捷键所跳转的名称，N 对应第 N 个名称（一个 JSON 列表）。niri 导入会填充它"
+
+#: package/contents/ui/config.ui
+msgid "The popup's floating sizes, one button each: WIDTHxHEIGHT, each in % of the work area or in px, separated by commas. The window gets the size and goes to the middle of the screen"
+msgstr "弹窗的浮动尺寸，每个一个按钮: 宽x高，各为工作区的 % 或 px，用逗号分隔。窗口会获得该尺寸并移到屏幕中央"
 
 #: package/contents/ui/config.ui
 msgid "The window's title at the bottom of every window in the overview: never, only on the window under the pointer, or on every window"
@@ -3043,6 +3075,10 @@ msgid "When on, an app's column reopens at the width it was closed with, includi
 msgstr "开启后，应用的列会以关闭时的宽度重新打开，包括用 Meta+F 展开的列。窗口规则中的 width 或 maximized 设置优先。"
 
 #: package/contents/ui/config.ui
+msgid "While the pointer stays on the popup's previous or next column, the target moves one more column this often"
+msgstr "指针停留在弹窗的上一列或下一列时，目标每隔这么久再移动一列"
+
+#: package/contents/ui/config.ui
 msgid "Width"
 msgstr "宽度"
 
@@ -3277,17 +3313,17 @@ msgid "window's own width"
 msgstr "窗口自身宽度"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1198
+#: package/contents/ui/main.qml:1227
 msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
 msgstr "你的平铺桌面正则表达式格式有误，请检查你的 Kabochon 配置"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1209
+#: package/contents/ui/main.qml:1238
 msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
 msgstr "你的窗口规则 JSON 格式有误，请检查你的 Kabochon 配置"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1220
+#: package/contents/ui/main.qml:1249
 msgid "Your preset widths are malformed, please review your Kabochon configuration"
 msgstr "你的预设宽度格式有误，请检查你的 Kabochon 配置"
 
@@ -4341,7 +4377,8 @@ msgstr "Plasma 的键盘设置 (由 tools/niri2kabochon.py --input 写入)"
 msgid "Plasma's Touchpad settings (tools/niri2kabochon.py --input writes them)"
 msgstr "Plasma 的触控板设置 (由 tools/niri2kabochon.py --input 写入)"
 
-#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161 tools/niri2kabochon.py:1162
+#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161
+#: tools/niri2kabochon.py:1162
 msgid "Plasma's Mouse settings"
 msgstr "Plasma 的鼠标设置"
 
@@ -4357,7 +4394,8 @@ msgstr "Plasma 的数位板设置"
 msgid "only used when niri runs inside another window"
 msgstr "仅在 niri 运行于另一个窗口内时使用"
 
-#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167 tools/niri2kabochon.py:1168
+#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167
+#: tools/niri2kabochon.py:1168
 msgid "not configurable yet"
 msgstr "尚不可配置"
 

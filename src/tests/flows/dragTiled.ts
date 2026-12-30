@@ -70,6 +70,7 @@ tests.register("Drag tiled window out past the screen edge, no jump (niri)", 10,
     const config = getDefaultConfig();
     config.untileOnDrag = true;
     config.dropToTile = false;
+    config.centerFloatingOnDrop = false; // niri leaves it where it is dropped
     const { qtMock, workspaceMock, world } = init(config);
     const clientManager = getClientManager(world);
 

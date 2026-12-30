@@ -154,6 +154,26 @@ const configDef = [
         default: true,
     },
     {
+        name: "centerFloatingOnDrop", // not in niri: a tiled window that a drag leaves floating goes to the middle of its screen
+        type: "Bool",
+        default: true,
+    },
+    {
+        name: "dragPopup", // not in niri: while a window is dragged, a popup at the top of the screen offers where to put it
+        type: "Bool",
+        default: true,
+    },
+    {
+        name: "dragPopupFloatSizes", // the popup's floating sizes: "WIDTHxHEIGHT" in % of the work area or px, comma-separated
+        type: "String",
+        default: "40%x50%, 60%x70%, 80%x90%",
+    },
+    {
+        name: "dragPopupRepeatDelay", // ms between the steps of the popup's previous/next column while the pointer stays on it
+        type: "UInt",
+        default: 500,
+    },
+    {
         name: "focusFollowsMouse", // needs KWin's focus policy on "Click to focus" (install.sh sets it)
         type: "Bool",
         default: false, // off like niri

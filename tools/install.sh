@@ -904,8 +904,16 @@ else
     w Plugins kabochonEnabled true
 fi
 
-# the Shortcuts page looks up an icon named after the shortcut group, "kabochon"
+# the icon "kabochon": the Shortcuts page looks it up by the shortcut group's name, and the metadata.json files and
+# kabochon-mode.desktop use it. The gem comes with the package; without it, KWin's own icon stands in
 icons=${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor
+# an older install linked KWin's icon here: the link goes first, or install would write through it
+rm -f "$icons/scalable/apps/kabochon.svg" "$icons/48x48/apps/kabochon.png"
+if [ -f "$root/package/contents/icons/kabochon.svg" ]; then
+    mkdir -p "$icons/scalable/apps"
+    install -m 644 "$root/package/contents/icons/kabochon.svg" "$icons/scalable/apps/kabochon.svg"
+fi
+[ -e "$icons/scalable/apps/kabochon.svg" ] ||
 for kwin_icon in /usr/share/icons/breeze/apps/48/kwin.svg /usr/share/icons/hicolor/scalable/apps/kwin.svg; do
     if [ -f "$kwin_icon" ]; then
         mkdir -p "$icons/scalable/apps"
