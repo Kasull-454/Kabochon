@@ -21,7 +21,9 @@
 #include "inputmethod.h"
 
 #include <KConfigGroup>
+#include <KGlobalAccel>
 #include <KSharedConfig>
+#include <QAction>
 #include <QFileInfo>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -31,6 +33,8 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
+#include <QDBusConnectionInterface>
+#include <QDBusServiceWatcher>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMutex>
@@ -130,15 +134,18 @@ private:
         m_bindings.clear();
         KConfig config(path, KConfig::SimpleConfig);
         const KConfigGroup group = config.group(QStringLiteral("kabochon"));
-        for (const char *action : {"overview", "overview-open"}) {
-            const QStringList entry = group.readEntry(action, QStringList());
+        // the overview's own toggle (kwin's "Kabochon Overview", for when it runs without the script) does what "overview" does
+        const KConfigGroup own = config.group(QStringLiteral("kwin"));
+        for (const char *action : {"overview", "overview-open", "Kabochon Overview"}) {
+            const bool mine = qstrcmp(action, "Kabochon Overview") == 0;
+            const QStringList entry = (mine ? own : group).readEntry(action, QStringList());
             if (entry.isEmpty()) {
                 continue;
             }
             for (const QString &text : entry.first().split(QLatin1Char('\t'), Qt::SkipEmptyParts)) {
                 const QKeySequence seq = QKeySequence::fromString(text, QKeySequence::PortableText);
                 if (seq.count() == 1 && seq[0].key() != Qt::Key_unknown) {
-                    m_bindings.push_back({QString::fromLatin1(action), seq[0].key(), seq[0].keyboardModifiers()});
+                    m_bindings.push_back({mine ? QStringLiteral("overview") : QString::fromLatin1(action), seq[0].key(), seq[0].keyboardModifiers()});
                 }
             }
         }
@@ -306,6 +313,7 @@ private:
             }
         };
         addGroup(config.group(QStringLiteral("kabochon")), {QStringLiteral("overview"), QStringLiteral("overview-open"), QStringLiteral("overview-close")});
+        addGroup(config.group(QStringLiteral("kwin")), {QStringLiteral("Kabochon Overview")});
         // the session (lock, logout), power, audio, media and screenshots: every shortcut of these components
         for (const QString &component : {QStringLiteral("ksmserver"), QStringLiteral("kmix"), QStringLiteral("org_kde_powerdevil"), QStringLiteral("mediacontrol")}) {
             addGroup(config.group(component), {});
@@ -408,6 +416,7 @@ OverviewEffect::OverviewEffect()
         const auto changed = [this](EffectWindow *window) {
             if (isRunning()) {
                 Q_EMIT windowLookChanged(window->internalId().toString());
+                relayoutSoon();
             }
         };
         connect(w, &EffectWindow::windowFrameGeometryChanged, this, changed);
@@ -440,6 +449,76 @@ OverviewEffect::OverviewEffect()
     KabochonColor::reload();
     loadHotCorner();
     m_animWatch = NiriAnim::watch(this);
+    // ---- on its own, without the Kabochon script
+    m_relayout.setSingleShot(true);
+    m_relayout.setInterval(0);
+    connect(&m_relayout, &QTimer::timeout, this, [this]() {
+        if (m_standalone && isRunning()) {
+            setLayout(buildLayout());
+        }
+    });
+    m_warmSoon.setSingleShot(true);
+    m_warmSoon.setInterval(3000);
+    connect(&m_warmSoon, &QTimer::timeout, this, [this]() {
+        if (m_standalone && !isRunning()) {
+            warm(buildLayout());
+        }
+    });
+    const auto changedWindows = [this]() {
+        relayoutSoon();
+        if (m_standalone && !isRunning()) {
+            m_warmSoon.start();
+        }
+    };
+    connect(effects, &EffectsHandler::windowAdded, this, changedWindows);
+    connect(effects, &EffectsHandler::windowClosed, this, [this]() { relayoutSoon(); });
+    connect(effects, &EffectsHandler::windowActivated, this, [this]() { relayoutSoon(); });
+    connect(effects, &EffectsHandler::stackingOrderChanged, this, [this]() { relayoutSoon(); });
+    connect(effects, &EffectsHandler::desktopChanged, this, [this]() { relayoutSoon(); });
+    connect(effects, &EffectsHandler::desktopAdded, this, changedWindows);
+    connect(effects, &EffectsHandler::desktopGridSizeChanged, this, [this, changedWindows]() {
+        Q_EMIT optionsChanged();
+        changedWindows();
+    });
+    connect(effects, &EffectsHandler::desktopRemoved, this, changedWindows);
+    const auto watchWindow = [this, changedWindows](EffectWindow *w) {
+        connect(w, &EffectWindow::windowDesktopsChanged, this, changedWindows);
+        connect(w, &EffectWindow::minimizedChanged, this, changedWindows);
+    };
+    for (EffectWindow *w : effects->stackingOrder()) {
+        watchWindow(w);
+    }
+    connect(effects, &EffectsHandler::windowAdded, this, watchWindow);
+    // the toggle of its own (System Settings > Shortcuts > KWin > "Kabochon Overview"); with the script on it runs the
+    // script's "overview" shortcut, which has the same key by default and keeps it
+    m_toggleAction = new QAction(this);
+    m_toggleAction->setObjectName(QStringLiteral("Kabochon Overview"));
+    m_toggleAction->setText(QStringLiteral("Kabochon Overview"));
+    connect(m_toggleAction, &QAction::triggered, this, [this]() {
+        invokeKabochonAction(QStringLiteral("overview"));
+    });
+    // KWin loads the effects at login before the shortcuts service is up: registered then, the action silently got no key
+    // (checked: loaded later it works). It is registered once org.kde.kglobalaccel is there
+    const auto registerToggle = [this]() {
+        KGlobalAccel::self()->setDefaultShortcut(m_toggleAction, {QKeySequence(Qt::META | Qt::Key_O)});
+        KGlobalAccel::self()->setShortcut(m_toggleAction, {QKeySequence(Qt::META | Qt::Key_O)});
+    };
+    const QString accel = QStringLiteral("org.kde.kglobalaccel");
+    if (QDBusConnection::sessionBus().interface() && QDBusConnection::sessionBus().interface()->isServiceRegistered(accel)) {
+        QTimer::singleShot(0, this, registerToggle);
+    } else {
+        auto *watcher = new QDBusServiceWatcher(accel, QDBusConnection::sessionBus(), QDBusServiceWatcher::WatchForRegistration, this);
+        connect(watcher, &QDBusServiceWatcher::serviceRegistered, this, [watcher, registerToggle]() {
+            watcher->deleteLater();
+            registerToggle();
+        });
+    }
+    // the first opening is as quick as the later ones (the script does this a moment after it starts)
+    QTimer::singleShot(4000, this, [this]() {
+        if (m_standalone && !isRunning()) {
+            warm(buildLayout());
+        }
+    });
     // the Plasma accent and the colour scheme can change at any time
     m_colorWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
     // a scheme change notifies many groups at once: one reload for all of them
@@ -499,7 +578,10 @@ void OverviewEffect::loadHotCorner()
     auto config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
     config->reparseConfiguration();
     const KConfigGroup kabochon = config->group(QStringLiteral("Script-kabochon"));
-    m_hotCorner = config->group(QStringLiteral("Plugins")).readEntry("kabochonEnabled", false) && kabochon.readEntry("hotCorner", true);
+    // the script is off (Plasma mode) while this effect is loaded: the overview runs on its own, with the same settings
+    m_standalone = !config->group(QStringLiteral("Plugins")).readEntry("kabochonEnabled", false);
+    m_direction = kabochon.readEntry("overviewDesktopsDirection", QStringLiteral("auto"));
+    m_hotCorner = kabochon.readEntry("hotCorner", true);
     m_corners[0] = kabochon.readEntry("hotCornerTopLeft", true);
     m_corners[1] = kabochon.readEntry("hotCornerTopRight", false);
     m_corners[2] = kabochon.readEntry("hotCornerBottomLeft", false);
@@ -520,7 +602,7 @@ void OverviewEffect::loadHotCorner()
             options.corners[1] = corners.value(QStringLiteral("topRight")).toBool(false);
             options.corners[2] = corners.value(QStringLiteral("bottomLeft")).toBool(false);
             options.corners[3] = corners.value(QStringLiteral("bottomRight")).toBool(false);
-            if (options.cornersOn && config->group(QStringLiteral("Plugins")).readEntry("kabochonEnabled", false)) {
+            if (options.cornersOn) {
                 m_hotCorner = true;
             }
         }
@@ -785,6 +867,22 @@ void OverviewEffect::dndHoldTick()
 
 void OverviewEffect::invokeKabochonAction(const QString &action)
 {
+    if (m_standalone) {
+        LogicalOutput *output = effects->activeScreen();
+        const QString outputName = output ? output->name() : QString();
+        if (action == QLatin1String("overview")) {
+            toggle(buildLayout());
+        } else if (action == QLatin1String("overview-open")) {
+            open(buildLayout());
+        } else if (action == QLatin1String("overview-close")) {
+            close();
+        } else if (isRunning() && action == QLatin1String(horizontal() ? "focus-left" : "focus-window-or-desktop-up")) {
+            stepDesktop(-1, outputName);
+        } else if (isRunning() && action == QLatin1String(horizontal() ? "focus-right" : "focus-window-or-desktop-down")) {
+            stepDesktop(1, outputName);
+        }
+        return;
+    }
     QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"), QStringLiteral("/component/kabochon"),
                                                           QStringLiteral("org.kde.kglobalaccel.Component"), QStringLiteral("invokeShortcut"));
     message << action;
@@ -1712,6 +1810,10 @@ QString OverviewEffect::gesture(const QString &json)
 
 void OverviewEffect::queue(const QString &json)
 {
+    if (m_standalone) {
+        applyOwnEvent(QJsonDocument::fromJson(json.toUtf8()).object());
+        return;
+    }
     m_events << json;
     while (m_events.size() > 256) {
         m_events.removeFirst();
@@ -2146,6 +2248,221 @@ void OverviewEffect::dndEdgeEnd(const QString &)
     queue(jsonString({{"t", "goto"}, {"i", target}, {"o", m_dndOutput}}));
     ws.pendingCurrent = target;
     ws.pendingUntil = now() + 600;
+}
+
+} // namespace KWin
+
+namespace KWin
+{
+
+// ---- the overview on its own (no Kabochon script): what Overview.ts does, with KWin's windows where they are
+
+void OverviewEffect::relayoutSoon()
+{
+    if (m_standalone && isRunning() && !m_relayout.isActive()) {
+        m_relayout.start();
+    }
+}
+
+// the windows the overview shows: like Plasma's, normal windows and dialogs, not minimized, not hidden from the window switcher
+static bool shownInOverview(EffectWindow *w)
+{
+    return (w->isNormalWindow() || w->isDialog()) && !w->isDeleted() && !w->isMinimized() && !w->isSkipSwitcher()
+        && !w->isSpecialWindow() && w->isOnCurrentActivity() && !kabochonInvisible(w) && !(w->window() && w->window()->isInternal());
+}
+
+bool OverviewEffect::horizontal() const
+{
+    if (!m_standalone) {
+        return false; // the script's strip of columns scrolls sideways: its desktops are always stacked
+    }
+    if (m_direction == QLatin1String("horizontal")) {
+        return true;
+    }
+    if (m_direction == QLatin1String("vertical")) {
+        return false;
+    }
+    return effects->desktopGridHeight() == 1 && effects->desktopGridWidth() > 1;
+}
+
+// One desktop's windows in a line so that every one shows whole: a row across the middle of the work area (a column down
+// it when `column`), in the order they are on screen, each at its own shape, all scaled alike to fit and never larger than
+// they are. "o" is where the window really is: the tiles go from there to the line while the overview opens.
+static QJsonArray lineUp(QList<EffectWindow *> windows, const RectF &area, bool column)
+{
+    std::stable_sort(windows.begin(), windows.end(), [column](EffectWindow *a, EffectWindow *b) {
+        const RectF ga = a->frameGeometry(), gb = b->frameGeometry();
+        return column ? ga.center().y() < gb.center().y() : ga.center().x() < gb.center().x();
+    });
+    const int n = windows.size();
+    QJsonArray out;
+    if (n == 0) {
+        return out;
+    }
+    // along: the direction of the line; across: the other one
+    const double pad = std::min(area.width(), area.height()) * 0.06;
+    const double alongRoom = (column ? area.height() : area.width()) - 2 * pad;
+    const double acrossRoom = (column ? area.width() : area.height()) - 2 * pad;
+    const double gap = std::min(area.width(), area.height()) * 0.04;
+    const double room = std::max(1.0, alongRoom - gap * (n - 1));
+    // each window's size along and across the line at the common cap `c` on its across size
+    const auto sizeAt = [&](EffectWindow *w, double c, double *along, double *across) {
+        const RectF g = w->frameGeometry();
+        const double gAlong = std::max(1.0, column ? g.height() : g.width());
+        const double gAcross = std::max(1.0, column ? g.width() : g.height());
+        const double k = std::min(1.0, c / gAcross);
+        *along = gAlong * k;
+        *across = gAcross * k;
+    };
+    const auto total = [&](double c) {
+        double sum = 0, along, across;
+        for (EffectWindow *w : windows) {
+            sizeAt(w, c, &along, &across);
+            sum += along;
+        }
+        return sum;
+    };
+    double cap = acrossRoom;
+    if (total(cap) > room) {
+        double lo = 1, hi = cap;
+        for (int i = 0; i < 40; i++) {
+            const double mid = (lo + hi) / 2;
+            (total(mid) > room ? hi : lo) = mid;
+        }
+        cap = lo;
+    }
+    // a window wider than the line (along) even alone is scaled to it
+    double used = total(cap) + gap * (n - 1);
+    const double squeeze = used > alongRoom ? alongRoom / used : 1.0;
+    used *= squeeze;
+    double pos = (column ? area.y() : area.x()) + ((column ? area.height() : area.width()) - used) / 2;
+    const double middle = column ? area.x() + area.width() / 2 : area.y() + area.height() / 2;
+    for (EffectWindow *w : windows) {
+        double along, across;
+        sizeAt(w, cap, &along, &across);
+        along *= squeeze;
+        across *= squeeze;
+        const double x = column ? middle - across / 2 : pos;
+        const double y = column ? pos : middle - across / 2;
+        const double width = column ? across : along;
+        const double height = column ? along : across;
+        pos += along + gap * squeeze;
+        const RectF g = w->frameGeometry();
+        out.append(QJsonObject{
+            {QStringLiteral("id"), w->internalId().toString()},
+            {QStringLiteral("x"), std::round(x)},
+            {QStringLiteral("y"), std::round(y)},
+            {QStringLiteral("w"), std::round(width)},
+            {QStringLiteral("h"), std::round(height)},
+            {QStringLiteral("o"), QJsonArray{std::round(g.x()), std::round(g.y()), std::round(g.width()), std::round(g.height())}},
+            {QStringLiteral("t"), w->caption()},
+            {QStringLiteral("c"), w->window() ? w->window()->resourceClass() : QString()},
+        });
+    }
+    return out;
+}
+
+QString OverviewEffect::buildLayout() const
+{
+    const QList<LogicalOutput *> outputs = effects->screens();
+    const QList<VirtualDesktop *> desktops = effects->desktops();
+    const QList<EffectWindow *> stacking = effects->stackingOrder();
+    EffectWindow *activeWindow = effects->activeWindow();
+    const QString active = activeWindow && shownInOverview(activeWindow) ? activeWindow->internalId().toString() : QString();
+    QJsonArray screens;
+    for (LogicalOutput *output : outputs) {
+        const RectF full = output->geometry();
+        const RectF area = effects->clientArea(MaximizeArea, output);
+        VirtualDesktop *shown = kabochonCurrentDesktop(output);
+        QJsonArray desks;
+        int current = 0;
+        for (int i = 0; i < desktops.size(); i++) {
+            VirtualDesktop *desktop = desktops[i];
+            if (desktop == shown) {
+                current = i;
+            }
+            QList<EffectWindow *> windows;
+            for (EffectWindow *w : stacking) {
+                if (shownInOverview(w) && w->isOnDesktop(desktop) && (outputs.size() == 1 || w->screen() == output)) {
+                    windows.append(w);
+                }
+            }
+            const QJsonArray floats = lineUp(windows, area, horizontal());
+            desks.append(QJsonObject{
+                {QStringLiteral("id"), desktop->id()},
+                {QStringLiteral("scroll"), 0},
+                {QStringLiteral("gapH"), 0},
+                {QStringLiteral("gapV"), 0},
+                {QStringLiteral("area"), QJsonArray{std::round(area.x()), std::round(area.y()), std::round(area.width()), std::round(area.height())}},
+                {QStringLiteral("cols"), QJsonArray()},
+                {QStringLiteral("floats"), floats},
+            });
+        }
+        screens.append(QJsonObject{
+            {QStringLiteral("screen"), QJsonObject{{QStringLiteral("x"), full.x()}, {QStringLiteral("y"), full.y()}, {QStringLiteral("w"), full.width()}, {QStringLiteral("h"), full.height()}}},
+            {QStringLiteral("current"), current},
+            {QStringLiteral("active"), active},
+            {QStringLiteral("desktops"), desks},
+        });
+    }
+    if (screens.size() == 1) {
+        return jsonString(screens.first().toObject());
+    }
+    return jsonString(QJsonObject{{QStringLiteral("screens"), screens}});
+}
+
+void OverviewEffect::applyOwnEvent(const QJsonObject &event)
+{
+    const QString type = event.value(QStringLiteral("t")).toString();
+    LogicalOutput *output = nullptr;
+    for (LogicalOutput *o : effects->screens()) {
+        if (o->name() == event.value(QStringLiteral("o")).toString()) {
+            output = o;
+        }
+    }
+    if (!output) {
+        output = effects->activeScreen();
+    }
+    const QList<VirtualDesktop *> desktops = effects->desktops();
+    const auto desktopById = [&desktops](const QString &id) -> VirtualDesktop * {
+        for (VirtualDesktop *d : desktops) {
+            if (d->id() == id) {
+                return d;
+            }
+        }
+        return nullptr;
+    };
+    EffectWindow *w = event.contains(QStringLiteral("w")) ? effects->findWindow(QUuid::fromString(event.value(QStringLiteral("w")).toString())) : nullptr;
+    if (type == QLatin1String("activate")) {
+        if (!w) {
+            return;
+        }
+        const QList<VirtualDesktop *> on = w->desktops();
+        if (on.size() == 1 && on.first() != kabochonCurrentDesktop(output)) {
+            kabochonSetCurrentDesktop(on.first(), output);
+        }
+        effects->activateWindow(w);
+    } else if (type == QLatin1String("goto")) {
+        const int i = event.value(QStringLiteral("i")).toInt(-1);
+        if (i >= 0 && i < desktops.size() && desktops[i] != kabochonCurrentDesktop(output)) {
+            kabochonSetCurrentDesktop(desktops[i], output);
+        }
+    } else if (type == QLatin1String("dropf") || type == QLatin1String("drop")) {
+        // a window let go over another desktop goes there, and keeps its place on the screen (the line is the overview's own)
+        VirtualDesktop *desktop = desktopById(event.value(QStringLiteral("d")).toString());
+        if (w && desktop && !w->isOnAllDesktops() && !w->isOnDesktop(desktop)) {
+            effects->windowToDesktops(w, {desktop});
+        }
+        // the scene holds the dropped window until a layout comes, even when nothing moved
+        QTimer::singleShot(0, this, [this]() {
+            if (m_standalone && isRunning()) {
+                setLayout(buildLayout());
+            }
+        });
+        return;
+    }
+    // scroll, focuscol, dragstart, dragend: a strip of columns is the script's; on its own there is none
+    relayoutSoon();
 }
 
 } // namespace KWin

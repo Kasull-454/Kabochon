@@ -80,7 +80,7 @@ EFFECT_ONLY = {
     "gestureOverview", "touchscreenGestures", "gestureBinds", "gestureDiscreteThreshold", "hotCorner", "hotCornerTopLeft", "hotCornerTopRight", "hotCornerBottomLeft", "hotCornerBottomRight",
     "overviewZoom", "overviewBackdropColor", "overviewBackdropBlur", "overviewBackdropBlurRadius", "overviewDesktopCornerRadius",
     "overviewWindowIcons", "overviewWindowTitles",
-    "overviewMinimap",
+    "overviewMinimap", "overviewDesktopsDirection", "standaloneOverview", "standaloneBorder",
     "overviewShadowEnabled", "overviewShadowSoftness", "overviewShadowSpread", "overviewShadowOffsetX", "overviewShadowOffsetY", "overviewShadowColor",
 }
 # a dynamic property on the widgets (and labels) of such a row
@@ -167,6 +167,7 @@ FIELDS = [
     # Appearance
     F("hideTitlebars", "Appearance", "Windows", "", "Like niri: tiled windows lose their title bar and frame (the focus ring is the outline). They get them back when they float or Kabochon stops", label_text="Hide title bars of tiled windows"),
     F("tiledState", "Appearance", "Windows", "", "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kabochon's corners and ring look the same on every window. Needs the Kabochon decorations effect; a window rule can set it per window", label_text="Tell tiled windows they are tiled (square corners, no app shadows)"),
+    F("standaloneBorder", "Appearance", "Windows", "", "Not in niri. Kabochon Border (the rounded corners, focus ring, border and shadow below) also works without Kabochon: in Plasma mode it decorates every window on its own, as it does in Kabochon mode. Applied at once in Plasma mode", label_text="Kabochon Border also in Plasma mode"),
     F("cornerRadius", "Appearance", "Windows", "Corner radius", "Rounds window corners, needs the Kabochon decorations effect (0 = square, like niri's default)", suffix="px", hi=99),
     F("offScreenOpacity", "Appearance", "Windows", "Off-screen opacity", "Opacity of windows that are not fully visible", suffix="%", hi=100),
     F("focusRingEnabled", "Appearance", "Focus ring", "", "Draw a ring around the focused window", label_text="Show a focus ring around the focused window"),
@@ -246,6 +247,8 @@ FIELDS = [
     F("overviewDesktopCornerRadius", "Gestures & Overview", "Overview", "Desktop corner radius", "Rounds the corners of each desktop in the overview: its wallpaper and its shadow, and a full-screen window on it. In pixels of the normal view, so it shrinks with the zoom like the windows' corners; 0 keeps them square", suffix="px", hi=256),
     F("overviewWindowIcons", "Gestures & Overview", "Overview", "", "The app's icon at the bottom of every window in the overview", label_text="Show app icons on windows"),
     F("overviewWindowTitles", "Gestures & Overview", "Overview", "Window titles", "The window's title at the bottom of every window in the overview: never, only on the window under the pointer, or on every window", labels=["Never", "On hover", "Always"]),
+    F("standaloneOverview", "Gestures & Overview", "Overview", "", "Not in niri. Kabochon Overview also works without Kabochon: in Plasma mode it shows every desktop with its windows in a line, so each one shows whole, and opens with its own shortcut (Meta+O, Kabochon Overview in KWin's shortcuts). Applied at once in Plasma mode", label_text="Kabochon Overview also in Plasma mode"),
+    F("overviewDesktopsDirection", "Gestures & Overview", "Overview", "Desktops", "Not in niri. Only for Kabochon Overview in Plasma mode: the desktops stacked, each with its windows in a row, or side by side, each with its windows in a column. Automatic follows KWin's desktop grid (one row: side by side)", labels=["Automatic", "Stacked", "Side by side"]),
     F("overviewMinimap", "Gestures & Overview", "Overview", "", "A strip of desktops at the right edge of the overview, shown while a window is dragged or when the pointer reaches the edge. Drop a window on a desktop there to send it to that desktop, or click one to scroll to it", label_text="Show a desktop minimap at the right edge"),
     F("overviewShadowEnabled", "Gestures & Overview", "Desktop shadow", "", "A shadow under every desktop in the overview (niri's workspace-shadow)", label_text="Draw desktop shadows in the overview"),
     F("overviewShadowSoftness", "Gestures & Overview", "Desktop shadow", "Softness", "Blur radius of the shadow", suffix="px", hi=1024),

@@ -169,6 +169,8 @@ FocusScope {
     readonly property real wsH: height * zm
     readonly property real gap: height * 0.1 * zm
     readonly property real x0: (width - wsW) / 2
+    // the desktops side by side (a horizontal desktop grid, the overview on its own) instead of stacked
+    readonly property bool horizontal: effect.horizontal
     readonly property bool mine: lay.desktops.length > 0 && targetScreen !== null
         && Math.round(targetScreen.geometry.x) === Math.round(lay.screen.x)
         && Math.round(targetScreen.geometry.y) === Math.round(lay.screen.y)
@@ -180,7 +182,10 @@ FocusScope {
     readonly property real deskRadius: Math.min(effect.desktopCornerRadius * zm * pc, Math.min(wsW, wsH) / 2)
 
     function wsY(i) {
-        return (height - wsH) / 2 + (i - wsIndex) * (wsH + gap);
+        return horizontal ? (height - wsH) / 2 : (height - wsH) / 2 + (i - wsIndex) * (wsH + gap);
+    }
+    function wsX(i) {
+        return horizontal ? x0 + (i - wsIndex) * (wsW + gap) : x0;
     }
     function offsetOf(did, scroll) {
         const o = effect.viewOffsets[outName + "/" + did];
@@ -339,6 +344,7 @@ FocusScope {
                     const k = look(w);
                     out.push({ wid: w.id, did: d.id, di: di, lscroll: d.scroll,
                         rx: w.x - l.screen.x, ry: w.y - l.screen.y, rw: w.w, rh: w.h, col: ci, row: wi,
+                        ox: 0, oy: 0, ow: 0, oh: 0, hasO: false,
                         colw: c.w, floating: false, shown: !c.tab || w.top === true, active: w.id === l.active, title: w.t || "", cls: w.c || "",
                         blur: k.blur, round: k.round, bare: k.bare, shadow: k.shadow, cx: k.cx, cy: k.cy, cw: k.cw, ch: k.ch });
                     blurs[di] = blurs[di] || (k.blur && (!c.tab || w.top === true));
@@ -346,8 +352,10 @@ FocusScope {
             });
             (d.floats || []).forEach((w, wi) => {
                 const k = look(w);
+                const o = w.o || [w.x, w.y, w.w, w.h];
                 out.push({ wid: w.id, did: d.id, di: di, lscroll: d.scroll,
                     rx: w.x - l.screen.x, ry: w.y - l.screen.y, rw: w.w, rh: w.h, col: -1, row: wi,
+                    ox: o[0] - l.screen.x, oy: o[1] - l.screen.y, ow: o[2], oh: o[3], hasO: w.o !== undefined,
                     colw: 0, floating: true, shown: true, active: w.id === l.active, title: w.t || "", cls: w.c || "",
                     blur: k.blur, round: k.round, bare: k.bare, shadow: k.shadow, cx: k.cx, cy: k.cy, cw: k.cw, ch: k.ch });
                 blurs[di] = blurs[di] || k.blur;
@@ -839,7 +847,7 @@ FocusScope {
         const floating = dragFloating;
         const ox = dragX - grabbed.grabX, oy = dragY - grabbed.grabY;
         const mi = minimapIndex;
-        const fdi = floating && dragInside && mi < 0 ? desktopAt(dragY) : -1;
+        const fdi = floating && dragInside && mi < 0 ? desktopAt(dragY, dragX) : -1;
         // let go over another output: its scene has published where the drop goes
         const away = dragInside ? {} : effect.dropTarget();
         // a minimap card: the window goes to the end of that desktop, a floating one keeps its place on the screen
@@ -888,7 +896,7 @@ FocusScope {
         } else if (floating) {
             if (fdi >= 0) {
                 hold();
-                effect.dropFloating(wid, lay.desktops[fdi].id, (ox - x0) / zm + lay.screen.x, (oy - wsY(fdi)) / zm + lay.screen.y, outName);
+                effect.dropFloating(wid, lay.desktops[fdi].id, (ox - wsX(fdi)) / zm + lay.screen.x, (oy - wsY(fdi)) / zm + lay.screen.y, outName);
             } else {
                 back();
             }
@@ -993,9 +1001,9 @@ FocusScope {
     property real dragY: 0
     property var hint: null
 
-    function desktopAt(y) {
+    function desktopAt(y, x) {
         for (let i = 0; i < lay.desktops.length; i++) {
-            if (y >= wsY(i) - gap / 2 && y < wsY(i) + wsH + gap / 2) {
+            if (horizontal ? (x >= wsX(i) - gap / 2 && x < wsX(i) + wsW + gap / 2) : (y >= wsY(i) - gap / 2 && y < wsY(i) + wsH + gap / 2)) {
                 return i;
             }
         }
@@ -1013,11 +1021,11 @@ FocusScope {
         const px = fd ? fd.x - g.x : dragX;
         const py = fd ? fd.y - g.y : dragY;
         // over the minimap its cards are the targets, not the desktop behind it
-        const di = minimapIndex < 0 && (own || (fd && mine && px >= 0 && px < width && py >= 0 && py < height)) ? desktopAt(py) : -1;
+        const di = minimapIndex < 0 && (own || (fd && mine && px >= 0 && px < width && py >= 0 && py < height)) ? desktopAt(py, px) : -1;
         const target = di < 0 ? {} : { out: outName, did: lay.desktops[di].id, floating: floating };
         if (di >= 0 && floating) {
             if (fd) {
-                target.x = (fd.tx - g.x - x0) / zm + lay.screen.x;
+                target.x = (fd.tx - g.x - wsX(di)) / zm + lay.screen.x;
                 target.y = (fd.ty - g.y - wsY(di)) / zm + lay.screen.y;
             }
             hint = null;
@@ -1026,7 +1034,7 @@ FocusScope {
         } else {
             const d = lay.desktops[di];
             const shift = d.scroll - offsetOf(d.id, d.scroll);
-            const cur = { x: (px - x0) / zm - shift, y: (py - wsY(di)) / zm };
+            const cur = { x: (px - wsX(di)) / zm - shift, y: (py - wsY(di)) / zm };
             const t = insertTarget(d, cur, fd ? fd.wid : dragWid);
             hint = { di: di, did: d.id, col: t.col, tile: t.tile, rect: t.rect, shift: shift };
             target.col = t.col;
@@ -1135,11 +1143,11 @@ FocusScope {
         delegate: Item {
             id: cornerShadow
             required property int index
-            x: root.x0
+            x: root.wsX(index)
             y: root.wsY(index)
             width: root.wsW
             height: root.wsH
-            visible: y < root.height && y + height > 0
+            visible: y < root.height && y + height > 0 && x < root.width && x + width > 0
             readonly property real r: Math.ceil(root.deskRadius)
             component Corner: WsShadowPart {
                 box: cornerShadow
@@ -1160,11 +1168,11 @@ FocusScope {
             id: ws
             required property var desktop // KWin 6.6 has no KWinComponents.VirtualDesktop type (the model gives the desktop object)
             required property int index
-            x: root.x0
+            x: root.wsX(index)
             y: root.wsY(index)
             width: root.wsW
             height: root.wsH
-            visible: y < root.height && y + height > 0
+            visible: y < root.height && y + height > 0 && x < root.width && x + width > 0
 
             DeskWall {
                 id: wallpaper
@@ -1248,11 +1256,11 @@ FocusScope {
         delegate: Item {
             id: wsShadow
             required property int index
-            x: root.x0
+            x: root.wsX(index)
             y: root.wsY(index)
             width: root.wsW
             height: root.wsH
-            visible: y - ext < root.height && y + height + ext > 0
+            visible: y - ext < root.height && y + height + ext > 0 && x - ext < root.width && x + width + ext > 0
             readonly property real ext: Math.ceil(Math.max(0, root.effect.shadowSoftness + root.effect.shadowSpread) * root.shadowK
                                                   + Math.max(Math.abs(root.effect.shadowOffsetX), Math.abs(root.effect.shadowOffsetY)) * root.shadowK) + 2
             component Part: WsShadowPart {
@@ -1280,6 +1288,13 @@ FocusScope {
             required property real ry
             required property real rw
             required property real rh
+            // where the window really is (the overview on its own, which lays the windows out in a row): the tile goes from
+            // there to its place in the row while the overview opens, and back while it closes
+            required property real ox
+            required property real oy
+            required property real ow
+            required property real oh
+            required property bool hasO
             required property int col
             required property bool floating
             required property bool shown
@@ -1410,10 +1425,11 @@ FocusScope {
             Glider { id: gh; target: tile.eRh; live: tile.ready; resize: true }
             // the desktop's row, in thousandths of a row: a window sent to another desktop slides there
             Glider { id: gdi; target: tile.di * 1000; live: tile.ready }
-            readonly property real ax: gx.value
-            readonly property real ay: gy.value
-            readonly property real aw: gw.value
-            readonly property real ah: gh.value
+            readonly property real oT: hasO && !dragging && !held ? root.pc : 1
+            readonly property real ax: ox + (gx.value - ox) * oT
+            readonly property real ay: oy + (gy.value - oy) * oT
+            readonly property real aw: ow + (gw.value - ow) * oT
+            readonly property real ah: oh + (gh.value - oh) * oT
 
             function startFrom(r) {
                 ready = false;
@@ -1500,7 +1516,7 @@ FocusScope {
                 settledDid = did;
             }
             // where the tile is without the drop offset, which eases away after a drop
-            readonly property real baseX: root.x0 + (ax + shift + gcar.value + closeUp) * root.zm
+            readonly property real baseX: root.wsX(gdi.value / 1000) + (ax + shift + gcar.value + closeUp) * root.zm
             readonly property real baseY: root.wsY(gdi.value / 1000) + ay * root.zm
             x: baseX + shownOffX
             y: baseY + shownOffY
@@ -1721,7 +1737,7 @@ FocusScope {
                     }
                 }
             }
-            const di = root.desktopAt(root.dragY);
+            const di = root.desktopAt(root.dragY, root.dragX);
             if (!root.dragFloating && di >= 0 && root.dragInside) {
                 // beside the minimap the right edge zone ends where the minimap starts
                 const w = minimap.shown ? minimap.restX : root.width;
@@ -1784,8 +1800,8 @@ FocusScope {
             } else if (hit !== null) {
                 key = "w" + hit.wid;
             } else {
-                const di = root.desktopAt(py);
-                if (di >= 0 && px >= root.x0 && px < root.x0 + root.wsW
+                const di = root.desktopAt(py, px);
+                if (di >= 0 && px >= root.wsX(di) && px < root.wsX(di) + root.wsW
                     && py >= root.wsY(di) && py < root.wsY(di) + root.wsH) {
                     key = "d" + di;
                 }
@@ -1809,7 +1825,7 @@ FocusScope {
                 if (hit !== null) {
                     root.effect.activateWindow(hit.wid, hit.did, hit.di, root.outName);
                 } else {
-                    root.effect.activateDesktop(root.desktopAt(py), root.outName);
+                    root.effect.activateDesktop(root.desktopAt(py, px), root.outName);
                 }
             }
         }
@@ -1827,7 +1843,8 @@ FocusScope {
         // the desktop under the window's middle: its blurred wallpaper is what is behind the window, as in the normal view
         readonly property Item under: {
             wsRows.count;
-            const i = Math.round((y + height / 2 - root.height / 2) / (root.wsH + root.gap) + root.wsIndex);
+            const i = root.horizontal ? Math.round((x + width / 2 - root.width / 2) / (root.wsW + root.gap) + root.wsIndex)
+                : Math.round((y + height / 2 - root.height / 2) / (root.wsH + root.gap) + root.wsIndex);
             return wsRows.itemAt(Math.max(0, Math.min(wsRows.count - 1, i)));
         }
         readonly property bool blurOn: src !== null && src.blur && under !== null && under.blurReady
@@ -1948,7 +1965,7 @@ FocusScope {
         visible: root.hint !== null && root.hint.rect !== null
         color: root.hintColor
         radius: root.effect.cornerRadius * root.zm
-        x: root.hint && root.hint.rect ? root.x0 + (root.hint.rect.x + root.hint.shift) * root.zm : 0
+        x: root.hint && root.hint.rect ? root.wsX(root.hint.di) + (root.hint.rect.x + root.hint.shift) * root.zm : 0
         y: root.hint && root.hint.rect ? root.wsY(root.hint.di) + root.hint.rect.y * root.zm : 0
         width: root.hint && root.hint.rect ? root.hint.rect.w * root.zm : 0
         height: root.hint && root.hint.rect ? root.hint.rect.h * root.zm : 0
@@ -2405,7 +2422,7 @@ FocusScope {
         onWheel: event => {
             const inv = event.inverted ? -1 : 1;
             const mods = event.modifiers & ~Qt.KeypadModifier;
-            const under = root.desktopAt(point.position.y);
+            const under = root.desktopAt(point.position.y, point.position.x);
             const underId = under >= 0 ? root.lay.desktops[under].id : "";
             if (event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0) {
                 if (mods === Qt.NoModifier && underId !== "") {
@@ -2453,7 +2470,7 @@ FocusScope {
             if (!active) {
                 return;
             }
-            const i = root.desktopAt(centroid.position.y);
+            const i = root.desktopAt(centroid.position.y, centroid.position.x);
             if (i >= 0) {
                 root.effect.scrollView(root.lay.desktops[i].id, -(translation.x - last) / root.zm, root.outName);
             }

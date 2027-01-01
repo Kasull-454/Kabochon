@@ -1092,6 +1092,10 @@ msgid "Appearance"
 msgstr "外观"
 
 #: package/contents/ui/config.ui
+msgid "Automatic"
+msgstr "自动"
+
+#: package/contents/ui/config.ui
 msgid "Backdrop color"
 msgstr "背景底色"
 
@@ -1814,6 +1818,14 @@ msgid "Kabochon"
 msgstr "Kabochon"
 
 #: package/contents/ui/config.ui
+msgid "Kabochon Border also in Plasma mode"
+msgstr "在 Plasma 模式下也使用 Kabochon Border"
+
+#: package/contents/ui/config.ui
+msgid "Kabochon Overview also in Plasma mode"
+msgstr "在 Plasma 模式下也使用 Kabochon Overview"
+
+#: package/contents/ui/config.ui
 msgid "Kabochon applies the pasted config on top of the other tabs."
 msgstr "Kabochon 会将粘贴的配置应用在其他标签页之上。"
 
@@ -2262,6 +2274,18 @@ msgid "Not in niri. A tiled window that a drag leaves floating (dropped with the
 msgstr "niri 中没有。拖动后变为浮动的平铺窗口（按住另一个鼠标键放下、放在拖动弹窗的浮动尺寸上，或关闭了放下时平铺）会移到其屏幕中央，并保持大小。只是被移动的浮动窗口会留在放下的位置"
 
 #: package/contents/ui/config.ui
+msgid "Not in niri. Kabochon Border (the rounded corners, focus ring, border and shadow below) also works without Kabochon: in Plasma mode it decorates every window on its own, as it does in Kabochon mode. Applied at once in Plasma mode"
+msgstr "niri 中没有。Kabochon Border（下面的圆角、焦点环、边框和阴影）不依赖 Kabochon 也能工作: 在 Plasma 模式下它独自装饰每个窗口，与 Kabochon 模式相同。在 Plasma 模式下立即生效"
+
+#: package/contents/ui/config.ui
+msgid "Not in niri. Kabochon Overview also works without Kabochon: in Plasma mode it shows every desktop with its windows in a line, so each one shows whole, and opens with its own shortcut (Meta+O, Kabochon Overview in KWin's shortcuts). Applied at once in Plasma mode"
+msgstr "niri 中没有。Kabochon Overview 不依赖 Kabochon 也能工作: 在 Plasma 模式下，它把每个桌面的窗口排成一行显示，使每个窗口都完整可见，并用自己的快捷键打开（Meta+O，KWin 快捷键中的 Kabochon Overview）。在 Plasma 模式下立即生效"
+
+#: package/contents/ui/config.ui
+msgid "Not in niri. Only for Kabochon Overview in Plasma mode: the desktops stacked, each with its windows in a row, or side by side, each with its windows in a column. Automatic follows KWin's desktop grid (one row: side by side)"
+msgstr "niri 中没有。仅用于 Plasma 模式下的 Kabochon Overview: 桌面上下堆叠，每个桌面的窗口排成一行；或左右并排，每个桌面的窗口排成一列。自动: 跟随 KWin 的桌面网格（一行: 并排）"
+
+#: package/contents/ui/config.ui
 msgid "Not in niri. Pushing the pointer against the left or right edge of the screen focuses the neighbouring column, so the view scrolls to windows that are off screen. Only at an edge no other monitor continues past, and not while a button is held, in the overview or with a full-screen window focused"
 msgstr "niri 中没有此功能。将指针抵住屏幕的左边缘或右边缘会聚焦相邻列，从而让视图滚动到屏幕外的窗口。仅在没有其他显示器延续过去的边缘处生效，且按住按键、处于概览或聚焦全屏窗口时不生效"
 
@@ -2651,6 +2675,10 @@ msgid "Shrink the windows so the indicator fits inside the column"
 msgstr "缩小窗口，使指示器能放入列内"
 
 #: package/contents/ui/config.ui
+msgid "Side by side"
+msgstr "并排"
+
+#: package/contents/ui/config.ui
 msgid "Side delay"
 msgstr "边缘延迟"
 
@@ -2717,6 +2745,10 @@ msgstr "压缩右侧列"
 #: package/contents/ui/config.ui
 msgid "Squeeze right column onto screen"
 msgstr "将右侧列压缩到屏幕内"
+
+#: package/contents/ui/config.ui
+msgid "Stacked"
+msgstr "堆叠"
 
 #: package/contents/ui/config.ui
 msgid "Stacking order"
@@ -3313,17 +3345,17 @@ msgid "window's own width"
 msgstr "窗口自身宽度"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1227
+#: package/contents/ui/main.qml:1250
 msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
 msgstr "你的平铺桌面正则表达式格式有误，请检查你的 Kabochon 配置"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1238
+#: package/contents/ui/main.qml:1261
 msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
 msgstr "你的窗口规则 JSON 格式有误，请检查你的 Kabochon 配置"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1249
+#: package/contents/ui/main.qml:1272
 msgid "Your preset widths are malformed, please review your Kabochon configuration"
 msgstr "你的预设宽度格式有误，请检查你的 Kabochon 配置"
 
@@ -4145,11 +4177,11 @@ msgctxt "The ISO code of the language of this translation, two letters, keep it 
 msgid "en"
 msgstr "en"
 
-#: tools/kabochon-mode:1096
+#: tools/kabochon-mode:1141
 msgid "Kabochon mode"
 msgstr "Kabochon 模式"
 
-#: tools/kabochon-mode:1132
+#: tools/kabochon-mode:1177
 msgid "Plasma mode"
 msgstr "Plasma 模式"
 

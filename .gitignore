@@ -14,3 +14,6 @@ __pycache__/
 /settings/settings
 /settings/kabochon-settings
 /settings/dummy/dummy
+
+# its own repository (github.com/Kasull-454/chiyuki-eyeliner)
+/chiyuki-eyeliner/

@@ -1081,6 +1081,10 @@ msgid "Appearance"
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "Automatic"
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Backdrop color"
 msgstr ""
 
@@ -1803,6 +1807,14 @@ msgid "Kabochon"
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "Kabochon Border also in Plasma mode"
+msgstr ""
+
+#: package/contents/ui/config.ui
+msgid "Kabochon Overview also in Plasma mode"
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Kabochon applies the pasted config on top of the other tabs."
 msgstr ""
 
@@ -2251,6 +2263,18 @@ msgid "Not in niri. A tiled window that a drag leaves floating (dropped with the
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "Not in niri. Kabochon Border (the rounded corners, focus ring, border and shadow below) also works without Kabochon: in Plasma mode it decorates every window on its own, as it does in Kabochon mode. Applied at once in Plasma mode"
+msgstr ""
+
+#: package/contents/ui/config.ui
+msgid "Not in niri. Kabochon Overview also works without Kabochon: in Plasma mode it shows every desktop with its windows in a line, so each one shows whole, and opens with its own shortcut (Meta+O, Kabochon Overview in KWin's shortcuts). Applied at once in Plasma mode"
+msgstr ""
+
+#: package/contents/ui/config.ui
+msgid "Not in niri. Only for Kabochon Overview in Plasma mode: the desktops stacked, each with its windows in a row, or side by side, each with its windows in a column. Automatic follows KWin's desktop grid (one row: side by side)"
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Not in niri. Pushing the pointer against the left or right edge of the screen focuses the neighbouring column, so the view scrolls to windows that are off screen. Only at an edge no other monitor continues past, and not while a button is held, in the overview or with a full-screen window focused"
 msgstr ""
 
@@ -2640,6 +2664,10 @@ msgid "Shrink the windows so the indicator fits inside the column"
 msgstr ""
 
 #: package/contents/ui/config.ui
+msgid "Side by side"
+msgstr ""
+
+#: package/contents/ui/config.ui
 msgid "Side delay"
 msgstr ""
 
@@ -2705,6 +2733,10 @@ msgstr ""
 
 #: package/contents/ui/config.ui
 msgid "Squeeze right column onto screen"
+msgstr ""
+
+#: package/contents/ui/config.ui
+msgid "Stacked"
 msgstr ""
 
 #: package/contents/ui/config.ui
@@ -3302,17 +3334,17 @@ msgid "window's own width"
 msgstr ""
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1227
+#: package/contents/ui/main.qml:1250
 msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
 msgstr ""
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1238
+#: package/contents/ui/main.qml:1261
 msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
 msgstr ""
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1249
+#: package/contents/ui/main.qml:1272
 msgid "Your preset widths are malformed, please review your Kabochon configuration"
 msgstr ""
 
@@ -4134,11 +4166,11 @@ msgctxt "The ISO code of the language of this translation, two letters, keep it 
 msgid "en"
 msgstr ""
 
-#: tools/kabochon-mode:1096
+#: tools/kabochon-mode:1141
 msgid "Kabochon mode"
 msgstr ""
 
-#: tools/kabochon-mode:1132
+#: tools/kabochon-mode:1177
 msgid "Plasma mode"
 msgstr ""
 

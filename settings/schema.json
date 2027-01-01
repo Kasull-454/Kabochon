@@ -758,6 +758,16 @@
        "tooltip": "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kabochon's corners and ring look the same on every window. Needs the Kabochon decorations effect; a window rule can set it per window"
       },
       {
+       "key": "standaloneBorder",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Kabochon Border also in Plasma mode",
+       "tooltip": "Not in niri. Kabochon Border (the rounded corners, focus ring, border and shadow below) also works without Kabochon: in Plasma mode it decorates every window on its own, as it does in Kabochon mode. Applied at once in Plasma mode",
+       "effectOnly": true
+      },
+      {
        "key": "cornerRadius",
        "type": "UInt",
        "default": "0",
@@ -1719,6 +1729,40 @@
         {
          "value": "always",
          "label": "Always"
+        }
+       ],
+       "effectOnly": true
+      },
+      {
+       "key": "standaloneOverview",
+       "type": "Bool",
+       "default": "false",
+       "widget": "switch",
+       "label": "",
+       "text": "Kabochon Overview also in Plasma mode",
+       "tooltip": "Not in niri. Kabochon Overview also works without Kabochon: in Plasma mode it shows every desktop with its windows in a line, so each one shows whole, and opens with its own shortcut (Meta+O, Kabochon Overview in KWin's shortcuts). Applied at once in Plasma mode",
+       "effectOnly": true
+      },
+      {
+       "key": "overviewDesktopsDirection",
+       "type": "Enum",
+       "default": "auto",
+       "widget": "select",
+       "label": "Desktops",
+       "text": "",
+       "tooltip": "Not in niri. Only for Kabochon Overview in Plasma mode: the desktops stacked, each with its windows in a row, or side by side, each with its windows in a column. Automatic follows KWin's desktop grid (one row: side by side)",
+       "choices": [
+        {
+         "value": "auto",
+         "label": "Automatic"
+        },
+        {
+         "value": "vertical",
+         "label": "Stacked"
+        },
+        {
+         "value": "horizontal",
+         "label": "Side by side"
         }
        ],
        "effectOnly": true

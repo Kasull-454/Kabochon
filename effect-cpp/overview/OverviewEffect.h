@@ -32,11 +32,14 @@
 #include <QTimer>
 #include <QVariantMap>
 
+class QAction;
+
 namespace KWin
 {
 
 class InhibitedKeyFilter;
 class OverviewKeyGate;
+class VirtualDesktop;
 
 class OverviewEffect : public QuickSceneEffect
 {
@@ -63,6 +66,9 @@ class OverviewEffect : public QuickSceneEffect
     // overviewDesktopCornerRadius: the desktops' corners, in pixels of the normal view (0: square)
     Q_PROPERTY(qreal desktopCornerRadius READ desktopCornerRadius NOTIFY optionsChanged)
     Q_PROPERTY(bool minimap READ minimap NOTIFY optionsChanged)
+    // the desktops side by side, each with its windows in a column (on its own, with a horizontal desktop grid or
+    // overviewDesktopsDirection=horizontal); otherwise stacked, each with its windows in a row
+    Q_PROPERTY(bool horizontal READ horizontal NOTIFY optionsChanged)
     Q_PROPERTY(qreal shadowSoftness READ shadowSoftness NOTIFY optionsChanged)
     Q_PROPERTY(qreal shadowSpread READ shadowSpread NOTIFY optionsChanged)
     Q_PROPERTY(qreal shadowOffsetX READ shadowOffsetX NOTIFY optionsChanged)
@@ -264,8 +270,13 @@ public Q_SLOTS:
     // niri overview_scroll_swipe_gesture: two-finger touchpad scroll. `down` is towards the next desktop, `right`
     // scrolls the view of `desktopId` (the one under the pointer) in layout px
     void touchpadScroll(qreal right, qreal down, const QString &desktopId, const QString &output);
-    // runs a Kabochon action by name (the keys niri hardcodes in the overview: Left/Right/Up/Down)
+    // runs a Kabochon action by name (the keys niri hardcodes in the overview: Left/Right/Up/Down); on its own (no script)
+    // the overview does the few it knows itself
     void invokeKabochonAction(const QString &action);
+    // the overview runs on its own: the Kabochon script is off (Plasma mode), so the effect builds the layout from KWin's
+    // windows and does what the user did in it itself
+    bool standalone() const { return m_standalone; }
+    bool horizontal() const;
     // niri dnd-edge-workspace-switch: moves the desktops by `delta` indices while a window is dragged at the top/bottom edge
     void dndEdgeWorkspace(qreal delta, const QString &output);
     void dndEdgeEnd(const QString &output);
@@ -341,6 +352,20 @@ private:
 
     void run(bool on);
     void syncKeyGrab();
+    // ---- on its own (m_standalone)
+    bool m_standalone = false;
+    // overviewDesktopsDirection: "auto" (from KWin's desktop grid), "vertical" or "horizontal"
+    QString m_direction = QStringLiteral("auto");
+    // every output's desktops with their windows where they are, in the script's layout JSON (floating windows only)
+    QString buildLayout() const;
+    // an event the script would have taken from poll()
+    void applyOwnEvent(const QJsonObject &event);
+    // a window or desktop changed while the overview is up: a new layout, once, a moment later
+    void relayoutSoon();
+    QTimer m_relayout;
+    // a window appeared while the overview is closed: its tile is built on idle, like the script's warm-up
+    QTimer m_warmSoon;
+    QAction *m_toggleAction = nullptr;
     void loadHotCorner();
     QJsonObject m_style;
     bool m_styleSet = false;

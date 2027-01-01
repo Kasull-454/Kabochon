@@ -4,6 +4,7 @@ package kwin
 import (
 	"errors"
 	"fmt"
+	"os/exec"
 
 	"github.com/godbus/dbus/v5"
 )
@@ -67,6 +68,20 @@ func ApplyScript(id string, on bool) error {
 	}
 	if err := obj.Call(scripting+".start", 0).Err; err != nil {
 		return fmt.Errorf("start: %w", err)
+	}
+	return nil
+}
+
+// ApplyStandalone runs `kabochon-mode standalone`: in Plasma mode it loads or
+// unloads Kabochon Border and Kabochon Overview as standaloneBorder and
+// standaloneOverview say, and sets what KWin loads at login.
+func ApplyStandalone() error {
+	path, err := exec.LookPath("kabochon-mode")
+	if err != nil {
+		return err
+	}
+	if out, err := exec.Command(path, "--no-osd", "standalone").CombinedOutput(); err != nil {
+		return fmt.Errorf("%w: %s", err, out)
 	}
 	return nil
 }

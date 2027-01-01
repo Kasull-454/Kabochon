@@ -47,7 +47,7 @@ i18nf() {
     done
     printf '%s' "$_t"
 }
-COMMANDS="kabochon plasma toggle status export import completion help"
+COMMANDS="kabochon plasma toggle status standalone export import completion help"
 
 # ---- command line ----
 tool_version() {
@@ -94,6 +94,9 @@ ${B}Commands:${N}
                         Meta+Ctrl+Shift+K runs.
   status                Show the current mode, whether the Kabochon script is
                         loaded and which effects are loaded.
+  standalone            Apply "Kabochon Border on its own" and "Kabochon Overview
+                        on its own" now: in Plasma mode they are loaded or
+                        unloaded, and KWin loads them at the next login.
   export [FILE]         Save your Kabochon settings to FILE (default: standard
                         output).
   import FILE           Load Kabochon settings from a file saved by export.
@@ -267,6 +270,20 @@ ${B}Exit status:${N}  0 done, 2 unknown shell or missing argument.
 ${B}See also:${N}     kabochon-mode --help
 HELP
             ;;
+        standalone)
+            cat <<HELP
+${B}Usage:${N} kabochon-mode standalone
+
+Kabochon Border (the kabochon_decorations effect: corners, focus ring, border,
+shadow) and Kabochon Overview (kabochon_overview) also work on their own, without
+the Kabochon script. Their settings are "standaloneBorder" and "standaloneOverview"
+in [Script-kabochon] (the settings window has them). This command applies them
+now: in Plasma mode each one that is on is loaded and each one that is off is
+unloaded; in both modes KWin is told to load the ones that are on at login.
+
+${B}Exit status:${N}  0 done, 1 runtime failure, 2 usage error.
+HELP
+            ;;
         help)
             cat <<HELP
 ${B}Usage:${N} kabochon-mode help [COMMAND]
@@ -291,14 +308,14 @@ _kabochon_mode() {
     case $prev in
         --color) mapfile -t COMPREPLY < <(compgen -W "auto always never" -- "$cur"); return ;;
         completion) mapfile -t COMPREPLY < <(compgen -W "bash zsh fish" -- "$cur"); return ;;
-        help) mapfile -t COMPREPLY < <(compgen -W "kabochon plasma toggle status export import completion help" -- "$cur"); return ;;
+        help) mapfile -t COMPREPLY < <(compgen -W "kabochon plasma toggle status standalone export import completion help" -- "$cur"); return ;;
         export | import) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
     esac
     if [[ $cur == -* ]]; then
         mapfile -t COMPREPLY < <(compgen -W "-q --quiet --no-osd -n --dry-run --karousel --json --color= -h --help -V --version" -- "$cur")
         [[ ${COMPREPLY[0]} == *= ]] && compopt -o nospace 2>/dev/null
     else
-        mapfile -t COMPREPLY < <(compgen -W "kabochon plasma toggle status export import completion help" -- "$cur")
+        mapfile -t COMPREPLY < <(compgen -W "kabochon plasma toggle status standalone export import completion help" -- "$cur")
     fi
 }
 complete -F _kabochon_mode kabochon-mode
@@ -317,14 +334,14 @@ _arguments -s \
     '--color=[colour the output]:when:(auto always never)' \
     '(- *)'{-h,--help}'[show help and exit]' \
     '(- *)'{-V,--version}'[show the version and exit]' \
-    '1:command:((kabochon\:"switch to Kabochon mode" plasma\:"switch to Plasma mode" toggle\:"switch to the other mode" status\:"show the current mode" export\:"save your Kabochon settings" import\:"load Kabochon settings" completion\:"print a completion script" help\:"show help"))' \
+    '1:command:((kabochon\:"switch to Kabochon mode" plasma\:"switch to Plasma mode" toggle\:"switch to the other mode" status\:"show the current mode" standalone\:"apply Kabochon Border and Overview on their own" export\:"save your Kabochon settings" import\:"load Kabochon settings" completion\:"print a completion script" help\:"show help"))' \
     '*::argument:->args'
 case $state in
     args)
         case $words[1] in
             completion) _values shell bash zsh fish ;;
             export | import) _files ;;
-            help) _values command kabochon plasma toggle status export import completion help ;;
+            help) _values command kabochon plasma toggle status standalone export import completion help ;;
         esac
         ;;
 esac
@@ -338,12 +355,13 @@ complete -c kabochon-mode -n __fish_use_subcommand -a kabochon -d 'Switch to Kab
 complete -c kabochon-mode -n __fish_use_subcommand -a plasma -d 'Switch to Plasma mode'
 complete -c kabochon-mode -n __fish_use_subcommand -a toggle -d 'Switch to the other mode'
 complete -c kabochon-mode -n __fish_use_subcommand -a status -d 'Show the current mode'
+complete -c kabochon-mode -n __fish_use_subcommand -a standalone -d 'Apply Kabochon Border and Overview on their own'
 complete -c kabochon-mode -n __fish_use_subcommand -a export -d 'Save your Kabochon settings'
 complete -c kabochon-mode -n __fish_use_subcommand -a import -d 'Load Kabochon settings'
 complete -c kabochon-mode -n __fish_use_subcommand -a completion -d 'Print a completion script'
 complete -c kabochon-mode -n __fish_use_subcommand -a help -d 'Show help'
 complete -c kabochon-mode -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish'
-complete -c kabochon-mode -n '__fish_seen_subcommand_from help' -a 'kabochon plasma toggle status export import completion help'
+complete -c kabochon-mode -n '__fish_seen_subcommand_from help' -a 'kabochon plasma toggle status standalone export import completion help'
 complete -c kabochon-mode -n '__fish_seen_subcommand_from export import' -F
 complete -c kabochon-mode -s n -l dry-run -d 'import: show what would change, write nothing'
 complete -c kabochon-mode -l karousel -d 'import: take the settings from Karousel'
@@ -408,7 +426,7 @@ fi
 case $cmd in
     '')
         printf 'Usage: kabochon-mode [OPTIONS] COMMAND\n' >&2
-        printf 'Commands: kabochon, plasma, toggle, status, export, import, completion, help\n' >&2
+        printf 'Commands: kabochon, plasma, toggle, status, standalone, export, import, completion, help\n' >&2
         printf 'Try '"'"'kabochon-mode --help'"'"' for more information.\n' >&2
         exit 2
         ;;
@@ -417,7 +435,7 @@ case $cmd in
         exit 0
         ;;
     completion) print_completion "$arg1"; exit 0 ;;
-    kabochon | plasma | toggle | status)
+    kabochon | plasma | toggle | status | standalone)
         [ "$nargs" -eq 0 ] || usage_error "unexpected argument '$arg1'"
         ;;
     export | import) ;;
@@ -980,9 +998,36 @@ effects_kabochon() {
     fi
     return 0
 }
+# Kabochon Border and Kabochon Overview on their own (standaloneBorder, standaloneOverview): in Plasma mode KWin loads them
+# itself at login ([Plugins] <effect>Enabled) and they stay loaded across a switch to Plasma mode
+standalone_key() {
+    case $1 in
+        kabochon_decorations) echo standaloneBorder ;;
+        kabochon_overview) echo standaloneOverview ;;
+        *) echo ;;
+    esac
+}
+standalone_on() { _k=$(standalone_key "$1"); [ -n "$_k" ] && [ "$(r Script-kabochon "$_k" false)" = true ]; }
+effects_standalone() {
+    for e in kabochon_decorations kabochon_overview; do
+        if standalone_on $e; then
+            w Plugins "${e}Enabled" true
+        else
+            d Plugins "${e}Enabled"
+        fi
+    done
+    flush
+}
 effects_plasma() {
     loaded=$(loaded_effects) || loaded=
+    effects_standalone
     for e in $KABOCHON_EFFECTS; do
+        if standalone_on $e; then
+            # it reads kwinrc again: Kabochon mode is off now, so it runs on its own
+            if [ -n "$loaded" ] && has $e; then kcall /Effects org.kde.kwin.Effects.reconfigureEffect string:$e >/dev/null || true
+            else fx loadEffect $e || true; fi
+            continue
+        fi
         if [ -z "$loaded" ] || has $e; then fx unloadEffect $e || true; fi
     done
     for pair in $PLASMA_EFFECTS; do
@@ -1136,6 +1181,8 @@ case $cmd in
     kabochon) go_kabochon ;;
     plasma) go_plasma ;;
     toggle) if [ "$(current)" = kabochon ]; then go_plasma; else go_kabochon; fi ;;
+    # in Kabochon mode the script has every effect loaded already; the [Plugins] keys are set for the next Plasma login
+    standalone) if [ "$(current)" = plasma ]; then effects_plasma; else effects_standalone; fi ;;
     status)
         mode=$(current)
         if script_loaded; then sl=true; else sl=false; fi

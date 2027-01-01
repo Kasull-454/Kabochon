@@ -286,6 +286,22 @@ const configDef = [
         default: false,
     },
     {
+        name: "overviewDesktopsDirection", // not in niri: on its own the overview can put the desktops side by side
+        type: "Enum",
+        default: "auto",
+        choices: ["auto", "vertical", "horizontal"],
+    },
+    {
+        name: "standaloneOverview", // not in niri: Kabochon Overview also runs in Plasma mode, without the script
+        type: "Bool",
+        default: false,
+    },
+    {
+        name: "standaloneBorder", // not in niri: Kabochon Border also runs in Plasma mode, without the script
+        type: "Bool",
+        default: false,
+    },
+    {
         name: "overviewShadowEnabled",
         type: "Bool",
         default: true,

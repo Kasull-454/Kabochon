@@ -11,11 +11,11 @@
         "Description[de]": "Rundet Fensterecken ab und zeichnet Kabochons Fokusring und Rahmen als Teil des Fensters, damit sie dessen Animationen folgen",
         "EnabledByDefault": false,
         "License": "GPL-3.0",
-        "Name": "Kabochon decorations",
-        "Name[zh_CN]": "Kabochon 窗口装饰",
-        "Name[ru]": "Kabochon: оформление окон",
-        "Name[uk]": "Kabochon: оформлення вікон",
-        "Name[de]": "Kabochon-Fensterdekoration",
+        "Name": "Kabochon Border",
+        "Name[zh_CN]": "Kabochon 边框",
+        "Name[ru]": "Kabochon: рамки",
+        "Name[uk]": "Kabochon: рамки",
+        "Name[de]": "Kabochon-Rahmen",
         "Version": "1.6",
         "Website": "https://github.com/Kasull-454/Kabochon"
     }

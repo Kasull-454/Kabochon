@@ -1011,6 +1011,25 @@ Item {
         category: "Plugins"
         location: QC.StandardPaths.writableLocation(QC.StandardPaths.GenericConfigLocation) + "/kwinrc"
     }
+    // Kabochon Border (kabochon_decorations) and Kabochon Overview (kabochon_overview) can run on their own in Plasma mode
+    // (standaloneBorder, standaloneOverview): leaving Kabochon mode keeps them
+    QC.Settings {
+        id: kwinrcKabochon
+        category: "Script-kabochon"
+        location: QC.StandardPaths.writableLocation(QC.StandardPaths.GenericConfigLocation) + "/kwinrc"
+    }
+    function standaloneEffect(name) {
+        const key = name === "kabochon_decorations" ? "standaloneBorder" : name === "kabochon_overview" ? "standaloneOverview" : "";
+        if (key === "") {
+            return false;
+        }
+        try {
+            kwinrcKabochon.sync();
+            return String(kwinrcKabochon.value(key, "false")) === "true";
+        } catch (error) {
+            return false;
+        }
+    }
     function kabochonModeWanted() {
         try {
             kwinrcPlugins.sync();
@@ -1076,7 +1095,11 @@ Item {
             return;
         }
         for (const name of kabochonEffects.concat(["kabochon_animations"])) {
-            effectCall("unloadEffect", name, null);
+            if (standaloneEffect(name)) {
+                effectCall("reconfigureEffect", name, null); // it goes on alone: it reads kwinrc again, now without the script
+            } else {
+                effectCall("unloadEffect", name, null);
+            }
         }
         for (const name of unloadedPlasmaEffects) {
             effectCall("loadEffect", name, null);

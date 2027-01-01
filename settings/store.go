@@ -245,13 +245,19 @@ type writer struct {
 	write       func(group, key, value string, bool bool) error
 	remove      func(group, key string) error
 	reconfigure func() error
+	// standalone applies standaloneBorder and standaloneOverview (kabochon-mode standalone); nil does nothing
+	standalone func() error
 }
+
+// the settings that load or unload Kabochon Border and Kabochon Overview in Plasma mode
+var standaloneKeys = map[string]bool{"standaloneBorder": true, "standaloneOverview": true}
 
 var kwinrcWriter = writer{
 	backup:      func() (string, error) { return kwinrc.Backup(backupSuffix) },
 	write:       kwinrc.Write,
 	remove:      kwinrc.Delete,
 	reconfigure: kwin.ReconfigureEffects,
+	standalone:  kwin.ApplyStandalone,
 }
 
 // Save writes the changed keys as the KCM page does: a value equal to its
@@ -268,7 +274,9 @@ func (st *Store) Save(w writer) (int, error) {
 	}
 	var errs []error
 	n := 0
+	standalone := false
 	for _, f := range changed {
+		standalone = standalone || standaloneKeys[f.s.Key]
 		var err error
 		if same(f.s, f.text, f.s.Default) {
 			err = w.remove(st.schema.Group, f.s.Key)
@@ -285,6 +293,11 @@ func (st *Store) Save(w writer) (int, error) {
 	if n > 0 {
 		if err := w.reconfigure(); err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", tr("effects"), err))
+		}
+		if standalone && w.standalone != nil {
+			if err := w.standalone(); err != nil {
+				errs = append(errs, fmt.Errorf("kabochon-mode standalone: %w", err))
+			}
 		}
 	}
 	return n, errors.Join(errs...)

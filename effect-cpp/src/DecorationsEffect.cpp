@@ -1416,6 +1416,15 @@ Settings Effect::parseSettings(const QVariantMap &m, bool kabochonEnabled) const
         "Meta+Shift+WheelScrollUp=focus-left\n"
         "Meta+Ctrl+Shift+WheelScrollDown=column-move-right\n"
         "Meta+Ctrl+Shift+WheelScrollUp=column-move-left"));
+    if (!kabochonEnabled) {
+        // Kabochon Border on its own (Plasma mode, standaloneBorder): the same look, on windows that nobody tiles. Every window
+        // is floating (the floating windows' shadow and stacking), and none is told it is tiled: GTK stops resizing a window
+        // from a side it takes for tiled. The insert hint and the tab indicators only ever come from the script
+        s.look.floating = true;
+        s.look.tiledState = false;
+        s.insertHintEnabled = false;
+        s.tabEnabled = false;
+    }
     return s;
 }
 
@@ -2194,7 +2203,8 @@ void Effect::reconfigure(ReconfigureFlags)
 
 bool Effect::isActive() const
 {
-    return m_cornerShader && m_ringShader && m_shadowShader && m_settings.kabochonEnabled;
+    // also without the script: loaded in Plasma mode it is Kabochon Border on its own (see parseSettings)
+    return m_cornerShader && m_ringShader && m_shadowShader;
 }
 
 bool Effect::provides(Feature feature)

@@ -9,7 +9,7 @@
         "Description[de]": "Die Übersicht wie in niri: alle Arbeitsflächen verkleinert untereinander, die Fenster dort, wo Kabochon sie platziert hat",
         "EnabledByDefault": false,
         "License": "GPL-3.0",
-        "Name": "Kabochon overview",
+        "Name": "Kabochon Overview",
         "Name[zh_CN]": "Kabochon 概览",
         "Name[ru]": "Kabochon: обзор",
         "Name[uk]": "Kabochon: огляд",

@@ -89,8 +89,8 @@ func TestSchemaIsComplete(t *testing.T) {
 		}
 	}
 	// definition.ts has 172 keys; hotkeyOverlayEntries belongs to the Shortcuts tab
-	if n != 171 {
-		t.Errorf("%d settings, want 171", n)
+	if n != 174 {
+		t.Errorf("%d settings, want 174", n)
 	}
 }
 
@@ -225,5 +225,30 @@ func TestColorPicked(t *testing.T) {
 	f.set("accent")
 	if f.str != "accent" {
 		t.Error("a Plasma role stays text")
+	}
+}
+
+// Kabochon Border and Kabochon Overview on their own are applied (kabochon-mode standalone) only when one of their keys changed
+func TestSaveAppliesStandaloneOnlyWhenItChanged(t *testing.T) {
+	k := &fakeKwinrc{values: map[string]string{}}
+	st := k.store(testSchema(t))
+	calls := 0
+	w := k.writer()
+	w.standalone = func() error { calls++; return nil }
+
+	top := st.fields["gapsOuterTop"]
+	top.num = 20
+	top.changed()
+	if _, err := st.Save(w); err != nil || calls != 0 {
+		t.Fatalf("another key: %d calls, %v", calls, err)
+	}
+	border := st.fields["standaloneBorder"]
+	border.on = true
+	border.changed()
+	if _, err := st.Save(w); err != nil || calls != 1 {
+		t.Fatalf("standaloneBorder: %d calls, %v", calls, err)
+	}
+	if k.values["standaloneBorder"] != "true" {
+		t.Errorf("standaloneBorder was not written: %q", k.values["standaloneBorder"])
 	}
 }
