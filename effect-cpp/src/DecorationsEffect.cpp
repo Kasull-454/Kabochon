@@ -2266,6 +2266,28 @@ bool Effect::decorated(KWin::EffectWindow *w) const
     return decoratable(w) && expandedProgress(w) < 1.0;
 }
 
+// A maximized window keeps its border and focus ring: they would lie outside the work area (over a panel, off the screen), so
+// they go inside the window's edges as it grows, and its corners stay square. A full-screen window (a video, a game) has none
+bool Effect::bordered(KWin::EffectWindow *w) const
+{
+    return decoratable(w) && (!w->isFullScreen() || expandedProgress(w) < 1.0);
+}
+
+double Effect::borderFade(KWin::EffectWindow *w) const
+{
+    return w->isFullScreen() ? 1.0 - expandedProgress(w) : 1.0;
+}
+
+double Effect::borderInset(KWin::EffectWindow *w) const
+{
+    if (w->isFullScreen()) {
+        return 0;
+    }
+    const Look &look = lookOf(w);
+    const double bands = (look.border.enabled ? look.border.width : 0) + (w == m_active && look.ring.enabled ? look.ring.width : 0);
+    return bands * expandedProgress(w);
+}
+
 // niri's tiled-state (prefer-no-csd): windows that Kabochon decorates are told they are tiled, so libadwaita and GTK draw square corners
 // and no shadow of their own, and Kabochon's corner radius and ring apply to every window alike. A window the user put in one of KWin's
 // own tiles keeps what KWin sends for it. X11 windows have no such state.
@@ -2622,15 +2644,17 @@ KABOCHON_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, co
                                       << "frame" << qRound(f.x()) << qRound(f.y()) << qRound(f.width()) << qRound(f.height())
                                       << "cur" << qRound(KWin::effects->cursorPos().x()) << qRound(KWin::effects->cursorPos().y());
     }
-    if (decorated(w) && !w->data(CaptureRole).toBool()) {
+    if (bordered(w) && !w->data(CaptureRole).toBool()) {
         const Look &fillLook = lookOf(w);
         const bool withBackground = fillLook.background >= 0 ? fillLook.background == 1 : (!w->hasDecoration() && !blurredBehind(w));
         if (withBackground && ((fillLook.border.enabled && fillLook.border.width > 0) || (w == m_active && fillLook.ring.enabled && fillLook.ring.width > 0))) {
             const KWin::RectF frame = w->frameGeometry();
-            const KWin::RectF visual(frame.x() + data.xTranslation(), frame.y() + data.yTranslation(),
-                                     frame.width() * data.xScale(), frame.height() * data.yScale());
+            const double in = borderInset(w);
+            const KWin::RectF visual = KWin::RectF(frame.x() + data.xTranslation(), frame.y() + data.yTranslation(),
+                                                   frame.width() * data.xScale(), frame.height() * data.yScale())
+                                           .adjusted(in, in, -in, -in);
             m_lastRing.insert(w->internalId(), QRectF(visual));
-            drawRing(renderTarget, viewport, w, visual, deviceRegion, data.opacity() * w->opacity() * (1.0 - expandedProgress(w)), true);
+            drawRing(renderTarget, viewport, w, visual, deviceRegion, data.opacity() * w->opacity() * borderFade(w), true);
         }
     }
     // Kabochon's dimming of the window itself, after KWin's blur (which runs before this effect) and without the ring or shadow,
@@ -2682,11 +2706,13 @@ KABOCHON_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, co
     // KWin applies the window's own opacity (a script fading it) inside its item, not in data
     const double fade = decorated(w) ? (1.0 - expandedProgress(w)) * w->opacity() : 0.0;
     const Look &look = lookOf(w);
-    if (decorated(w) && ((look.border.enabled && look.border.width > 0) || (w == m_active && look.ring.enabled && look.ring.width > 0))) {
+    if (bordered(w) && ((look.border.enabled && look.border.width > 0) || (w == m_active && look.ring.enabled && look.ring.width > 0))) {
         const KWin::RectF frame = w->frameGeometry();
-        const KWin::RectF visual(frame.x() + data.xTranslation(), frame.y() + data.yTranslation(),
-                                 frame.width() * data.xScale(), frame.height() * data.yScale());
-        drawRing(renderTarget, viewport, w, visual, deviceRegion, data.opacity() * fade);
+        const double in = borderInset(w);
+        const KWin::RectF visual = KWin::RectF(frame.x() + data.xTranslation(), frame.y() + data.yTranslation(),
+                                               frame.width() * data.xScale(), frame.height() * data.yScale())
+                                       .adjusted(in, in, -in, -in);
+        drawRing(renderTarget, viewport, w, visual, deviceRegion, data.opacity() * w->opacity() * borderFade(w));
     }
     if (const TabGroup *group = tabGroupOf(w); group && group->windows.value(group->active) == w->internalId()) {
         if (m_settings.tabEnabled && isActive() && fade > 0 && (group->windows.size() >= 2 || !m_settings.tabHideWhenSingle)) {

@@ -268,6 +268,12 @@ private:
     void bind(Qt::KeyboardModifiers modifiers, const QString &trigger, const QString &shortcut, int cooldownMs);
     bool decoratable(KWin::EffectWindow *w) const;
     bool decorated(KWin::EffectWindow *w) const;
+    // the border and the focus ring are drawn: also on a maximized window, inside its edges (not on a full-screen one)
+    bool bordered(KWin::EffectWindow *w) const;
+    // how far the border and ring of `w` are moved inside its frame, in px: 0 normally, all of their width once maximized
+    double borderInset(KWin::EffectWindow *w) const;
+    // the border's and ring's opacity: a full-screen window fades them out as it grows, a maximized one keeps them
+    double borderFade(KWin::EffectWindow *w) const;
     // niri's tiled-state: the xdg_toplevel tiled states of every window follow the setting and the window's rule
     void syncTiledStates();
     void syncTiledState(KWin::EffectWindow *w, bool off = false);
