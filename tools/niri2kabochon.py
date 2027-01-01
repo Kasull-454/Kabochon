@@ -810,47 +810,6 @@ def color_or_gradient(node, name, key, out, warn):
         out[key + "Gradient"] = gradient
 
 
-def ring_settings(node, prefix, out, warn):
-    if node is None:
-        return
-    if child(node, "off"):
-        out[prefix + "Enabled"] = False
-    elif child(node, "on"):
-        out[prefix + "Enabled"] = True
-    if child(node, "width") and number(child(node, "width")[1]) is not None:
-        out[prefix + "Width"] = number(child(node, "width")[1])
-    for state in ("active", "inactive", "urgent"):
-        color_or_gradient(node, state, prefix + state.title(), out, warn)
-
-
-def shadow_settings(node, out, warn):
-    if node is None:
-        return
-    if child(node, "on"):
-        out["shadowEnabled"] = True
-    if child(node, "off"):
-        out["shadowEnabled"] = False
-    offset = child(node, "offset")
-    if offset:
-        for axis, key in (("x", "shadowOffsetX"), ("y", "shadowOffsetY")):
-            try:
-                out[key] = js_round(float(offset[2][axis]))
-            except (KeyError, ValueError):
-                pass
-    for name, key in (("softness", "shadowSoftness"), ("spread", "shadowSpread")):
-        n = child(node, name)
-        if n and n[1]:
-            try:
-                out[key] = js_round(float(n[1][0]))
-            except ValueError:
-                pass
-    behind = child(node, "draw-behind-window")
-    if behind:
-        out["shadowDrawBehindWindow"] = (behind[1] or ["true"])[0] != "false"
-    color_setting(child(node, "color"), "shadowColor", out, warn)
-    color_setting(child(node, "inactive-color"), "shadowInactiveColor", out, warn)
-
-
 def default_rules():
     """Kabochon's built-in windowRules, so ours are added to them instead of replacing them."""
     src = Path(__file__).resolve().parent.parent / "src/lib/config/definition.ts"
@@ -925,47 +884,6 @@ def num(value):
     return int(value) if float(value).is_integer() else value
 
 
-def ring_rule(node, warn):
-    out = {}
-    if child(node, "off"):
-        out["enabled"] = False
-    elif child(node, "on"):
-        out["enabled"] = True
-    if child(node, "width") and number(child(node, "width")[1]) is not None:
-        out["width"] = number(child(node, "width")[1])
-    state_colors(node, out, warn, node[0])
-    return out or None
-
-
-def shadow_rule(node, warn):
-    out = {}
-    if child(node, "off"):
-        out["enabled"] = False
-    elif child(node, "on"):
-        out["enabled"] = True
-    for name in ("softness", "spread"):
-        c = child(node, name)
-        value = float_of(c[1][0]) if c and c[1] else None
-        if value is not None:
-            out[name] = num(value)
-    offset = child(node, "offset")
-    if offset:
-        for prop, key in (("x", "offsetX"), ("y", "offsetY")):
-            value = float_of(offset[2].get(prop))
-            if value is not None:
-                out[key] = num(value)
-    behind = flag(child(node, "draw-behind-window"))
-    if behind is not None:
-        out["drawBehindWindow"] = behind
-    color = color_of(child(node, "color"), warn, "shadow")
-    if color:
-        out["color"] = color
-    inactive = color_of(child(node, "inactive-color"), warn, "shadow inactive")
-    if inactive:
-        out["inactiveColor"] = inactive
-    return out or None
-
-
 def tab_indicator_rule(node, warn):
     out = {}
     state_colors(node, out, warn, "tab-indicator")
@@ -974,7 +892,7 @@ def tab_indicator_rule(node, warn):
 
 POSITIONS = ("top-left", "top-right", "bottom-left", "bottom-right", "top", "bottom", "left", "right")
 
-def rule_properties(rule, warn, radius_is_global):
+def rule_properties(rule, warn):
     """The properties of one window-rule as the keys of a Kabochon rule, in niri's order."""
     out = {}
     floating = flag(child(rule, "open-floating"))
@@ -986,7 +904,7 @@ def rule_properties(rule, warn, radius_is_global):
             out[kabochon] = size(node) or ""  # an empty block lets the window pick its own size
     for niri, kabochon in (("open-fullscreen", "fullscreen"), ("open-maximized", "maximized"),
                        ("open-maximized-to-edges", "maximizedToEdges"), ("open-focused", "focused"),
-                       ("draw-border-with-background", "drawBorderWithBackground"), ("baba-is-float", "babaIsFloat"), ("tiled-state", "tiledState")):
+                       ("baba-is-float", "babaIsFloat"), ("tiled-state", "tiledState")):
         value = flag(child(rule, niri))
         if value is not None:
             out[kabochon] = value
@@ -1009,37 +927,22 @@ def rule_properties(rule, warn, radius_is_global):
     opacity = child(rule, "opacity")
     if opacity and opacity[1] and float_of(opacity[1][0]) is not None:
         out["opacity"] = num(max(0.0, min(1.0, float_of(opacity[1][0]))))
-    for niri, kabochon, convert in (("focus-ring", "focusRing", ring_rule), ("border", "border", ring_rule),
-                                ("shadow", "shadow", shadow_rule), ("tab-indicator", "tabIndicator", tab_indicator_rule)):
+    for niri, kabochon, convert in (("tab-indicator", "tabIndicator", tab_indicator_rule),):
         node = child(rule, niri)
         converted = convert(node, warn) if node else None
         if converted:
             out[kabochon] = converted
-    radius = child(rule, "geometry-corner-radius")
-    if radius and not radius_is_global:
-        values = [v for v in (float_of(a) for a in radius[1]) if v is not None]
-        if len(values) in (1, 4):
-            # the effect has one radius per window: niri's four corners (top-left first) give their largest one
-            if len(values) == 4 and len(set(values)) > 1:
-                warn("window-rule/geometry-corner-radius: different corners are not supported, the largest radius is used for all")
-            out["cornerRadius"] = max(0, js_round(max(values)))
     return out
 
 
 def window_rules(nodes, warn):
-    """(Kabochon rules, the global geometry-corner-radius or None)"""
+    """the Kabochon rules"""
     rules = []
-    radius = None
     warned = set()
     for rule in find(nodes, "window-rule"):
         matches = find(rule[3], "match")
         exclude_nodes = find(rule[3], "exclude")
-        radius_node = child(rule, "geometry-corner-radius")
-        # a rule for every window that sets geometry-corner-radius is the global setting
-        radius_is_global = not matches and not exclude_nodes and radius_node is not None and len(radius_node[1]) == 1
-        if radius_is_global and number(radius_node[1]) is not None:
-            radius = max(0, number(radius_node[1]))
-        properties = rule_properties(rule, warn, radius_is_global)
+        properties = rule_properties(rule, warn)
         if not properties:
             continue
         excludes = [e for e in (match_of(x, warn) for x in exclude_nodes) if e is not None]
@@ -1051,7 +954,7 @@ def window_rules(nodes, warn):
             if excludes:
                 entry["exclude"] = excludes
             rules.append(entry)
-    return rules, radius
+    return rules
 
 
 # niri's animations: the setting of each is one text (src/lib/config/definition.ts, animWindowOpen and the others)
@@ -1123,24 +1026,32 @@ MAPPED_OPTIONS = {
     "binds", "prefer-no-csd", "layout", "input", "gestures", "window-rule", "workspace",
     "layout/gaps", "layout/struts", "layout/center-focused-column", "layout/always-center-single-column",
     "layout/preset-column-widths", "layout/preset-window-heights", "layout/default-column-width",
-    "layout/default-column-display", "layout/focus-ring", "layout/border", "layout/tab-indicator", "layout/shadow",
+    "layout/default-column-display", "layout/tab-indicator",
     "layout/insert-hint", "layout/fullscreen-backdrop-color", "layout/background-color", "layout/empty-workspace-above-first",
     "input/warp-mouse-to-focus", "input/focus-follows-mouse", "input/mod-key", "input/workspace-auto-back-and-forth", "gestures/hot-corners",
     "window-rule/match", "window-rule/exclude", "window-rule/open-floating", "window-rule/open-fullscreen",
-    "window-rule/default-column-width", "window-rule/default-window-height", "window-rule/geometry-corner-radius",
+    "window-rule/default-column-width", "window-rule/default-window-height",
     "animations/off", "animations/on", "animations/slowdown", "animations/window-open", "animations/window-close",
     "animations/window-movement", "animations/window-resize", "animations/horizontal-view-movement",
     "animations/workspace-switch", "animations/overview-open-close",
     "hotkey-overlay/skip-at-startup", "hotkey-overlay/hide-not-bound",
     "window-rule/open-maximized", "window-rule/open-maximized-to-edges", "window-rule/open-focused", "window-rule/open-on-workspace",
     "window-rule/default-column-display", "window-rule/default-floating-position", "window-rule/min-width", "window-rule/min-height",
-    "window-rule/max-width", "window-rule/max-height", "window-rule/opacity", "window-rule/focus-ring", "window-rule/border",
-    "window-rule/shadow", "window-rule/tab-indicator",
-    "window-rule/draw-border-with-background", "window-rule/baba-is-float", "window-rule/tiled-state",
-    "window-rule/clip-to-geometry",  # Kabochon's effect clips every window that has a corner radius to its rounded corners
+    "window-rule/max-width", "window-rule/max-height", "window-rule/opacity", "window-rule/tab-indicator",
+    "window-rule/baba-is-float", "window-rule/tiled-state",
+    "window-rule/clip-to-geometry",  # Chiyuki Decoration Borders clips every window that has a corner radius to its rounded corners
 }
 LOOKED_INTO = ["layout", "input", "gestures", "window-rule", "overview", "animations", "hotkey-overlay", "debug"]
+EYELINER = tr_noop("the windows' look (corners, focus ring, border, shadow) is Chiyuki Decoration Borders': github.com/Kasull-454/chiyuki-decoration-borders")
 SKIPPED_OPTIONS = {
+    "layout/focus-ring": EYELINER,
+    "layout/border": EYELINER,
+    "layout/shadow": EYELINER,
+    "window-rule/focus-ring": EYELINER,
+    "window-rule/border": EYELINER,
+    "window-rule/shadow": EYELINER,
+    "window-rule/geometry-corner-radius": EYELINER,
+    "window-rule/draw-border-with-background": EYELINER,
     "include": tr_noop("KWin scripts cannot read files (tools/niri2kabochon.py follows includes)"),
     "output": tr_noop("only its layout, background-color, backdrop-color and hot-corners are mapped; the display setup is Plasma's (Display settings)"),
     "spawn-at-startup": tr_noop("programs start with Plasma's autostart"),
@@ -1314,8 +1225,6 @@ def layout_settings(blocks, out, warn, base=None, where="layout"):
         out["defaultColumnWidth"] = size(L("default-column-width")) or ""
     if L("default-column-display"):
         out["tabbedColumnsByDefault"] = (L("default-column-display")[1] or [""])[0] == "tabbed"
-    ring_settings(L("focus-ring"), "focusRing", out, warn)
-    ring_settings(L("border"), "border", out, warn)
 
     tab = L("tab-indicator")
     if tab:
@@ -1340,7 +1249,6 @@ def layout_settings(blocks, out, warn, base=None, where="layout"):
         for state in ("active", "inactive", "urgent"):
             color_or_gradient(tab, state, "tabIndicator" + state.title(), out, warn)
 
-    shadow_settings(L("shadow"), out, warn)
     hint = L("insert-hint")
     if hint and base is not None:
         warn(f"{where}/layout/insert-hint: the insert hint is global in Kabochon")
@@ -1491,9 +1399,7 @@ def read_settings_inner(nodes, warn):
         out["hotkeyOverlaySkipAtStartup"] = child(blk, "skip-at-startup") is not None
         out["hotkeyOverlayHideNotBound"] = child(blk, "hide-not-bound") is not None
 
-    rules, radius = window_rules(nodes, warn)
-    if radius is not None:
-        out["cornerRadius"] = radius
+    rules = window_rules(nodes, warn)
     if rules:
         base = default_rules()
         if base is None:

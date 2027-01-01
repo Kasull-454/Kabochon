@@ -96,12 +96,12 @@ tests.register("NiriImport accounts for every bind and option of real configs", 
     const mine = NiriImport.parse(fs.readFileSync("src/tests/fixtures/niri-custom.kdl", "utf8"));
     Assert.equal(mine.settings["gapsInnerHorizontal"], 8);
     Assert.equal(mine.settings["alwaysCenterSingleColumn"], true);
-    Assert.equal(mine.settings["focusRingWidth"], 2);
-    Assert.equal(mine.settings["borderEnabled"], false);
+    Assert.equal(mine.settings["focusRingWidth"], undefined);
+    Assert.equal(mine.settings["borderEnabled"], undefined);
     Assert.equal(mine.settings["focusFollowsMouse"], true);
     Assert.equal(mine.settings["focusFollowsMouseMaxScroll"], 100);
     Assert.equal(mine.settings["cursorFollowsFocus"], true);
-    Assert.equal(mine.settings["cornerRadius"], 6);
+    Assert.equal(mine.settings["cornerRadius"], undefined);
     Assert.equal(mine.settings["hideTitlebars"], true);
     Assert.equal(mine.shortcutKeys["desktop-next"].join(), "Meta+PgDown,Meta+U");
     Assert.equal(mine.shortcutKeys["window-close"].join(), "Meta+C");

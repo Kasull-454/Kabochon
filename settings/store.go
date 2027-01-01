@@ -245,12 +245,12 @@ type writer struct {
 	write       func(group, key, value string, bool bool) error
 	remove      func(group, key string) error
 	reconfigure func() error
-	// standalone applies standaloneBorder and standaloneOverview (kabochon-mode standalone); nil does nothing
+	// standalone applies standaloneOverview (kabochon-mode standalone); nil does nothing
 	standalone func() error
 }
 
-// the settings that load or unload Kabochon Border and Kabochon Overview in Plasma mode
-var standaloneKeys = map[string]bool{"standaloneBorder": true, "standaloneOverview": true}
+// the setting that loads or unloads Kabochon Overview in Plasma mode
+var standaloneKeys = map[string]bool{"standaloneOverview": true}
 
 var kwinrcWriter = writer{
 	backup:      func() (string, error) { return kwinrc.Backup(backupSuffix) },

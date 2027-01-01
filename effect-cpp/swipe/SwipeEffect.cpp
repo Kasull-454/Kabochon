@@ -868,12 +868,15 @@ void SwipeEffect::placeOffsets(EffectWindow *active, const QString &action)
     }
 }
 
-// Kabochon's window corner radius (kwinrc [Script-kabochon] cornerRadius), logical px
+// the windows' corner radius, logical px: Chiyuki Decoration Borders', which draws the windows' corners (0 while it is off)
 static double kabochonCornerRadius()
 {
     KSharedConfig::Ptr config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
     config->reparseConfiguration();
-    return config->group(QStringLiteral("Script-kabochon")).readEntry("cornerRadius", 0.0);
+    if (!config->group(QStringLiteral("Plugins")).readEntry("chiyuki_decoration_bordersEnabled", false)) {
+        return 0;
+    }
+    return config->group(QStringLiteral("Effect-chiyuki_decoration_borders")).readEntry("cornerRadius", 0.0);
 }
 
 void SwipeEffect::liveStart(const KabochonGestures::Bind &bind)

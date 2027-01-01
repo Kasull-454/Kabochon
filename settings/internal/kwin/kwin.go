@@ -73,8 +73,8 @@ func ApplyScript(id string, on bool) error {
 }
 
 // ApplyStandalone runs `kabochon-mode standalone`: in Plasma mode it loads or
-// unloads Kabochon Border and Kabochon Overview as standaloneBorder and
-// standaloneOverview say, and sets what KWin loads at login.
+// unloads Kabochon Overview as standaloneOverview says, and sets what KWin
+// loads at login.
 func ApplyStandalone() error {
 	path, err := exec.LookPath("kabochon-mode")
 	if err != nil {

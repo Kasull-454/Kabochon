@@ -150,8 +150,8 @@ tests.register("niri's appId and title matchers search with Rust regexes", 1, ()
 
 tests.register("Window rules merge in order: the last rule that sets a property wins", 1, () => {
     const rules: WindowRule[] = [
-        { width: "30%", opacity: 0.5, focusRing: { width: 2, activeColor: "#ff0000" } }, // no match lines: every window
-        { appId: "app", width: "40%", focusRing: { width: 6 }, cornerRadius: 8 },
+        { width: "30%", opacity: 0.5, tabIndicator: { inactiveColor: "#00ff00", activeColor: "#ff0000" } }, // no match lines: every window
+        { appId: "app", width: "40%", tabIndicator: { inactiveColor: "#0000ff" }, tiledState: false },
         { appId: "app", title: "Special", opacity: 0.8, maximized: true },
         { appId: "other", width: "", tile: false },
     ];
@@ -159,11 +159,11 @@ tests.register("Window rules merge in order: the last rule that sets a property 
     const normal = enforcer.resolve(ruleClient("zzz"));
     Assert.equal(normal.width, "30%");
     Assert.equal(normal.opacity, 0.5);
-    Assert.equal(JSON.stringify(normal.style), JSON.stringify({ focusRing: { width: 2, activeColor: "#ff0000" } }));
+    Assert.equal(JSON.stringify(normal.style), JSON.stringify({ tabIndicator: { inactiveColor: "#00ff00", activeColor: "#ff0000" } }));
     const app = enforcer.resolve(ruleClient("app"));
     Assert.equal(app.width, "40%");
     Assert.equal(app.maximized, undefined);
-    Assert.equal(JSON.stringify(app.style), JSON.stringify({ focusRing: { width: 6, activeColor: "#ff0000" }, cornerRadius: 8 }));
+    Assert.equal(JSON.stringify(app.style), JSON.stringify({ tabIndicator: { inactiveColor: "#0000ff", activeColor: "#ff0000" }, tiledState: false }));
     const special = enforcer.resolve(ruleClient("app", "Special"));
     Assert.equal(special.opacity, 0.8);
     Assert.equal(special.maximized, true);

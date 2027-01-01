@@ -12,11 +12,11 @@ function loadConfig(): Config {
     return config;
 }
 
-// the appearance settings, the overview's look and the wheel and mouse button binds as JSON for the compiled effects
+// the tab indicators, the insert hint, the overview's look and the wheel and mouse button binds as JSON for the compiled effects
 function decorationsConfig(config: Config) {
     const out: Record<string, any> = {};
     for (const [name, value] of Object.entries(resolveTabIndicator(config))) {
-        if (/^(cornerRadius|tiledState|focusRing|border|shadow|insertHint|tabIndicator|fullscreenBackdropColor|backgroundColor|pointerBinds|overview(Zoom|Backdrop|Shadow|Desktop|Window|Minimap))/.test(name)) {
+        if (/^(tiledState|insertHint|tabIndicator|fullscreenBackdropColor|backgroundColor|pointerBinds|overview(Zoom|Backdrop|Shadow|Desktop|Window|Minimap))/.test(name)) {
             out[name] = value;
         }
     }
@@ -96,37 +96,23 @@ function setRingConfig(config: Config) {
     (qmlBase as any).gestureConfig = {
         handlers: GestureBinds.handlers(gestures.binds),
     };
+    // the windows' look (corners, focus ring, border, shadow) is Chiyuki Decoration Borders'; the script draws only the tab indicators
+    // when the compiled effect is missing
     (qmlBase as any).ringConfig = {
-        cornerRadius: config.cornerRadius,
-        focusRingEnabled: config.focusRingEnabled,
-        focusRingWidth: config.focusRingWidth,
-        focusRingUseAccent: config.focusRingUseAccent,
-        focusRingActiveColor: config.focusRingActiveColor,
-        focusRingInactiveColor: config.focusRingInactiveColor,
-        borderEnabled: config.borderEnabled,
-        borderWidth: config.borderWidth,
-        borderUseAccent: config.borderUseAccent,
-        borderActiveColor: config.borderActiveColor,
-        borderInactiveColor: config.borderInactiveColor,
         tabIndicatorEnabled: config.tabIndicatorEnabled,
         tabIndicatorHideWhenSingleTab: config.tabIndicatorHideWhenSingleTab,
         tabIndicatorCornerRadius: resolveTabIndicator(config).tabIndicatorCornerRadius,
-        tabIndicatorActiveColor: config.tabIndicatorActiveColor !== "" ? config.tabIndicatorActiveColor : config.focusRingActiveColor,
-        tabIndicatorInactiveColor: config.tabIndicatorInactiveColor !== "" ? config.tabIndicatorInactiveColor : config.focusRingInactiveColor,
+        tabIndicatorActiveColor: config.tabIndicatorActiveColor !== "" ? config.tabIndicatorActiveColor : "#7fc8ff",
+        tabIndicatorInactiveColor: config.tabIndicatorInactiveColor !== "" ? config.tabIndicatorInactiveColor : "#505050",
     };
 }
 
 // per-window overrides of the appearance settings, for niri's window rules; a missing field keeps the global setting
 interface WindowDecorationRule {
-    cornerRadius?: number;
     fullscreenBackdropColor?: string;
-    drawBorderWithBackground?: boolean;
     babaIsFloat?: boolean;
     tiledState?: boolean; // niri's tiled-state: tell the window it is tiled, so it draws square corners and no shadow
     floating?: boolean; // set by Kabochon for a window that is not tiled
-    focusRing?: { enabled?: boolean, width?: number, useAccent?: boolean, activeColor?: string, inactiveColor?: string, urgentColor?: string, activeGradient?: string, inactiveGradient?: string, urgentGradient?: string };
-    border?: { enabled?: boolean, width?: number, useAccent?: boolean, activeColor?: string, inactiveColor?: string, urgentColor?: string, activeGradient?: string, inactiveGradient?: string, urgentGradient?: string };
-    shadow?: { enabled?: boolean, offsetX?: number, offsetY?: number, softness?: number, spread?: number, drawBehindWindow?: boolean, color?: string, inactiveColor?: string };
     tabIndicator?: { activeColor?: string, inactiveColor?: string, urgentColor?: string, activeGradient?: string, inactiveGradient?: string, urgentGradient?: string };
 }
 

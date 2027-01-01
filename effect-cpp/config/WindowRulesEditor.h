@@ -63,31 +63,13 @@ inline Schema gradientsOf(const QStringList &names)
     return s;
 }
 
-inline Schema lookSchema(bool ring)
+// the colours of the tab indicator (the windows' corners, border and focus ring are Chiyuki Decoration Borders')
+inline Schema lookSchema()
 {
     Schema s;
-    if (ring) {
-        s << boolField(QStringLiteral("enabled"), tr("Enabled"))
-          << numberField(QStringLiteral("width"), tr("Width"), 0, 99, 0, 1, QStringLiteral(" px"))
-          << boolField(QStringLiteral("useAccent"), tr("Use the accent color"));
-    }
     const QStringList states{QStringLiteral("active"), QStringLiteral("inactive"), QStringLiteral("urgent")};
     s << colorsOf(states) << gradientsOf(states);
     return s;
-}
-
-inline Schema shadowSchema()
-{
-    return {
-        boolField(QStringLiteral("enabled"), tr("Enabled")),
-        numberField(QStringLiteral("offsetX"), tr("Offset X"), -999, 999, 0, 1, QStringLiteral(" px")),
-        numberField(QStringLiteral("offsetY"), tr("Offset Y"), -999, 999, 0, 1, QStringLiteral(" px")),
-        numberField(QStringLiteral("softness"), tr("Softness"), 0, 999, 0, 1, QStringLiteral(" px")),
-        numberField(QStringLiteral("spread"), tr("Spread"), -999, 999, 0, 1, QStringLiteral(" px")),
-        boolField(QStringLiteral("drawBehindWindow"), tr("Draw behind the window")),
-        colorField(QStringLiteral("color"), tr("Color")),
-        colorField(QStringLiteral("inactiveColor"), tr("Inactive color")),
-    };
 }
 
 inline Schema propertySchema()
@@ -120,14 +102,8 @@ inline Schema propertySchema()
         numberField(QStringLiteral("maxWidth"), tr("Maximum width"), 0, 100000, 0, 1, QStringLiteral(" px")),
         numberField(QStringLiteral("maxHeight"), tr("Maximum height"), 0, 100000, 0, 1, QStringLiteral(" px")),
         numberField(QStringLiteral("opacity"), tr("Opacity (0 to 1)"), 0, 1, 2, 0.05),
-        objectField(QStringLiteral("focusRing"), tr("Focus ring"), lookSchema(true)),
-        objectField(QStringLiteral("border"), tr("Border"), lookSchema(true)),
-        objectField(QStringLiteral("shadow"), tr("Shadow"), shadowSchema()),
-        objectField(QStringLiteral("tabIndicator"), tr("Tab indicator"), lookSchema(false)),
+        objectField(QStringLiteral("tabIndicator"), tr("Tab indicator"), lookSchema()),
         colorField(QStringLiteral("fullscreenBackdropColor"), tr("Full-screen backdrop color")),
-        numberField(QStringLiteral("cornerRadius"), tr("Corner radius"), 0, 999, 1, 1, QStringLiteral(" px")),
-        boolField(QStringLiteral("drawBorderWithBackground"), tr("Draw the border with a background"),
-                  tr("false: the border and focus ring are outlines only; true: a solid rectangle under the window")),
         boolField(QStringLiteral("babaIsFloat"), tr("Bob up and down (baba is float)")),
         boolField(QStringLiteral("tiledState"), tr("Tell the window it is tiled"), tr("false lets the window keep its own rounded corners and shadow")),
     };

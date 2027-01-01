@@ -40,8 +40,6 @@ Item {
     property var ringConfig: ({})
     // which touchpad gestures are on: {scroll, desktopSwitch, overview}
     property var gestureConfig: ({})
-    property var borderRings: ({})
-    property int ringCounter: 0
     property var tabIndicators: []
     // JSON of every desktop's tabbed columns, for the compiled effect that paints their indicators
     property string tabGroups: "[]"
@@ -67,19 +65,17 @@ Item {
     function dragPopupHit(x, y) {
         return dragPopupLoader.item !== null ? dragPopupLoader.item.hit(x, y) : "";
     }
-    // JSON for the compiled effect: every appearance setting as the script resolves it (niri import included), the per-window
-    // overrides of niri's window rules, and the ids of the windows that ask for attention
+    // JSON for the compiled effect: the tab indicator, insert hint and overview settings as the script resolves them (niri
+    // import included), the per-window overrides of niri's window rules, and the ids of the windows that ask for attention
     property string decorationsConfig: ""
     property string windowDecorations: "{}"
     property string urgentWindows: "[]"
-    // true while the C++ effect kabochon_decorations is loaded: it paints the ring and borders (and rounds corners)
-    // with the window itself, so these QML windows are only the fallback
+    // true while the C++ effect kabochon_decorations is loaded: it paints the tab indicators, so the QML ones are only the
+    // fallback (the windows' corners, ring, border and shadow are Chiyuki Decoration Borders')
     property bool decorationsEffect: false
     // the loaded effects know that parked columns are also moved sideways; without effects nothing is painted from the
     // parking place. Effects from before 1.7 (they stay loaded until the next login after an update) don't
     property bool parkSideways: false
-    // with borders on, the focus ring goes around the border, like in niri
-    readonly property int ringInset: ringConfig.borderEnabled === true ? (ringConfig.borderWidth ?? 0) : 0
 
     Instantiator {
         model: qmlBase.ringConfig.tabIndicatorEnabled === true && !qmlBase.decorationsEffect ? qmlBase.tabIndicators.length : 0
@@ -90,35 +86,6 @@ Item {
             activeColor: qmlBase.schemeColor(qmlBase.ringConfig.tabIndicatorActiveColor)
             inactiveColor: qmlBase.schemeColor(qmlBase.ringConfig.tabIndicatorInactiveColor)
             cornerRadius: qmlBase.ringConfig.tabIndicatorCornerRadius ?? 0
-        }
-    }
-
-    Ring {
-        id: focusRing
-        tag: "focus"
-        wanted: qmlBase.ringConfig.focusRingEnabled === true && !qmlBase.decorationsEffect
-        target: Workspace.activeWindow
-        ringWidth: qmlBase.ringConfig.focusRingWidth ?? 0
-        inset: qmlBase.ringInset
-        ringColor: qmlBase.schemeColor(qmlBase.ringConfig.focusRingUseAccent === true ? "accent" : qmlBase.ringConfig.focusRingActiveColor)
-    }
-
-    Component {
-        id: borderRingComponent
-        Ring {
-            property bool isActive: target === Workspace.activeWindow
-            // a hidden tab sits right under the active one, its border would cover the active border
-            readonly property bool coveredByActive: {
-                const a = Workspace.activeWindow;
-                if (isActive || a === null || target === null) {
-                    return false;
-                }
-                const g = target.frameGeometry, ag = a.frameGeometry;
-                return g.x === ag.x && g.y === ag.y && g.width === ag.width && g.height === ag.height;
-            }
-            wanted: qmlBase.ringConfig.borderEnabled === true && !coveredByActive && !qmlBase.decorationsEffect
-            ringWidth: qmlBase.ringConfig.borderWidth ?? 0
-            ringColor: qmlBase.schemeColor(isActive ? (qmlBase.ringConfig.borderUseAccent === true ? "accent" : qmlBase.ringConfig.borderActiveColor) : qmlBase.ringConfig.borderInactiveColor)
         }
     }
 
@@ -833,48 +800,6 @@ Item {
         }
     }
 
-    // borders switched on or off in the settings
-    onRingConfigChanged: {
-        if (ringConfig.borderEnabled === true) {
-            for (const w of Workspace.windows) {
-                addBorderRing(w);
-            }
-        } else {
-            for (const id in borderRings) {
-                borderRings[id].destroy();
-            }
-            borderRings = {};
-        }
-    }
-
-    function addBorderRing(w) {
-        if (qmlBase.borderRings[w.internalId] !== undefined || w.caption.indexOf("kabochon-ring-") === 0 || !(w.normalWindow || w.dialog)) {
-            return;
-        }
-        qmlBase.ringCounter++;
-        qmlBase.borderRings[w.internalId] = borderRingComponent.createObject(qmlBase, {target: w, tag: "b" + qmlBase.ringCounter});
-    }
-
-    function removeBorderRing(w) {
-        const r = qmlBase.borderRings[w.internalId];
-        if (r !== undefined) {
-            delete qmlBase.borderRings[w.internalId];
-            r.destroy();
-        }
-    }
-
-    Connections {
-        target: Workspace
-        function onWindowAdded(w) {
-            if (qmlBase.ringConfig.borderEnabled === true) {
-                qmlBase.addBorderRing(w);
-            }
-        }
-        function onWindowRemoved(w) {
-            qmlBase.removeBorderRing(w);
-        }
-    }
-
     // Kabochon mode: while the script runs, Plasma's own animation effects are unloaded and the kabochon_* effects are loaded
     // (at runtime only; kwinrc keeps the user's Plasma settings). Stopping the script reverses it. `kabochon-mode`
     // (tools/kabochon-mode) does the same from outside and covers a script that was stopped without getting to do it.
@@ -1011,15 +936,14 @@ Item {
         category: "Plugins"
         location: QC.StandardPaths.writableLocation(QC.StandardPaths.GenericConfigLocation) + "/kwinrc"
     }
-    // Kabochon Border (kabochon_decorations) and Kabochon Overview (kabochon_overview) can run on their own in Plasma mode
-    // (standaloneBorder, standaloneOverview): leaving Kabochon mode keeps them
+    // Kabochon Overview (kabochon_overview) can run on its own in Plasma mode (standaloneOverview): leaving Kabochon mode keeps it
     QC.Settings {
         id: kwinrcKabochon
         category: "Script-kabochon"
         location: QC.StandardPaths.writableLocation(QC.StandardPaths.GenericConfigLocation) + "/kwinrc"
     }
     function standaloneEffect(name) {
-        const key = name === "kabochon_decorations" ? "standaloneBorder" : name === "kabochon_overview" ? "standaloneOverview" : "";
+        const key = name === "kabochon_overview" ? "standaloneOverview" : "";
         if (key === "") {
             return false;
         }

@@ -520,56 +520,6 @@ namespace NiriImport {
         }
     }
 
-    function ringSettings(node: Kdl.Node|undefined, prefix: string, out: Record<string, any>, warn: (msg: string) => void) {
-        if (node === undefined) {
-            return;
-        }
-        if (Kdl.child(node, "off")) {
-            out[prefix + "Enabled"] = false;
-        } else if (Kdl.child(node, "on")) {
-            out[prefix + "Enabled"] = true;
-        }
-        const width = Kdl.child(node, "width");
-        if (width !== undefined && number(width.args) !== undefined) {
-            out[prefix + "Width"] = number(width.args);
-        }
-        for (const state of ["Active", "Inactive", "Urgent"]) {
-            colorOrGradient(node, state.toLowerCase(), prefix + state, out, warn);
-        }
-    }
-
-    function shadowSettings(node: Kdl.Node|undefined, out: Record<string, any>, warn: (msg: string) => void) {
-        if (node === undefined) {
-            return;
-        }
-        if (Kdl.child(node, "on")) {
-            out["shadowEnabled"] = true;
-        }
-        if (Kdl.child(node, "off")) {
-            out["shadowEnabled"] = false;
-        }
-        const offset = Kdl.child(node, "offset");
-        if (offset !== undefined) {
-            for (const [axis, key] of [["x", "shadowOffsetX"], ["y", "shadowOffsetY"]]) {
-                if (offset.props[axis] !== undefined && !isNaN(parseFloat(offset.props[axis]))) {
-                    out[key] = Math.round(parseFloat(offset.props[axis]));
-                }
-            }
-        }
-        for (const [name, key] of [["softness", "shadowSoftness"], ["spread", "shadowSpread"]]) {
-            const value = Kdl.child(node, name);
-            if (value !== undefined && value.args.length > 0 && !isNaN(parseFloat(value.args[0]))) {
-                out[key] = Math.round(parseFloat(value.args[0]));
-            }
-        }
-        const behind = Kdl.child(node, "draw-behind-window");
-        if (behind !== undefined) {
-            out["shadowDrawBehindWindow"] = (behind.args[0] ?? "true") !== "false";
-        }
-        colorSetting(Kdl.child(node, "color"), "shadowColor", out, warn);
-        colorSetting(Kdl.child(node, "inactive-color"), "shadowInactiveColor", out, warn);
-    }
-
     const MATCHERS: Record<string, string> = {
         "app-id": "appId", "title": "title", "is-floating": "isFloating", "is-active": "isActive", "is-focused": "isFocused",
         "is-active-in-column": "isActiveInColumn", "is-urgent": "isUrgent", "is-window-cast-target": "isWindowCastTarget",
@@ -628,64 +578,9 @@ namespace NiriImport {
         }
     }
 
-    function ringRule(node: Kdl.Node, warn: (msg: string) => void): Record<string, any>|undefined {
-        const out: Record<string, any> = {};
-        if (Kdl.child(node, "off")) {
-            out["enabled"] = false;
-        } else if (Kdl.child(node, "on")) {
-            out["enabled"] = true;
-        }
-        const width = Kdl.child(node, "width");
-        if (width !== undefined && number(width.args) !== undefined) {
-            out["width"] = number(width.args);
-        }
-        stateColors(node, out, warn, node.name);
-        return Object.keys(out).length > 0 ? out : undefined;
-    }
-
     function finiteNumber(raw: string|undefined): number|undefined {
         const value = parseFloat(raw ?? "");
         return isFinite(value) ? Math.max(-MAX_PIXELS, Math.min(MAX_PIXELS, value)) : undefined;
-    }
-
-    function shadowRule(node: Kdl.Node, warn: (msg: string) => void): Record<string, any>|undefined {
-        const out: Record<string, any> = {};
-        if (Kdl.child(node, "off")) {
-            out["enabled"] = false;
-        } else if (Kdl.child(node, "on")) {
-            out["enabled"] = true;
-        }
-        for (const name of ["softness", "spread"]) {
-            const child = Kdl.child(node, name);
-            const value = finiteNumber(child?.args[0]);
-            if (value !== undefined) {
-                out[name] = value;
-            }
-        }
-        const offset = Kdl.child(node, "offset");
-        if (offset !== undefined) {
-            const x = finiteNumber(offset.props["x"]);
-            const y = finiteNumber(offset.props["y"]);
-            if (x !== undefined) {
-                out["offsetX"] = x;
-            }
-            if (y !== undefined) {
-                out["offsetY"] = y;
-            }
-        }
-        const behind = flag(Kdl.child(node, "draw-behind-window"));
-        if (behind !== undefined) {
-            out["drawBehindWindow"] = behind;
-        }
-        const color = colorOf(Kdl.child(node, "color"), warn, "shadow");
-        if (color !== undefined) {
-            out["color"] = color;
-        }
-        const inactive = colorOf(Kdl.child(node, "inactive-color"), warn, "shadow inactive");
-        if (inactive !== undefined) {
-            out["inactiveColor"] = inactive;
-        }
-        return Object.keys(out).length > 0 ? out : undefined;
     }
 
     function tabIndicatorRule(node: Kdl.Node, warn: (msg: string) => void): Record<string, any>|undefined {
@@ -697,7 +592,7 @@ namespace NiriImport {
     const POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right", "top", "bottom", "left", "right"];
 
     // the properties of one window-rule as the keys of a Kabochon rule
-    function ruleProperties(rule: Kdl.Node, warn: (msg: string) => void, radiusIsGlobal: boolean): Record<string, any> {
+    function ruleProperties(rule: Kdl.Node, warn: (msg: string) => void): Record<string, any> {
         const out: Record<string, any> = {};
         const floating = flag(Kdl.child(rule, "open-floating"));
         if (floating !== undefined) {
@@ -709,7 +604,7 @@ namespace NiriImport {
                 out[kabochon] = size(node) ?? "";
             }
         }
-        for (const [niri, kabochon] of [["open-fullscreen", "fullscreen"], ["open-maximized", "maximized"], ["open-maximized-to-edges", "maximizedToEdges"], ["open-focused", "focused"], ["draw-border-with-background", "drawBorderWithBackground"], ["baba-is-float", "babaIsFloat"], ["tiled-state", "tiledState"]]) {
+        for (const [niri, kabochon] of [["open-fullscreen", "fullscreen"], ["open-maximized", "maximized"], ["open-maximized-to-edges", "maximizedToEdges"], ["open-focused", "focused"], ["baba-is-float", "babaIsFloat"], ["tiled-state", "tiledState"]]) {
             const value = flag(Kdl.child(rule, niri));
             if (value !== undefined) {
                 out[kabochon] = value;
@@ -744,8 +639,7 @@ namespace NiriImport {
             out["opacity"] = Math.max(0, Math.min(1, finiteNumber(opacity.args[0]) as number));
         }
         for (const [niri, kabochon, convert] of [
-            ["focus-ring", "focusRing", ringRule], ["border", "border", ringRule],
-            ["shadow", "shadow", shadowRule], ["tab-indicator", "tabIndicator", tabIndicatorRule],
+            ["tab-indicator", "tabIndicator", tabIndicatorRule],
         ] as [string, string, (node: Kdl.Node, warn: (msg: string) => void) => Record<string, any>|undefined][]) {
             const node = Kdl.child(rule, niri);
             const converted = node === undefined ? undefined : convert(node, warn);
@@ -753,32 +647,16 @@ namespace NiriImport {
                 out[kabochon] = converted;
             }
         }
-        const radius = Kdl.child(rule, "geometry-corner-radius");
-        if (radius !== undefined && !radiusIsGlobal) {
-            const values = radius.args.map(arg => finiteNumber(arg)).filter((value): value is number => value !== undefined);
-            if (values.length === 1 || values.length === 4) {
-                if (values.length === 4 && values.some(value => value !== values[0])) {
-                    warn("window-rule/geometry-corner-radius: different corners are not supported, the largest radius is used for all");
-                }
-                out["cornerRadius"] = Math.max(0, Math.round(Math.max(...values)));
-            }
-        }
         return out;
     }
 
     function windowRules(nodes: Kdl.Node[], warn: (msg: string) => void) {
         const rules: Record<string, any>[] = [];
-        let radius: number|undefined;
         const warned = new Set<string>();
         for (const rule of Kdl.find(nodes, "window-rule")) {
             const matches = Kdl.find(rule.children, "match");
             const excludeNodes = Kdl.find(rule.children, "exclude");
-            const radiusNode = Kdl.child(rule, "geometry-corner-radius");
-            const radiusIsGlobal = matches.length === 0 && excludeNodes.length === 0;
-            if (radiusIsGlobal && radiusNode !== undefined && number(radiusNode.args) !== undefined && radiusNode.args.length === 1) {
-                radius = Math.max(0, number(radiusNode.args) as number);
-            }
-            const properties = ruleProperties(rule, warn, radiusIsGlobal && radiusNode !== undefined && radiusNode.args.length === 1);
+            const properties = ruleProperties(rule, warn);
             if (Object.keys(properties).length === 0) {
                 continue;
             }
@@ -802,7 +680,7 @@ namespace NiriImport {
                 rules.push(entry);
             }
         }
-        return { rules, radius };
+        return { rules };
     }
 
     function sortedKeys(object: Record<string, any>) {
@@ -882,8 +760,6 @@ namespace NiriImport {
         if (display !== undefined) {
             out["tabbedColumnsByDefault"] = (display.args[0] ?? "") === "tabbed";
         }
-        ringSettings(L("focus-ring"), "focusRing", out, warn);
-        ringSettings(L("border"), "border", out, warn);
 
         const tab = L("tab-indicator");
         if (tab !== undefined) {
@@ -923,7 +799,6 @@ namespace NiriImport {
             }
         }
 
-        shadowSettings(L("shadow"), out, warn);
         const hint = L("insert-hint");
         if (hint !== undefined && base !== undefined) {
             warn(`${where}/layout/insert-hint: the insert hint is global in Kabochon`);
@@ -1196,16 +1071,15 @@ namespace NiriImport {
         "binds", "prefer-no-csd", "layout", "input", "gestures", "window-rule", "workspace",
         "layout/gaps", "layout/struts", "layout/center-focused-column", "layout/always-center-single-column",
         "layout/preset-column-widths", "layout/preset-window-heights", "layout/default-column-width",
-        "layout/default-column-display", "layout/focus-ring", "layout/border", "layout/tab-indicator", "layout/shadow",
+        "layout/default-column-display", "layout/tab-indicator",
         "layout/insert-hint", "layout/fullscreen-backdrop-color", "layout/background-color", "layout/empty-workspace-above-first",
         "input/warp-mouse-to-focus", "input/focus-follows-mouse", "input/mod-key", "input/workspace-auto-back-and-forth", "gestures/hot-corners",
         "window-rule/match", "window-rule/exclude", "window-rule/open-floating", "window-rule/open-fullscreen",
-        "window-rule/default-column-width", "window-rule/default-window-height", "window-rule/geometry-corner-radius",
+        "window-rule/default-column-width", "window-rule/default-window-height",
         "window-rule/open-maximized", "window-rule/open-maximized-to-edges", "window-rule/open-focused", "window-rule/open-on-workspace",
         "window-rule/default-column-display", "window-rule/default-floating-position", "window-rule/min-width", "window-rule/min-height",
-        "window-rule/max-width", "window-rule/max-height", "window-rule/opacity", "window-rule/focus-ring", "window-rule/border",
-        "window-rule/shadow", "window-rule/tab-indicator",
-        "window-rule/draw-border-with-background", "window-rule/baba-is-float", "window-rule/tiled-state",
+        "window-rule/max-width", "window-rule/max-height", "window-rule/opacity", "window-rule/tab-indicator",
+        "window-rule/baba-is-float", "window-rule/tiled-state",
         "window-rule/clip-to-geometry",
         "animations/off", "animations/on", "animations/slowdown", "animations/window-open", "animations/window-close",
         "animations/window-movement", "animations/window-resize", "animations/horizontal-view-movement",
@@ -1213,7 +1087,16 @@ namespace NiriImport {
         "hotkey-overlay/skip-at-startup", "hotkey-overlay/hide-not-bound",
     ]);
     const LOOKED_INTO = ["layout", "input", "gestures", "window-rule", "overview", "animations", "hotkey-overlay", "debug"];
+    const EYELINER = "the windows' look (corners, focus ring, border, shadow) is Chiyuki Decoration Borders': github.com/Kasull-454/chiyuki-decoration-borders";
     const SKIPPED_OPTIONS: Record<string, string> = {
+        "layout/focus-ring": EYELINER,
+        "layout/border": EYELINER,
+        "layout/shadow": EYELINER,
+        "window-rule/focus-ring": EYELINER,
+        "window-rule/border": EYELINER,
+        "window-rule/shadow": EYELINER,
+        "window-rule/geometry-corner-radius": EYELINER,
+        "window-rule/draw-border-with-background": EYELINER,
         "include": "KWin scripts cannot read files (tools/niri2kabochon.py follows includes)",
         "output": "only its layout, background-color, backdrop-color and hot-corners are mapped; the display setup is Plasma's (Display settings)",
         "spawn-at-startup": "programs start with Plasma's autostart",
@@ -1332,10 +1215,7 @@ namespace NiriImport {
                 }
             }
         }
-        const { rules, radius } = windowRules(nodes, warn);
-        if (radius !== undefined) {
-            settings["cornerRadius"] = radius;
-        }
+        const { rules } = windowRules(nodes, warn);
         if (rules.length > 0) {
             settings["windowRules"] = mergeRules(rules, existingWindowRules);
         }

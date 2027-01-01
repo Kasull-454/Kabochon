@@ -61,21 +61,22 @@
     tests.register("Layout override: looks and backgrounds reach the decorations effect", 3, () => {
         const config = getDefaultConfig();
         config.centerGridWhenFits = false;
-        config.desktopLayouts = JSON.stringify({ "Desktop 2": { focusRingWidth: 9, fullscreenBackdropColor: "#112233", backgroundColor: "#445566" } });
-        config.outputOverrides = JSON.stringify({ "DP-2": { layout: { borderWidth: 7, backgroundColor: "#778899" } } });
+        config.desktopLayouts = JSON.stringify({ "Desktop 2": { tabIndicatorActiveColor: "#010203", fullscreenBackdropColor: "#112233", backgroundColor: "#445566" } });
+        config.outputOverrides = JSON.stringify({ "DP-2": { layout: { tabIndicatorInactiveColor: "#070707", borderWidth: 7, backgroundColor: "#778899" } } });
         const { workspaceMock } = init(config);
         workspaceMock.setOutputs(["DP-1", screen], ["DP-2", right()]);
         const [a] = workspaceMock.createClientsWithWidths(200);
         const [b] = workspaceMock.createClientsWithFrames(new MockQmlRect(900, 100, 200, 300));
         const looks = JSON.parse(lastWindowDecorationsJson);
         Assert.equal(looks[String(a.internalId)], undefined, { message: "no override, no look" });
-        Assert.equal(looks[String(b.internalId)].border.width, 7, { message: "the look of the output" });
+        Assert.equal(looks[String(b.internalId)].tabIndicator.inactiveColor, "#070707", { message: "the look of the output" });
+        Assert.equal(looks[String(b.internalId)].border, undefined, { message: "the border is Chiyuki Decoration Borders', an override of it is ignored" });
         const backgrounds = () => JSON.parse(lastDecorationsConfigJson).outputBackgrounds;
         Assert.equal(JSON.stringify(backgrounds()), JSON.stringify({ "DP-2": "#778899" }));
         workspaceMock.currentDesktop = workspaceMock.desktops[1];
         const [c] = workspaceMock.createClientsWithWidths(200);
         const look = JSON.parse(lastWindowDecorationsJson)[String(c.internalId)];
-        Assert.equal(look.focusRing.width, 9);
+        Assert.equal(look.tabIndicator.activeColor, "#010203");
         Assert.equal(look.fullscreenBackdropColor, "#112233");
         Assert.equal(backgrounds()["DP-1"], "#445566", { message: "the background of the desktop that is shown on the output" });
     });

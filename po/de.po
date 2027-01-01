@@ -38,19 +38,15 @@ msgstr " ms"
 msgid "Window class or regular expression"
 msgstr "Fensterklasse oder regulärer Ausdruck"
 
-#: WindowRulesEditor.h:82 effect-cpp/config/WindowRulesEditor.h:70
-msgid "Enabled"
-msgstr "Aktiviert"
-
-#: WindowRulesEditor.h:239 effect-cpp/config/WindowRulesEditor.h:168
+#: WindowRulesEditor.h:215 effect-cpp/config/WindowRulesEditor.h:144
 msgid "Add match"
 msgstr "Bedingung hinzufügen"
 
-#: WindowRulesEditor.h:309 effect-cpp/config/OverridesEditor.h:70
+#: WindowRulesEditor.h:285 effect-cpp/config/OverridesEditor.h:70
 msgid "nothing set"
 msgstr "nichts festgelegt"
 
-#: WindowRulesEditor.h:332 effect-cpp/config/SimpleRuleEditors.h:164
+#: WindowRulesEditor.h:308 effect-cpp/config/SimpleRuleEditors.h:164
 msgid "Add rule"
 msgstr "Regel hinzufügen"
 
@@ -760,171 +756,155 @@ msgstr "Beim Start geöffnet"
 msgid "A gradient as in the Appearance tab"
 msgstr "Ein Verlauf wie im Reiter „Erscheinungsbild“"
 
-#: effect-cpp/config/WindowRulesEditor.h:72
-msgid "Use the accent color"
-msgstr "Akzentfarbe verwenden"
-
-#: effect-cpp/config/WindowRulesEditor.h:87
-msgid "Draw behind the window"
-msgstr "Hinter dem Fenster zeichnen"
-
-#: effect-cpp/config/WindowRulesEditor.h:99
+#: effect-cpp/config/WindowRulesEditor.h:81
 msgid "Distance from the corner or edge; a share of the screen below 1 as niri"
 msgstr "Abstand von der Ecke oder vom Rand; ein Anteil des Bildschirms unter 1, wie bei niri"
 
-#: effect-cpp/config/WindowRulesEditor.h:99
+#: effect-cpp/config/WindowRulesEditor.h:81
 msgid "X"
 msgstr "X"
 
-#: effect-cpp/config/WindowRulesEditor.h:100
+#: effect-cpp/config/WindowRulesEditor.h:82
 msgid "Y"
 msgstr "Y"
 
-#: effect-cpp/config/WindowRulesEditor.h:101
+#: effect-cpp/config/WindowRulesEditor.h:83
 msgid "Relative to"
 msgstr "Relativ zu"
 
-#: effect-cpp/config/WindowRulesEditor.h:105
+#: effect-cpp/config/WindowRulesEditor.h:87
 msgid "Tile it (no = open floating)"
 msgstr "Kacheln (nein = schwebend öffnen)"
 
-#: effect-cpp/config/WindowRulesEditor.h:105
+#: effect-cpp/config/WindowRulesEditor.h:87
 msgid "false: the window opens floating"
 msgstr "false: Das Fenster öffnet sich schwebend"
 
-#: effect-cpp/config/WindowRulesEditor.h:108
+#: effect-cpp/config/WindowRulesEditor.h:90
 msgid "A share (50%), pixels (800px), a fraction (1/3) or fixed"
 msgstr "Ein Anteil (50%), Pixel (800px), ein Bruch (1/3) oder fest"
 
-#: effect-cpp/config/WindowRulesEditor.h:109
+#: effect-cpp/config/WindowRulesEditor.h:91
 msgid "Like the width"
 msgstr "Wie die Breite"
 
-#: effect-cpp/config/WindowRulesEditor.h:110
+#: effect-cpp/config/WindowRulesEditor.h:92
 msgid "Open full-screen"
 msgstr "Im Vollbild öffnen"
 
-#: effect-cpp/config/WindowRulesEditor.h:111
+#: effect-cpp/config/WindowRulesEditor.h:93
 msgid "Open maximized (column)"
 msgstr "Maximiert öffnen (Spalte)"
 
-#: effect-cpp/config/WindowRulesEditor.h:112
+#: effect-cpp/config/WindowRulesEditor.h:94
 msgid "Open maximized to the edges"
 msgstr "Bis zu den Rändern maximiert öffnen"
 
-#: effect-cpp/config/WindowRulesEditor.h:113
+#: effect-cpp/config/WindowRulesEditor.h:95
 msgid "Take the focus when opened"
 msgstr "Beim Öffnen den Fokus nehmen"
 
-#: effect-cpp/config/WindowRulesEditor.h:114
+#: effect-cpp/config/WindowRulesEditor.h:96
 msgid "A virtual desktop name"
 msgstr "Der Name einer virtuellen Arbeitsfläche"
 
-#: effect-cpp/config/WindowRulesEditor.h:114
+#: effect-cpp/config/WindowRulesEditor.h:96
 msgid "Open on desktop (name)"
 msgstr "Auf Arbeitsfläche öffnen (Name)"
 
-#: effect-cpp/config/WindowRulesEditor.h:115
+#: effect-cpp/config/WindowRulesEditor.h:97
 msgid "Column display"
 msgstr "Spaltendarstellung"
 
-#: effect-cpp/config/WindowRulesEditor.h:116
+#: effect-cpp/config/WindowRulesEditor.h:98
 msgid "Floating position"
 msgstr "Position schwebender Fenster"
 
-#: effect-cpp/config/WindowRulesEditor.h:116
+#: effect-cpp/config/WindowRulesEditor.h:98
 msgid "niri's default-floating-position"
 msgstr "default-floating-position von niri"
 
-#: effect-cpp/config/WindowRulesEditor.h:118
+#: effect-cpp/config/WindowRulesEditor.h:100
 msgid "Minimum width"
 msgstr "Minimale Breite"
 
-#: effect-cpp/config/WindowRulesEditor.h:119
+#: effect-cpp/config/WindowRulesEditor.h:101
 msgid "Minimum height"
 msgstr "Minimale Höhe"
 
-#: effect-cpp/config/WindowRulesEditor.h:120
+#: effect-cpp/config/WindowRulesEditor.h:102
 msgid "Maximum width"
 msgstr "Maximale Breite"
 
-#: effect-cpp/config/WindowRulesEditor.h:121
+#: effect-cpp/config/WindowRulesEditor.h:103
 msgid "Maximum height"
 msgstr "Maximale Höhe"
 
-#: effect-cpp/config/WindowRulesEditor.h:122
+#: effect-cpp/config/WindowRulesEditor.h:104
 msgid "Opacity (0 to 1)"
 msgstr "Deckkraft (0 bis 1)"
 
-#: effect-cpp/config/WindowRulesEditor.h:127
+#: effect-cpp/config/WindowRulesEditor.h:106
 msgid "Full-screen backdrop color"
 msgstr "Hintergrundfarbe bei Vollbild"
 
-#: effect-cpp/config/WindowRulesEditor.h:129
-msgid "Draw the border with a background"
-msgstr "Rahmen mit Hintergrund zeichnen"
-
-#: effect-cpp/config/WindowRulesEditor.h:130
-msgid "false: the border and focus ring are outlines only; true: a solid rectangle under the window"
-msgstr "false: Rahmen und Fokusring sind nur Umrisse; true: ein ausgefülltes Rechteck unter dem Fenster"
-
-#: effect-cpp/config/WindowRulesEditor.h:131
+#: effect-cpp/config/WindowRulesEditor.h:107
 msgid "Bob up and down (baba is float)"
 msgstr "Auf und ab wippen (baba is float)"
 
-#: effect-cpp/config/WindowRulesEditor.h:132
+#: effect-cpp/config/WindowRulesEditor.h:108
 msgid "Tell the window it is tiled"
 msgstr "Dem Fenster mitteilen, dass es gekachelt ist"
 
-#: effect-cpp/config/WindowRulesEditor.h:132
+#: effect-cpp/config/WindowRulesEditor.h:108
 msgid "false lets the window keep its own rounded corners and shadow"
 msgstr "false: Das Fenster behält seine eigenen runden Ecken und seinen Schatten"
 
-#: effect-cpp/config/WindowRulesEditor.h:167
+#: effect-cpp/config/WindowRulesEditor.h:143
 msgid "Matches (all of them must hold; none = every window)"
 msgstr "Bedingungen (alle müssen zutreffen; keine = jedes Fenster)"
 
-#: effect-cpp/config/WindowRulesEditor.h:172
+#: effect-cpp/config/WindowRulesEditor.h:148
 msgid "Except (a window that fits any of these is skipped)"
 msgstr "Ausnahmen (ein Fenster, das zu einer davon passt, wird übersprungen)"
 
-#: effect-cpp/config/WindowRulesEditor.h:177
+#: effect-cpp/config/WindowRulesEditor.h:153
 msgid "Add exception"
 msgstr "Ausnahme hinzufügen"
 
-#: effect-cpp/config/WindowRulesEditor.h:192
+#: effect-cpp/config/WindowRulesEditor.h:168
 msgid "Properties"
 msgstr "Eigenschaften"
 
-#: effect-cpp/config/WindowRulesEditor.h:193
+#: effect-cpp/config/WindowRulesEditor.h:169
 msgid "Add property"
 msgstr "Eigenschaft hinzufügen"
 
-#: effect-cpp/config/WindowRulesEditor.h:230
+#: effect-cpp/config/WindowRulesEditor.h:206
 msgid "An exception"
 msgstr "Eine Ausnahme"
 
-#: effect-cpp/config/WindowRulesEditor.h:233
+#: effect-cpp/config/WindowRulesEditor.h:209
 msgid "Remove this exception"
 msgstr "Diese Ausnahme entfernen"
 
-#: effect-cpp/config/WindowRulesEditor.h:287
+#: effect-cpp/config/WindowRulesEditor.h:263
 msgid "except %1"
 msgstr "außer %1"
 
-#: effect-cpp/config/WindowRulesEditor.h:299
+#: effect-cpp/config/WindowRulesEditor.h:275
 msgid "float"
 msgstr "schweben"
 
-#: effect-cpp/config/WindowRulesEditor.h:299
+#: effect-cpp/config/WindowRulesEditor.h:275
 msgid "tile"
 msgstr "kacheln"
 
-#: effect-cpp/config/WindowRulesEditor.h:308
+#: effect-cpp/config/WindowRulesEditor.h:284
 msgid "every window"
 msgstr "jedes Fenster"
 
-#: effect-cpp/config/WindowRulesEditor.h:330
+#: effect-cpp/config/WindowRulesEditor.h:306
 msgid "Each card is a rule like niri's window-rule: what it matches and what it sets. The last rule that sets a property wins."
 msgstr "Jede Karte ist eine Regel wie window-rule von niri: was sie erfasst und was sie festlegt. Die letzte Regel, die eine Eigenschaft festlegt, gewinnt."
 
@@ -1004,10 +984,6 @@ msgid "A shadow under every desktop in the overview (niri's workspace-shadow)"
 msgstr "Ein Schatten unter jeder Arbeitsfläche in der Übersicht (workspace-shadow von niri)"
 
 #: package/contents/ui/config.ui
-msgid "A soft shadow under every window, like niri's"
-msgstr "Ein weicher Schatten unter jedem Fenster, wie bei niri"
-
-#: package/contents/ui/config.ui
 msgid "A strip next to a tabbed column showing its windows"
 msgstr "Ein Streifen neben einer Spalte mit Reitern, der ihre Fenster zeigt"
 
@@ -1048,10 +1024,6 @@ msgid "Also at edges between screens"
 msgstr "Auch an Rändern zwischen Bildschirmen"
 
 #: package/contents/ui/config.ui
-msgid "Also draw the shadow under the window itself, for see-through windows"
-msgstr "Den Schatten auch unter dem Fenster selbst zeichnen, für durchsichtige Fenster"
-
-#: package/contents/ui/config.ui
 msgid "Alt"
 msgstr "Alt"
 
@@ -1082,10 +1054,6 @@ msgstr "Immer eine leere Arbeitsfläche behalten"
 #: package/contents/ui/config.ui
 msgid "Always tile"
 msgstr "Immer kacheln"
-
-#: package/contents/ui/config.ui
-msgid "Always-visible border, drawn inside the window frame"
-msgstr "Immer sichtbarer Rahmen, innerhalb des Fensterrahmens gezeichnet"
 
 #: package/contents/ui/config.ui
 msgid "Animations"
@@ -1126,22 +1094,6 @@ msgstr "Unschärferadius des Schattens"
 #: package/contents/ui/config.ui
 msgid "Blurred wallpaper behind the desktops (instead of the plain backdrop color)"
 msgstr "Unscharfes Hintergrundbild hinter den Arbeitsflächen (statt der einfachen Hintergrundfarbe)"
-
-#: package/contents/ui/config.ui
-msgid "Border"
-msgstr "Rahmen"
-
-#: package/contents/ui/config.ui
-msgid "Border color of a window that asks for attention"
-msgstr "Rahmenfarbe eines Fensters, das Aufmerksamkeit verlangt"
-
-#: package/contents/ui/config.ui
-msgid "Border color of other windows"
-msgstr "Rahmenfarbe der anderen Fenster"
-
-#: package/contents/ui/config.ui
-msgid "Border color of the focused window"
-msgstr "Rahmenfarbe des Fensters mit Fokus"
 
 #: package/contents/ui/config.ui
 msgid "Bottom"
@@ -1412,20 +1364,8 @@ msgid "Dragging windows"
 msgstr "Fenster ziehen"
 
 #: package/contents/ui/config.ui
-msgid "Draw a ring around the focused window"
-msgstr "Einen Ring um das Fenster mit Fokus zeichnen"
-
-#: package/contents/ui/config.ui
-msgid "Draw behind the window too"
-msgstr "Auch hinter dem Fenster zeichnen"
-
-#: package/contents/ui/config.ui
 msgid "Draw desktop shadows in the overview"
 msgstr "Schatten der Arbeitsflächen in der Übersicht zeichnen"
-
-#: package/contents/ui/config.ui
-msgid "Draw window shadows"
-msgstr "Fensterschatten zeichnen"
 
 #: package/contents/ui/config.ui
 msgid "Dynamic desktops"
@@ -1458,10 +1398,6 @@ msgstr "Sichtbare Spalten angleichen"
 #: package/contents/ui/config.ui
 msgid "Every color can be #RRGGBB[AA], a CSS color, or a role of the Plasma color scheme that follows it: accent, highlight, text, window, link, focus, positive... An opacity can follow: text 20%"
 msgstr "Jede Farbe kann #RRGGBB[AA], eine CSS-Farbe oder eine Rolle des Plasma-Farbschemas sein, die ihm folgt: accent, highlight, text, window, link, focus, positive... Eine Deckkraft kann folgen: text 20%"
-
-#: package/contents/ui/config.ui
-msgid "Every tiled window's shadow is drawn below all tiled windows, so it falls only on the gaps and the wallpaper, not on the neighbouring windows (niri lets the focused window's shadow fall on them). Floating windows still cast onto tiled ones"
-msgstr "Der Schatten jedes gekachelten Fensters wird unter allen gekachelten Fenstern gezeichnet und fällt daher nur auf die Lücken und das Hintergrundbild, nicht auf die Nachbarfenster (bei niri fällt der Schatten des Fensters mit Fokus auf sie). Schwebende Fenster werfen weiterhin Schatten auf gekachelte"
 
 #: package/contents/ui/config.ui
 msgid "Expand to available space"
@@ -1542,10 +1478,6 @@ msgstr "Fokus auf vorherigen"
 #: package/contents/ui/config.ui
 msgid "Focus right"
 msgstr "Fokus nach rechts"
-
-#: package/contents/ui/config.ui
-msgid "Focus ring"
-msgstr "Fokusring"
 
 #: package/contents/ui/config.ui
 msgid "Focus the last active neighbour when a column closes"
@@ -1722,10 +1654,6 @@ msgid "How far the shadow grows past the desktop"
 msgstr "Wie weit der Schatten über die Arbeitsfläche hinauswächst"
 
 #: package/contents/ui/config.ui
-msgid "How far the shadow grows past the window"
-msgstr "Wie weit der Schatten über das Fenster hinauswächst"
-
-#: package/contents/ui/config.ui
 msgid "How long the pointer must rest at the edge before the first step"
 msgstr "Wie lange der Zeiger am Rand ruhen muss, bevor der erste Schritt erfolgt"
 
@@ -1820,10 +1748,6 @@ msgstr "JSON-Regeln"
 #: package/contents/ui/config.ui
 msgid "Kabochon"
 msgstr "Kabochon"
-
-#: package/contents/ui/config.ui
-msgid "Kabochon Border also in Plasma mode"
-msgstr "Kabochon Border auch im Plasma-Modus"
 
 #: package/contents/ui/config.ui
 msgid "Kabochon Overview also in Plasma mode"
@@ -2278,10 +2202,6 @@ msgid "Not in niri. A tiled window that a drag leaves floating (dropped with the
 msgstr "Nicht in niri. Ein gekacheltes Fenster, das ein Ziehen schwebend zurücklässt (mit gedrückter anderer Maustaste abgelegt, auf einer schwebenden Größe des Zieh-Popups oder mit ausgeschaltetem Kacheln beim Ablegen), kommt in die Mitte seines Bildschirms und behält seine Größe. Ein schwebendes Fenster, das nur verschoben wird, bleibt, wo es abgelegt wird"
 
 #: package/contents/ui/config.ui
-msgid "Not in niri. Kabochon Border (the rounded corners, focus ring, border and shadow below) also works without Kabochon: in Plasma mode it decorates every window on its own, as it does in Kabochon mode. Applied at once in Plasma mode"
-msgstr "Nicht in niri. Kabochon Border (die abgerundeten Ecken, der Fokusring, der Rahmen und der Schatten unten) funktioniert auch ohne Kabochon: Im Plasma-Modus dekoriert es jedes Fenster allein, so wie im Kabochon-Modus. Wird im Plasma-Modus sofort angewendet"
-
-#: package/contents/ui/config.ui
 msgid "Not in niri. Kabochon Overview also works without Kabochon: in Plasma mode it shows every desktop with its windows in a line, so each one shows whole, and opens with its own shortcut (Meta+O, Kabochon Overview in KWin's shortcuts). Applied at once in Plasma mode"
 msgstr "Nicht in niri. Kabochon Overview funktioniert auch ohne Kabochon: Im Plasma-Modus zeigt sie jede Arbeitsfläche mit ihren Fenstern in einer Reihe, sodass jedes ganz zu sehen ist, und öffnet sich mit einem eigenen Kürzel (Meta+O, Kabochon Overview in den Kürzeln von KWin). Wird im Plasma-Modus sofort angewendet"
 
@@ -2491,28 +2411,12 @@ msgid "Right"
 msgstr "Rechts"
 
 #: package/contents/ui/config.ui
-msgid "Ring color of a window that asks for attention"
-msgstr "Ringfarbe eines Fensters, das Aufmerksamkeit verlangt"
-
-#: package/contents/ui/config.ui
-msgid "Ring color on the active screen"
-msgstr "Ringfarbe auf dem aktiven Bildschirm"
-
-#: package/contents/ui/config.ui
-msgid "Ring color when the screen is not active"
-msgstr "Ringfarbe, wenn der Bildschirm nicht aktiv ist"
-
-#: package/contents/ui/config.ui
 msgid "Rounding of each tab. At 0 the tab bar is rounded like the windows"
 msgstr "Rundung jedes Reiters. Bei 0 wird die Reiterleiste wie die Fenster gerundet"
 
 #: package/contents/ui/config.ui
 msgid "Rounds the corners of each desktop in the overview: its wallpaper and its shadow, and a full-screen window on it. In pixels of the normal view, so it shrinks with the zoom like the windows' corners; 0 keeps them square"
 msgstr "Rundet in der Übersicht die Ecken jeder Arbeitsfläche ab: ihr Hintergrundbild und ihren Schatten sowie ein Vollbildfenster darauf. In Pixeln der normalen Ansicht, er wird also wie die Ecken der Fenster mit dem Zoom kleiner; 0 lässt sie eckig"
-
-#: package/contents/ui/config.ui
-msgid "Rounds window corners, needs the Kabochon decorations effect (0 = square, like niri's default)"
-msgstr "Rundet Fensterecken, benötigt den Effekt Kabochon decorations (0 = eckig, wie bei niri standardmäßig)"
 
 #: package/contents/ui/config.ui
 msgid "Rules"
@@ -2599,18 +2503,6 @@ msgid "Settle time"
 msgstr "Beruhigungszeit"
 
 #: package/contents/ui/config.ui
-msgid "Shadow"
-msgstr "Schatten"
-
-#: package/contents/ui/config.ui
-msgid "Shadow of unfocused windows. Empty uses the color above"
-msgstr "Schatten von Fenstern ohne Fokus. Leer verwendet die Farbe oben"
-
-#: package/contents/ui/config.ui
-msgid "Shadows stay under tiled windows"
-msgstr "Schatten bleiben unter gekachelten Fenstern"
-
-#: package/contents/ui/config.ui
 msgid "Share of the screen a column grows or shrinks by with the width keys (niri: set-column-width \"+10%\")"
 msgstr "Anteil des Bildschirms, um den eine Spalte mit den Breitentasten wächst oder schrumpft (niri: set-column-width \"+10%\")"
 
@@ -2631,16 +2523,8 @@ msgid "Shortcuts"
 msgstr "Tastenkürzel"
 
 #: package/contents/ui/config.ui
-msgid "Show a border around every window"
-msgstr "Einen Rahmen um jedes Fenster zeigen"
-
-#: package/contents/ui/config.ui
 msgid "Show a desktop minimap at the right edge"
 msgstr "Eine Minikarte der Arbeitsflächen am rechten Rand zeigen"
-
-#: package/contents/ui/config.ui
-msgid "Show a focus ring around the focused window"
-msgstr "Einen Fokusring um das Fenster mit Fokus zeigen"
 
 #: package/contents/ui/config.ui
 msgid "Show app icons on windows"
@@ -2843,10 +2727,6 @@ msgid "Tell tiled windows they are tiled (square corners, no app shadows)"
 msgstr "Gekachelten Fenstern mitteilen, dass sie gekachelt sind (eckige Ecken, keine App-Schatten)"
 
 #: package/contents/ui/config.ui
-msgid "The active color follows the accent color chosen in System Settings. A gradient below still wins"
-msgstr "Die aktive Farbe folgt der Akzentfarbe aus den Systemeinstellungen. Ein Verlauf unten hat trotzdem Vorrang"
-
-#: package/contents/ui/config.ui
 msgid "The app's icon at the bottom of every window in the overview"
 msgstr "Das Symbol der App unten auf jedem Fenster in der Übersicht"
 
@@ -2871,6 +2751,10 @@ msgid "The window's title at the bottom of every window in the overview: never, 
 msgstr "Der Fenstertitel unten auf jedem Fenster in der Übersicht: nie, nur auf dem Fenster unter dem Zeiger oder auf jedem Fenster"
 
 #: package/contents/ui/config.ui
+msgid "The windows' rounded corners, focus ring, border and shadow are drawn by Chiyuki Decoration Borders, a package of its own (github.com/Kasull-454/chiyuki-decoration-borders): set them on the Corners and Borders page of chiyuki-decoration's settings"
+msgstr "Die abgerundeten Ecken, der Fokusring, der Rahmen und der Schatten der Fenster werden von Chiyuki Decoration Borders gezeichnet, einem eigenen Paket (github.com/Kasull-454/chiyuki-decoration-borders): Sie werden auf der Seite „Ecken und Ränder“ in den Einstellungen von chiyuki-decoration eingestellt"
+
+#: package/contents/ui/config.ui
 msgid "They stay in their column and fill the screen; you can scroll past them"
 msgstr "Sie bleiben in ihrer Spalte und füllen den Bildschirm; man kann an ihnen vorbeiscrollen"
 
@@ -2883,16 +2767,8 @@ msgid "Thickness"
 msgstr "Stärke"
 
 #: package/contents/ui/config.ui
-msgid "Thickness of the border"
-msgstr "Stärke des Rahmens"
-
-#: package/contents/ui/config.ui
 msgid "Thickness of the indicator strip"
 msgstr "Stärke des Anzeigestreifens"
-
-#: package/contents/ui/config.ui
-msgid "Thickness of the ring"
-msgstr "Stärke des Rings"
 
 #: package/contents/ui/config.ui
 msgid "Thin strip"
@@ -3329,10 +3205,6 @@ msgid "niri's unset-workspace-name"
 msgstr "unset-workspace-name von niri"
 
 #: package/contents/ui/config.ui
-msgid "same as color"
-msgstr "wie die Farbe"
-
-#: package/contents/ui/config.ui
 msgid "the \"Heights to set\" list in Kabochon's Layout settings"
 msgstr "die Liste „Zu setzende Höhen“ in den Layout-Einstellungen von Kabochon"
 
@@ -3349,17 +3221,17 @@ msgid "window's own width"
 msgstr "eigene Breite des Fensters"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1250
+#: package/contents/ui/main.qml:1174
 msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
 msgstr "Der reguläre Ausdruck bei „Gekachelte Arbeitsflächen“ ist ungültig. Bitte überprüfen Sie die Kabochon-Einstellungen."
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1261
+#: package/contents/ui/main.qml:1185
 msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
 msgstr "Das JSON bei „Fensterregeln“ ist ungültig. Bitte überprüfen Sie die Kabochon-Einstellungen."
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1272
+#: package/contents/ui/main.qml:1196
 msgid "Your preset widths are malformed, please review your Kabochon configuration"
 msgstr "Die voreingestellten Breiten sind ungültig. Bitte überprüfen Sie die Kabochon-Einstellungen."
 
@@ -4181,11 +4053,11 @@ msgctxt "The ISO code of the language of this translation, two letters, keep it 
 msgid "en"
 msgstr "de"
 
-#: tools/kabochon-mode:1141
+#: tools/kabochon-mode:1140
 msgid "Kabochon mode"
 msgstr "Kabochon-Modus"
 
-#: tools/kabochon-mode:1177
+#: tools/kabochon-mode:1176
 msgid "Plasma mode"
 msgstr "Plasma-Modus"
 
@@ -4293,7 +4165,7 @@ msgstr "Sie haben Kabochon %1. Jetzt aktualisieren?"
 msgid "starts a program: a Plasma command shortcut (tools/niri2kabochon.py --apply makes them)"
 msgstr "startet ein Programm: ein Plasma-Befehlskürzel (tools/niri2kabochon.py --apply erstellt sie)"
 
-#: tools/niri2kabochon.py:232 tools/niri2kabochon.py:1148
+#: tools/niri2kabochon.py:232 tools/niri2kabochon.py:1059
 msgid "screenshots are Spectacle's"
 msgstr "Bildschirmfotos sind Sache von Spectacle"
 
@@ -4357,144 +4229,148 @@ msgstr "Taste oder Modifikator, die Kabochon nicht kennt"
 msgid "release actions cannot be bound (kglobalaccel gets no key release)"
 msgstr "Belegungen beim Loslassen einer Taste sind nicht möglich (kglobalaccel erhält kein Loslassen)"
 
-#: tools/niri2kabochon.py:1144
+#: tools/niri2kabochon.py:1045
+msgid "the windows' look (corners, focus ring, border, shadow) is Chiyuki Decoration Borders': github.com/Kasull-454/chiyuki-decoration-borders"
+msgstr "das Aussehen der Fenster (Ecken, Fokusring, Rahmen, Schatten) gehört Chiyuki Decoration Borders: github.com/Kasull-454/chiyuki-decoration-borders"
+
+#: tools/niri2kabochon.py:1055
 msgid "KWin scripts cannot read files (tools/niri2kabochon.py follows includes)"
 msgstr "KWin-Skripte können keine Dateien lesen (tools/niri2kabochon.py folgt include)"
 
-#: tools/niri2kabochon.py:1145
+#: tools/niri2kabochon.py:1056
 msgid "only its layout, background-color, backdrop-color and hot-corners are mapped; the display setup is Plasma's (Display settings)"
 msgstr "nur layout, background-color, backdrop-color und hot-corners werden abgebildet; die Bildschirmeinrichtung ist Sache von Plasma („Anzeige“)"
 
-#: tools/niri2kabochon.py:1146 tools/niri2kabochon.py:1147
+#: tools/niri2kabochon.py:1057 tools/niri2kabochon.py:1058
 msgid "programs start with Plasma's autostart"
 msgstr "Programme starten mit dem Autostart von Plasma"
 
-#: tools/niri2kabochon.py:1149
+#: tools/niri2kabochon.py:1060
 msgid "layer-shell surfaces (panels, wallpapers) are Plasma's"
 msgstr "layer-shell-Oberflächen (Leisten, Hintergrundbilder) gehören zu Plasma"
 
-#: tools/niri2kabochon.py:1150
+#: tools/niri2kabochon.py:1061
 msgid "niri debug options"
 msgstr "Debug-Optionen von niri"
 
-#: tools/niri2kabochon.py:1151
+#: tools/niri2kabochon.py:1062
 msgid "environment variables belong to Plasma (~/.config/plasma-workspace/env)"
 msgstr "Umgebungsvariablen gehören zu Plasma (~/.config/plasma-workspace/env)"
 
-#: tools/niri2kabochon.py:1152
+#: tools/niri2kabochon.py:1063
 msgid "the cursor theme is Plasma's"
 msgstr "das Zeigerdesign gehört zu Plasma"
 
-#: tools/niri2kabochon.py:1153
+#: tools/niri2kabochon.py:1064
 msgid "the clipboard is Klipper's"
 msgstr "die Zwischenablage ist Sache von Klipper"
 
-#: tools/niri2kabochon.py:1154
+#: tools/niri2kabochon.py:1065
 msgid "KWin runs XWayland itself"
 msgstr "XWayland startet KWin selbst"
 
-#: tools/niri2kabochon.py:1155
+#: tools/niri2kabochon.py:1066
 msgid "KWin scripts get no switch events"
 msgstr "KWin-Skripte erhalten keine Schalterereignisse"
 
-#: tools/niri2kabochon.py:1156 tools/niri2kabochon.py:1172
+#: tools/niri2kabochon.py:1067 tools/niri2kabochon.py:1083
 msgid "Alt+Tab is KWin's Task Switcher"
 msgstr "Alt+Tab ist der Aufgabenwechsler von KWin"
 
-#: tools/niri2kabochon.py:1157
+#: tools/niri2kabochon.py:1068
 msgid "KWin scripts have no config reload notice"
 msgstr "KWin-Skripte haben keine Meldung über das Neuladen der Konfiguration"
 
-#: tools/niri2kabochon.py:1158
+#: tools/niri2kabochon.py:1069
 msgid "Plasma's Keyboard settings (tools/niri2kabochon.py --input writes them)"
 msgstr "Tastatureinstellungen von Plasma (tools/niri2kabochon.py --input schreibt sie)"
 
-#: tools/niri2kabochon.py:1159
+#: tools/niri2kabochon.py:1070
 msgid "Plasma's Touchpad settings (tools/niri2kabochon.py --input writes them)"
 msgstr "Touchpad-Einstellungen von Plasma (tools/niri2kabochon.py --input schreibt sie)"
 
-#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161
-#: tools/niri2kabochon.py:1162
+#: tools/niri2kabochon.py:1071 tools/niri2kabochon.py:1072
+#: tools/niri2kabochon.py:1073
 msgid "Plasma's Mouse settings"
 msgstr "Mauseinstellungen von Plasma"
 
-#: tools/niri2kabochon.py:1163
+#: tools/niri2kabochon.py:1074
 msgid "Plasma's Touchscreen settings"
 msgstr "Touchscreen-Einstellungen von Plasma"
 
-#: tools/niri2kabochon.py:1164
+#: tools/niri2kabochon.py:1075
 msgid "Plasma's Drawing Tablet settings"
 msgstr "Zeichentablett-Einstellungen von Plasma"
 
-#: tools/niri2kabochon.py:1165
+#: tools/niri2kabochon.py:1076
 msgid "only used when niri runs inside another window"
 msgstr "wird nur verwendet, wenn niri in einem anderen Fenster läuft"
 
-#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167
-#: tools/niri2kabochon.py:1168
+#: tools/niri2kabochon.py:1077 tools/niri2kabochon.py:1078
+#: tools/niri2kabochon.py:1079
 msgid "not configurable yet"
 msgstr "noch nicht einstellbar"
 
-#: tools/niri2kabochon.py:1169
+#: tools/niri2kabochon.py:1080
 msgid "KWin scripts have no config reload notice to animate"
 msgstr "KWin-Skripte haben keine Meldung über das Neuladen der Konfiguration, die animiert werden könnte"
 
-#: tools/niri2kabochon.py:1170
+#: tools/niri2kabochon.py:1081
 msgid "Kabochon has no exit confirmation dialog"
 msgstr "Kabochon hat keinen Dialog zur Bestätigung des Beendens"
 
-#: tools/niri2kabochon.py:1171
+#: tools/niri2kabochon.py:1082
 msgid "the screenshot UI is Spectacle's"
 msgstr "die Oberfläche für Bildschirmfotos ist Sache von Spectacle"
 
-#: tools/niri2kabochon.py:1173
+#: tools/niri2kabochon.py:1084
 msgid "Kabochon has one layout for all screens"
 msgstr "Kabochon hat ein Layout für alle Bildschirme"
 
-#: tools/niri2kabochon.py:1174
+#: tools/niri2kabochon.py:1085
 msgid "KWin's focus stealing prevention decides"
 msgstr "der Schutz von KWin vor Fokusdiebstahl entscheidet"
 
-#: tools/niri2kabochon.py:1175
+#: tools/niri2kabochon.py:1086
 msgid "KWin cannot hide a window from screen casts"
 msgstr "KWin kann ein Fenster nicht vor Bildschirmübertragungen verbergen"
 
-#: tools/niri2kabochon.py:1176
+#: tools/niri2kabochon.py:1087
 msgid "adaptive sync is set per output in Plasma's Display settings"
 msgstr "Adaptive Sync wird je Ausgabe in den Anzeigeeinstellungen von Plasma gesetzt"
 
-#: tools/niri2kabochon.py:1177
+#: tools/niri2kabochon.py:1088
 msgid "Plasma's input settings; KWin has no per-window scroll scaling"
 msgstr "Eingabeeinstellungen von Plasma; KWin hat keine Scroll-Skalierung je Fenster"
 
-#: tools/niri2kabochon.py:1178
+#: tools/niri2kabochon.py:1089
 msgid "Plasma's input settings"
 msgstr "Eingabeeinstellungen von Plasma"
 
-#: tools/niri2kabochon.py:1179
+#: tools/niri2kabochon.py:1090
 msgid "KWin gives scripts no xdg tiled state"
 msgstr "KWin gibt Skripten keinen xdg-Kachelstatus"
 
-#: tools/niri2kabochon.py:1180
+#: tools/niri2kabochon.py:1091
 msgid "the blur effect has no per-window script setting"
 msgstr "der Unschärfeeffekt hat keine Skript-Einstellung je Fenster"
 
-#: tools/niri2kabochon.py:1181
+#: tools/niri2kabochon.py:1092
 msgid "KWin draws popups itself"
 msgstr "KWin zeichnet Popups selbst"
 
-#: tools/niri2kabochon.py:1191
+#: tools/niri2kabochon.py:1102
 msgid "not supported by Kabochon"
 msgstr "von Kabochon nicht unterstützt"
 
-#: tools/niri2kabochon.py:1298
+#: tools/niri2kabochon.py:1209
 msgid "layout/struts: ignored without gaps (Kabochon's gaps default is 16, niri's too, so add 'gaps 16' to use them)"
 msgstr "layout/struts: ohne Abstände ignoriert (Kabochons Standard für Abstände ist 16, niris auch, fügen Sie also „gaps 16“ hinzu, um sie zu nutzen)"
 
-#: tools/niri2kabochon.py:1378
+#: tools/niri2kabochon.py:1286
 msgid "workspace blocks: open-on-output is not mapped (the names are)"
 msgstr "workspace blocks: open-on-output wird nicht abgebildet (die Namen schon)"
 
-#: tools/niri2kabochon.py:1500
+#: tools/niri2kabochon.py:1406
 msgid "could not read Kabochon's default windowRules, yours replace them"
 msgstr "Kabochons Standard-windowRules konnten nicht gelesen werden, Ihre ersetzen sie"

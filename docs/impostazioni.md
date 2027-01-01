@@ -14,8 +14,8 @@ Le tabelle in fondo sono generate dagli stessi file da cui nasce la pagina attua
 | Schede | 8: Disposizione, Focus e mouse, Animazioni, Aspetto, Gesti e overview, Regole delle finestre, Scorciatoie, Avanzate |
 | Gruppi | 33 (escluse le Scorciatoie) |
 | Tipi (delle 167 visibili) | 63 Bool, 52 String, 31 UInt, 4 Int, 11 Double, 6 Enum |
-| Solo con gli effetti compilati (FX ●) | 75 chiavi: senza gli effetti C++ (versione KDE Store) non fanno nulla |
-| Editor visuali su misura | 17 chiavi (curve, gesti, regole, liste) + 10 gradienti |
+| Solo con gli effetti compilati (FX ●) | 56 chiavi: senza gli effetti C++ (versione KDE Store) non fanno nulla |
+| Editor visuali su misura | 17 chiavi (curve, gesti, regole, liste) + 4 gradienti |
 | Azioni con scorciatoia | **177**, ognuna con due campi (`key1_…`, `key2_…`) = 354 chiavi in più |
 
 Tutto vive in **`~/.config/kwinrc`, gruppo `[Script-kabochon]`**. Il nome della chiave è quello delle tabelle.
@@ -234,7 +234,9 @@ scelta salvata come più Bool. I predefiniti lunghi sono abbreviati.
 | `desktopSwitchSlideWallpaper` | Slide the wallpaper with the desktops | Bool | true |  | ● | `Switch` |
 | `animOverviewOpenClose` | Overview opens and closes | String | spring 1 800 0.0001 |  | ● | **su misura** (editor curva) |
 
-### Aspetto (Appearance): 58 chiavi
+### Aspetto (Appearance): 30 chiavi
+
+Angoli arrotondati, anello di focus, bordo e ombra delle finestre non sono più impostazioni di Kabochon: li disegna [Chiyuki Decoration Borders](https://github.com/Kasull-454/chiyuki-decoration-borders), un pacchetto a sé, e si regolano nella scheda *Angoli e bordi* delle impostazioni di chiyuki-decoration.
 
 
 **Windows**
@@ -243,36 +245,7 @@ scelta salvata come più Bool. I predefiniti lunghi sono abbreviati.
 |---|---|---|---|---|---|---|
 | `hideTitlebars` | Hide title bars of tiled windows | Bool | true |  |  | `Switch` |
 | `tiledState` | Tell tiled windows they are tiled (sq… | Bool | true |  |  | `Switch` |
-| `cornerRadius` | Corner radius | UInt | 0 | 0–99 px | ● | `NumberInput` |
 | `offScreenOpacity` | Off-screen opacity | UInt | 100 | 0–100 % |  | `NumberInput` |
-
-**Focus ring**
-
-| Chiave | Etichetta attuale | Tipo | Predefinito | Limiti / scelte | FX | Widget libchiyuki |
-|---|---|---|---|---|---|---|
-| `focusRingEnabled` | Show a focus ring around the focused … | Bool | true |  |  | `Switch` |
-| `focusRingWidth` | Width | UInt | 4 | 0–99 px |  | `NumberInput` |
-| `focusRingUseAccent` | Use the Plasma accent color | Bool | false |  |  | `Switch` |
-| `focusRingActiveColor` | Active color | String | #7fc8ff |  |  | `ColorWell` + testo |
-| `focusRingInactiveColor` | Inactive color | String | #505050 |  | ● | `ColorWell` + testo |
-| `focusRingUrgentColor` | Urgent color | String | #9b0000 |  | ● | `ColorWell` + testo |
-| `focusRingActiveGradient` | Active gradient | String | — |  | ● | **su misura** (gradiente) |
-| `focusRingInactiveGradient` | Inactive gradient | String | — |  | ● | **su misura** (gradiente) |
-| `focusRingUrgentGradient` | Urgent gradient | String | — |  | ● | **su misura** (gradiente) |
-
-**Border**
-
-| Chiave | Etichetta attuale | Tipo | Predefinito | Limiti / scelte | FX | Widget libchiyuki |
-|---|---|---|---|---|---|---|
-| `borderEnabled` | Show a border around every window | Bool | false |  |  | `Switch` |
-| `borderWidth` | Width | UInt | 4 | 0–99 px |  | `NumberInput` |
-| `borderUseAccent` | Use the Plasma accent color | Bool | false |  |  | `Switch` |
-| `borderActiveColor` | Active color | String | #ffc87f |  |  | `ColorWell` + testo |
-| `borderInactiveColor` | Inactive color | String | #505050 |  |  | `ColorWell` + testo |
-| `borderUrgentColor` | Urgent color | String | #9b0000 |  | ● | `ColorWell` + testo |
-| `borderActiveGradient` | Active gradient | String | — |  | ● | **su misura** (gradiente) |
-| `borderInactiveGradient` | Inactive gradient | String | — |  | ● | **su misura** (gradiente) |
-| `borderUrgentGradient` | Urgent gradient | String | — |  | ● | **su misura** (gradiente) |
 
 **Tab indicator**
 
@@ -299,20 +272,6 @@ scelta salvata come più Bool. I predefiniti lunghi sono abbreviati.
 | `tabIndicatorActiveGradient` | Active gradient | String | — |  | ● | **su misura** (gradiente) |
 | `tabIndicatorInactiveGradient` | Inactive gradient | String | — |  | ● | **su misura** (gradiente) |
 | `tabIndicatorUrgentGradient` | Urgent gradient | String | — |  | ● | **su misura** (gradiente) |
-
-**Shadow**
-
-| Chiave | Etichetta attuale | Tipo | Predefinito | Limiti / scelte | FX | Widget libchiyuki |
-|---|---|---|---|---|---|---|
-| `shadowEnabled` | Draw window shadows | Bool | false |  | ● | `Switch` |
-| `shadowSoftness` | Softness | UInt | 30 | 0–999 px | ● | `NumberInput` |
-| `shadowSpread` | Spread | Int | 5 | -999–999 px | ● | `NumberInput` |
-| `shadowOffsetX` | Offset X | Int | 0 | -999–999 px | ● | `NumberInput` |
-| `shadowOffsetY` | Offset Y | Int | 5 | -999–999 px | ● | `NumberInput` |
-| `shadowColor` | Color | String | #00000077 |  | ● | `ColorWell` + testo |
-| `shadowInactiveColor` | Inactive color | String | — |  | ● | `ColorWell` + testo |
-| `shadowDrawBehindWindow` | Draw behind the window too | Bool | false |  | ● | `Switch` |
-| `shadowUnderTiled` | Shadows stay under tiled windows | Bool | false |  | ● | `Switch` |
 
 **Insert hint**
 

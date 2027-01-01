@@ -99,8 +99,8 @@ const plainRuleKeys = [
     "tile", "width", "height", "fullscreen", "maximized", "maximizedToEdges", "focused", "workspace", "columnDisplay",
     "floatingPosition", "minWidth", "minHeight", "maxWidth", "maxHeight", "opacity",
 ] as const;
-const plainStyleKeys = ["cornerRadius", "fullscreenBackdropColor", "drawBorderWithBackground", "babaIsFloat", "tiledState"] as const;
-const mergedStyleKeys = ["focusRing", "border", "shadow", "tabIndicator"] as const;
+const plainStyleKeys = ["fullscreenBackdropColor", "babaIsFloat", "tiledState"] as const;
+const mergedStyleKeys = ["tabIndicator"] as const;
 
 class WindowRuleEnforcer {
     private readonly entries: RuleEntry[];

@@ -18,8 +18,7 @@ tests.register("NiriImport: layout {} of workspaces and outputs", 1, () => {
     Assert.equal(web.presetWidths, "33.3%, 66.7%");
     Assert.equal(web.scrollingCentered, true);
     Assert.equal(web.alwaysCenterSingleColumn, true);
-    Assert.equal(web.focusRingWidth, 1);
-    Assert.equal(web.focusRingActiveColor, "#ff0000");
+    Assert.equal(web.focusRingWidth, undefined, { message: "the focus ring is Chiyuki Decoration Borders'" });
     Assert.equal(web.backgroundColor, "#101010");
     Assert.equal(web.insertHintEnabled, undefined, { message: "insert-hint is not per workspace" });
     Assert.equal(web.emptyDesktopAboveFirst, undefined, { message: "empty-workspace-above-first is not per workspace" });
@@ -48,7 +47,7 @@ tests.register("NiriImport: layout {} of workspaces and outputs", 1, () => {
 
     // the global settings are not touched by the overrides
     Assert.equal(result.settings["gapsInnerHorizontal"], 12);
-    Assert.equal(result.settings["focusRingWidth"], 4);
+    Assert.equal(result.settings["focusRingWidth"], undefined);
 
     let json: any = undefined;
     try {

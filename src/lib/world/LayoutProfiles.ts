@@ -15,8 +15,7 @@ interface LayoutProfile {
 }
 
 class LayoutProfiles {
-    public static readonly KEYS = /^(gapsInnerHorizontal|gapsInnerVertical|gapsOuter(Top|Bottom|Left|Right)|presetWidths|presetHeights|defaultColumnWidth|scrolling(Lazy|Centered|Grouped|OnOverflow)|alwaysCenterSingleColumn|maximizeSingleColumn|tabbedColumnsByDefault|tabIndicator(?!Style|Bar|Title).*|focusRing.*|border.*|shadow.*|backgroundColor|fullscreenBackdropColor)$/;
-    private static readonly LOOK_BANDS = ["focusRing", "border"] as const;
+    public static readonly KEYS = /^(gapsInnerHorizontal|gapsInnerVertical|gapsOuter(Top|Bottom|Left|Right)|presetWidths|presetHeights|defaultColumnWidth|scrolling(Lazy|Centered|Grouped|OnOverflow)|alwaysCenterSingleColumn|maximizeSingleColumn|tabbedColumnsByDefault|tabIndicator(?!Style|Bar|Title).*|backgroundColor|fullscreenBackdropColor)$/;
 
     private readonly base: LayoutProfile;
     private readonly desktops = new Map<string, Record<string, any>>();
@@ -104,7 +103,7 @@ class LayoutProfiles {
 
     public hasLooks() {
         const sets = [...this.desktops.values(), ...this.outputs.map(output => output.layout)];
-        return sets.some(set => Object.keys(set).some(key => /^(focusRing|border|shadow|tabIndicator(Active|Inactive|Urgent)|fullscreenBackdrop)/.test(key)));
+        return sets.some(set => Object.keys(set).some(key => /^(tabIndicator(Active|Inactive|Urgent)|fullscreenBackdrop)/.test(key)));
     }
 
     private static lookOf(set: Record<string, any>): WindowDecorationRule | null {
@@ -121,11 +120,6 @@ class LayoutProfiles {
                 rule[group] = out;
             }
         };
-        const bandFields = ["enabled", "width", "useAccent", "activeColor", "inactiveColor", "urgentColor", "activeGradient", "inactiveGradient", "urgentGradient"];
-        for (const band of LayoutProfiles.LOOK_BANDS) {
-            take(band, band, bandFields);
-        }
-        take("shadow", "shadow", ["enabled", "offsetX", "offsetY", "softness", "spread", "drawBehindWindow", "color", "inactiveColor"]);
         take("tabIndicator", "tabIndicator", ["activeColor", "inactiveColor", "urgentColor", "activeGradient", "inactiveGradient", "urgentGradient"]);
         if (set["fullscreenBackdropColor"] !== undefined) {
             rule["fullscreenBackdropColor"] = set["fullscreenBackdropColor"];

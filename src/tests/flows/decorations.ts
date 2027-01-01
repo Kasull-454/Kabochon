@@ -1,13 +1,9 @@
 tests.register("Decorations: settings, tab indicator geometry, window overrides", 10, () => {
-    // defaults are niri's
+    // defaults are niri's; the windows' corners, focus ring, border and shadow are Chiyuki Decoration Borders', not Kabochon settings
     const config = getDefaultConfig();
-    Assert.equal(config.shadowEnabled, false);
-    Assert.equal(config.shadowOffsetX, 0);
-    Assert.equal(config.shadowOffsetY, 5);
-    Assert.equal(config.shadowSoftness, 30);
-    Assert.equal(config.shadowSpread, 5);
-    Assert.equal(config.shadowColor, "#00000077");
-    Assert.equal(config.focusRingUrgentColor, "#9b0000");
+    for (const gone of ["shadowEnabled", "shadowSoftness", "focusRingEnabled", "focusRingUrgentColor", "borderEnabled", "cornerRadius"]) {
+        Assert.equal((config as any)[gone], undefined, { message: gone });
+    }
     Assert.equal(config.insertHintColor, "#7fc8ff80");
     Assert.equal(config.fullscreenBackdropColor, "#000000");
     Assert.equal(config.tabIndicatorGapsBetweenTabs, 0);
@@ -34,11 +30,12 @@ tests.register("Decorations: settings, tab indicator geometry, window overrides"
     Assert.equal(top[0].x, -200); // length 2 is twice the side, centred
     Assert.equal(top[1].x + top[1].width, 599); // niri: 2 x 399.5 px of the 800 px (it counts a 1 px gap between tabs it then does not have)
 
-    // a window that asks for attention is told to the effect, and the global look as JSON
+    // a window that asks for attention is told to the effect, and the tab indicator and hint settings as JSON
     setRingConfig(config);
     const json = JSON.parse(lastDecorationsConfigJson);
-    Assert.equal(json.shadowSoftness, 30);
-    Assert.equal(json.focusRingActiveColor, "#7fc8ff");
+    Assert.equal(json.shadowSoftness, undefined);
+    Assert.equal(json.focusRingActiveColor, undefined);
+    Assert.equal(json.insertHintColor, "#7fc8ff80");
     Assert.equal(json.tabIndicatorGapsBetweenTabs, 0);
     Assert.equal(json.niriConfig, undefined);
 
@@ -50,8 +47,8 @@ tests.register("Decorations: settings, tab indicator geometry, window overrides"
     Assert.equal(lastUrgentWindowsJson, "[]");
 
     // per-window overrides are handed to the effect as they come, and are gone with the window
-    setWindowDecorations("{x}", { shadow: { enabled: true, softness: 10 }, cornerRadius: 3 });
-    Assert.equal(JSON.parse(lastWindowDecorationsJson)["{x}"].shadow.softness, 10);
+    setWindowDecorations("{x}", { tabIndicator: { activeColor: "#123456" }, tiledState: false });
+    Assert.equal(JSON.parse(lastWindowDecorationsJson)["{x}"].tabIndicator.activeColor, "#123456");
     setWindowDecorations("{x}", null);
     Assert.equal(lastWindowDecorationsJson, "{}");
 });
@@ -112,7 +109,7 @@ tests.register("Decorations: tab bar style", 10, () => {
     config.tabIndicatorStyle = "tabs";
     config.tabIndicatorPosition = "left";
     config.tabIndicatorLength = 0.3;
-    config.cornerRadius = 12;
+    config.tabIndicatorCornerRadius = 12;
     const { qtMock, workspaceMock } = init(config);
     const [a, b] = workspaceMock.createClients(2);
     workspaceMock.activeWindow = b;
@@ -135,7 +132,7 @@ tests.register("Decorations: tab bar style", 10, () => {
     Assert.equal(json.tabIndicatorStyle, "tabs");
     Assert.equal(json.tabIndicatorPosition, "top");
     Assert.equal(json.tabIndicatorWidth, 28);
-    // the bar is rounded like the windows unless it has a radius of its own
+    // the bar has the radius set for it
     Assert.equal(json.tabIndicatorCornerRadius, 12);
     Assert.equal(resolveTabIndicator(Object.assign({}, config, { tabIndicatorCornerRadius: 3 })).tabIndicatorCornerRadius, 3);
     // the indicator style keeps its own settings
@@ -161,7 +158,7 @@ tests.register("Decorations: attached tab bar style", 10, () => {
     config.tabIndicatorStyle = "attached";
     config.tabIndicatorGap = 9;
     config.tabIndicatorGapsBetweenTabs = 6;
-    config.cornerRadius = 12;
+    config.tabIndicatorCornerRadius = 12;
     const { qtMock, workspaceMock } = init(config);
     const [a, b, c] = workspaceMock.createClients(3);
     workspaceMock.activeWindow = b;
@@ -273,20 +270,11 @@ tests.register("Decorations: niri config import", 5, () => {
         }
     `);
     const s = result.settings;
-    Assert.equal(s["focusRingActiveColor"], undefined);
-    Assert.equal(s["focusRingActiveGradient"], "from=#80c8ff to=#bbddff angle=45 relative-to=workspace-view in=oklch longer hue");
-    Assert.equal(s["focusRingInactiveColor"], "#50505080");
-    Assert.equal(s["focusRingUrgentColor"], "#ff0000");
-    Assert.equal(s["borderEnabled"], true);
-    Assert.equal(s["borderUrgentGradient"], "from=#ff0000 to=#0000ff");
-    Assert.equal(s["shadowEnabled"], true);
-    Assert.equal(s["shadowOffsetX"], 2);
-    Assert.equal(s["shadowOffsetY"], -3);
-    Assert.equal(s["shadowSoftness"], 20);
-    Assert.equal(s["shadowSpread"], 7);
-    Assert.equal(s["shadowDrawBehindWindow"], true);
-    Assert.equal(s["shadowColor"], "#00000077");
-    Assert.equal(s["shadowInactiveColor"], "#00000040");
+    // the windows' look is Chiyuki Decoration Borders': focus-ring, border and shadow are reported as skipped
+    for (const gone of ["focusRingActiveGradient", "focusRingInactiveColor", "borderEnabled", "shadowEnabled", "shadowSoftness"]) {
+        Assert.equal(s[gone], undefined, { message: gone });
+    }
+    Assert.equal(result.skipped.filter(line => line.includes("Chiyuki Decoration Borders")).length, 3, { message: result.skipped.join("; ") });
     Assert.equal(s["insertHintColor"], "#ff000080");
     Assert.equal(s["insertHintGradient"], "from=#ff0000 to=#0000ff angle=90");
     Assert.equal(s["tabIndicatorPlaceWithinColumn"], true);
@@ -296,7 +284,7 @@ tests.register("Decorations: niri config import", 5, () => {
     Assert.equal(s["tabIndicatorUrgentGradient"], "from=#ff0000 to=#0000ff");
     Assert.equal(s["fullscreenBackdropColor"], "#00000000");
     Assert.equal(s["backgroundColor"], "#112233");
-    Assert.equal(result.skipped.length, 0);
+    Assert.equal(result.skipped.length, 3, { message: result.skipped.join("; ") });
     Assert.equal(NiriImport.parseColor("#abc"), "#aabbcc");
     Assert.equal(NiriImport.parseColor("#aabbccff"), "#aabbcc");
     Assert.equal(NiriImport.parseColor("rgb(255, 0, 0)"), "#ff0000");
@@ -304,32 +292,23 @@ tests.register("Decorations: niri config import", 5, () => {
 });
 
 tests.register("Decorations: Plasma accent color options", 10, () => {
-    // off by default: the plain colours are sent as before
+    // off by default: the plain colour is sent as before
     const config = getDefaultConfig();
-    Assert.equal(config.focusRingUseAccent, false);
-    Assert.equal(config.borderUseAccent, false);
     Assert.equal(config.insertHintUseAccent, false);
     setRingConfig(config);
     let json = JSON.parse(lastDecorationsConfigJson);
-    Assert.equal(json.focusRingUseAccent, false);
-    Assert.equal(json.focusRingActiveColor, "#7fc8ff");
     Assert.equal(json.insertHintUseAccent, false);
 
-    // on: the flag goes to the effect, which reads the accent itself; the saved colour and gradient stay as they are
-    setRingConfig(Object.assign({}, config, { focusRingUseAccent: true, borderUseAccent: true, borderActiveGradient: "from=#000000 to=#ffffff", insertHintUseAccent: true }));
+    // on: the flag goes to the effect, which reads the accent itself; the saved colour stays as it is
+    setRingConfig(Object.assign({}, config, { insertHintUseAccent: true }));
     json = JSON.parse(lastDecorationsConfigJson);
     Assert.equal(json.insertHintUseAccent, true);
     Assert.equal(json.insertHintColor, "#7fc8ff80");
-    Assert.equal(json.focusRingUseAccent, true);
-    Assert.equal(json.borderUseAccent, true);
-    Assert.equal(json.focusRingActiveColor, "#7fc8ff");
-    Assert.equal(json.borderActiveGradient, "from=#000000 to=#ffffff");
 
-    // a window rule keeps its own colour; the accent flag of a rule is passed on as it is
-    setWindowDecorations("{y}", { focusRing: { useAccent: true }, border: { activeColor: "#112233" } });
+    // a window rule keeps its own tab indicator colour
+    setWindowDecorations("{y}", { tabIndicator: { activeColor: "#112233" } });
     const rule = JSON.parse(lastWindowDecorationsJson)["{y}"];
-    Assert.equal(rule.focusRing.useAccent, true);
-    Assert.equal(rule.border.activeColor, "#112233");
+    Assert.equal(rule.tabIndicator.activeColor, "#112233");
     setWindowDecorations("{y}", null);
 });
 

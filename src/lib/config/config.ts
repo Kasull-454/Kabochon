@@ -1,5 +1,5 @@
 // the tab bar styles are the tab indicator on top of the column (or on its left), inside it, as long as it and as thick as
-// the bar, rounded like the windows unless it has a radius of its own; the attached bar (browser tabs) also sits right on
+// the bar, rounded with its own radius; the attached bar (browser tabs) also sits right on
 // the window, with no gaps.
 // The layout and the effects get these values
 function resolveTabIndicator(config: Config): Config {
@@ -12,7 +12,6 @@ function resolveTabIndicator(config: Config): Config {
         tabIndicatorLength: 1,
         tabIndicatorPlaceWithinColumn: true,
         tabIndicatorWidth: config.tabIndicatorBarHeight,
-        tabIndicatorCornerRadius: config.tabIndicatorCornerRadius > 0 ? config.tabIndicatorCornerRadius : config.cornerRadius,
     }, attached ? { tabIndicatorGap: 0, tabIndicatorGapsBetweenTabs: 0 } : {});
 }
 
@@ -112,34 +111,6 @@ interface Config {
     rememberColumnWidth: boolean;
     closeFocusLastActive: boolean;
     closeFocusFullWidth: boolean;
-    cornerRadius: number;
-    focusRingEnabled: boolean;
-    focusRingWidth: number;
-    focusRingUseAccent: boolean;
-    focusRingActiveColor: string;
-    focusRingInactiveColor: string;
-    borderEnabled: boolean;
-    borderWidth: number;
-    borderUseAccent: boolean;
-    borderActiveColor: string;
-    borderInactiveColor: string;
-    focusRingUrgentColor: string;
-    focusRingActiveGradient: string;
-    focusRingInactiveGradient: string;
-    focusRingUrgentGradient: string;
-    borderUrgentColor: string;
-    borderActiveGradient: string;
-    borderInactiveGradient: string;
-    borderUrgentGradient: string;
-    shadowEnabled: boolean;
-    shadowOffsetX: number;
-    shadowOffsetY: number;
-    shadowSoftness: number;
-    shadowSpread: number;
-    shadowDrawBehindWindow: boolean;
-    shadowUnderTiled: boolean;
-    shadowColor: string;
-    shadowInactiveColor: string;
     insertHintEnabled: boolean;
     insertHintUseAccent: boolean;
     insertHintColor: string;

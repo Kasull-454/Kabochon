@@ -105,14 +105,11 @@ tests.register("NiriImport", 1, () => {
     Assert.equal(s["presetHeights"], "50%");
     Assert.equal(s["defaultColumnWidth"], "75%");
     Assert.equal(s["tabbedColumnsByDefault"], true);
-    Assert.equal(s["cornerRadius"], 12);
-    Assert.equal(s["focusRingWidth"], 2);
-    Assert.equal(s["focusRingActiveColor"], "#ff0000");
-    Assert.equal(s["focusRingInactiveGradient"], "from=#0000ff to=#ff0000 angle=45");
-    Assert.equal(s["focusRingInactiveColor"], undefined);
+    // the windows' corners, focus ring and border are Chiyuki Decoration Borders': reported as skipped, not imported
+    for (const gone of ["cornerRadius", "focusRingWidth", "focusRingActiveColor", "focusRingInactiveGradient", "borderEnabled", "borderWidth"]) {
+        Assert.equal(s[gone], undefined, { message: gone });
+    }
     Assert.equal(s["tabIndicatorActiveColor"], "#ff0000");
-    Assert.equal(s["borderEnabled"], true);
-    Assert.equal(s["borderWidth"], 3);
     Assert.equal(s["tabIndicatorWidth"], 6);
     Assert.equal(s["tabIndicatorGap"], 2);
     Assert.equal(s["tabIndicatorPosition"], "top");
@@ -136,7 +133,7 @@ tests.register("NiriImport", 1, () => {
         "desktop-move-up": ["Meta+Ctrl+Shift+PgUp"],
     }));
     Assert.equal(result.settings["pointerBinds"], "Meta+WheelScrollDown=desktop-next@150\nMeta+Shift+MouseMiddle=window-close");
-    Assert.equal(result.skipped.length, 2); // spawn, touchpad scroll
+    Assert.equal(result.skipped.length, 5, { message: result.skipped.join("; ") }); // spawn, touchpad scroll, and the look: focus-ring, border, geometry-corner-radius
     Assert.assert(result.skipped.every(line => line.includes(": ")), { message: "each skipped line has a reason" });
 
     // apply(): niri on top of the settings, keys typed in Kabochon win
@@ -162,9 +159,8 @@ tests.register("NiriImport", 1, () => {
     const def = NiriImport.parse(fs.readFileSync("src/tests/fixtures/niri-default.kdl", "utf8"));
     Assert.equal(def.settings["gapsInnerHorizontal"], 16);
     Assert.equal(def.settings["presetWidths"], "33.333%, 50%, 66.667%");
-    Assert.equal(def.settings["focusRingWidth"], 4);
-    Assert.equal(def.settings["focusRingActiveColor"], "#7fc8ff");
-    Assert.equal(def.settings["borderEnabled"], false);
+    Assert.equal(def.settings["focusRingWidth"], undefined);
+    Assert.equal(def.settings["borderEnabled"], undefined);
     Assert.equal(def.shortcutKeys["focus-left"].join(), "Meta+Left,Meta+H");
     Assert.equal(def.shortcutKeys["desktop-1"].join(), "Meta+1");
     Assert.equal(def.shortcutKeys["window-close"].join(), "Meta+Q,Alt+F4");
@@ -282,21 +278,18 @@ tests.register("NiriImport window rules: every property and matcher of niri's wi
         }
         window-rule { match app-id="x"; open-fullscreen false }
     `);
-    Assert.equal(result.settings["cornerRadius"], 6);
+    Assert.equal(result.settings["cornerRadius"], undefined);
     const rules = JSON.parse(result.settings["windowRules"]);
     Assert.equal(rules.length, 4);
-    // no match line: a rule for every window; the global radius is not repeated
+    // no match line: a rule for every window (its corner radius is Chiyuki Decoration Borders')
     Assert.equal(JSON.stringify(rules[0]), JSON.stringify({ opacity: 0.9 }));
     const full = {
         appId: "firefox$", title: "^Picture-in-Picture$",
         tile: false, width: "", height: "50%", maximized: true, maximizedToEdges: false, focused: false, workspace: "chat",
         columnDisplay: "tabbed", floatingPosition: { x: 100, y: 200, relativeTo: "bottom-left" },
         minWidth: 100, maxWidth: 200, minHeight: 300, maxHeight: 400,
-        focusRing: { enabled: false, width: 2, activeColor: "#7fc8ff", urgentColor: "#9b0000" },
-        border: { enabled: true, width: 3, inactiveGradient: "from=#505050 to=#808080 angle=45" },
-        shadow: { enabled: true, softness: 40, spread: 5, offsetX: 1, offsetY: -2, drawBehindWindow: true, color: "#00000064", inactiveColor: "#0000ff80" },
         tabIndicator: { activeColor: "#ff0000", urgentColor: "#ff000080" },
-        cornerRadius: 7, drawBorderWithBackground: false, babaIsFloat: true,
+        babaIsFloat: true,
         exclude: [{ isUrgent: true, isWindowCastTarget: false }],
     };
     const sorted = (value: any): any => {
@@ -315,9 +308,10 @@ tests.register("NiriImport window rules: every property and matcher of niri's wi
     Assert.equal(rules[3].fullscreen, false);
     // what KWin and Plasma own is reported once, the rest of the rule still works
     Assert.equal(result.skipped.filter(line => line.includes("variable-refresh-rate")).length, 1);
-    Assert.equal(result.skipped.filter(line => line.includes("draw-border-with-background")).length, 0);
+    // the look is reported once per option: focus-ring, border, shadow, geometry-corner-radius, draw-border-with-background
+    Assert.equal(result.skipped.filter(line => line.includes("Chiyuki Decoration Borders")).length, 5, { message: result.skipped.join("; ") });
     Assert.equal(result.skipped.filter(line => line.includes("baba-is-float")).length, 0);
-    Assert.equal(result.skipped.filter(line => line.includes("different corners")).length, 1);
+    Assert.equal(result.skipped.filter(line => line.includes("different corners")).length, 0);
     Assert.equal(result.skipped.filter(line => line.includes("clip-to-geometry")).length, 0);
     Assert.equal(result.skipped.filter(line => line.includes("block-out-from")).length, 1);
     Assert.equal(result.skipped.filter(line => line.includes("open-on-output")).length, 1);

@@ -534,7 +534,7 @@ OverviewEffect::OverviewEffect()
     });
     m_watcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kwinrc")));
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
-        if (group.name() == QLatin1String("Script-kabochon") || group.name() == QLatin1String("Plugins")) {
+        if (group.name() == QLatin1String("Script-kabochon") || group.name() == QLatin1String("Plugins") || group.name() == QLatin1String("Effect-chiyuki_decoration_borders")) {
             loadHotCorner();
         }
     });
@@ -629,36 +629,50 @@ void OverviewEffect::loadHotCorner()
     m_shadowOffsetX = style("overviewShadowOffsetX", 0.0).toDouble();
     m_shadowOffsetY = style("overviewShadowOffsetY", 10.0).toDouble();
     m_shadowColor = KabochonColor::parseOr(style("overviewShadowColor", QStringLiteral("#00000050")).toString(), QColor(0, 0, 0, 0x50));
-    // kabochon_decorations' window shadow; an inactive window's is the configured colour at 3/4 of its alpha unless set
-    m_winShadowOn = style("shadowEnabled", false).toBool();
-    m_winShadowOffsetX = style("shadowOffsetX", 0).toDouble();
-    m_winShadowOffsetY = style("shadowOffsetY", 5).toDouble();
-    m_winShadowSoftness = std::max(0.0, style("shadowSoftness", 30).toDouble());
-    m_winShadowSpread = style("shadowSpread", 5).toDouble();
-    m_winShadowBehind = style("shadowDrawBehindWindow", false).toBool();
-    m_winShadowColor = KabochonColor::parseOr(style("shadowColor", QStringLiteral("#00000077")).toString(), QColor(0, 0, 0, 0x77));
+    const bool eyeliner = config->group(QStringLiteral("Plugins")).readEntry("chiyuki_decoration_bordersEnabled", false);
+    const KConfigGroup eyelinerLook = config->group(QStringLiteral("Effect-chiyuki_decoration_borders"));
+    const auto look = [&](const char *key, const QVariant &fallback) -> QVariant {
+        if (!eyeliner) {
+            // nothing drawn: the switches off, the radius 0
+            const QString k = QLatin1String(key);
+            if (k.endsWith(QLatin1String("Enabled")) || k == QLatin1String("cornerRadius")) {
+                return fallback.typeId() == QMetaType::Bool ? QVariant(false) : QVariant(0);
+            }
+        }
+        return eyelinerLook.readEntry(key, fallback);
+    };
+    // the windows' look is Chiyuki Decoration Borders' (corners, focus ring, border, shadow), drawn the same on the tiles; with Decoration Borders
+    // off the windows have none. An inactive window's shadow is the configured colour at 3/4 of its alpha unless set
+    // an inactive window's is the configured colour at 3/4 of its alpha unless set
+    m_winShadowOn = look("shadowEnabled", false).toBool();
+    m_winShadowOffsetX = look("shadowOffsetX", 0).toDouble();
+    m_winShadowOffsetY = look("shadowOffsetY", 5).toDouble();
+    m_winShadowSoftness = std::max(0.0, look("shadowSoftness", 30).toDouble());
+    m_winShadowSpread = look("shadowSpread", 5).toDouble();
+    m_winShadowBehind = look("shadowDrawBehindWindow", false).toBool();
+    m_winShadowColor = KabochonColor::parseOr(look("shadowColor", QStringLiteral("#00000077")).toString(), QColor(0, 0, 0, 0x77));
     m_winShadowInactive = m_winShadowColor;
     m_winShadowInactive.setAlphaF(m_winShadowColor.alphaF() * 0.75);
-    if (const QString inactive = style("shadowInactiveColor", QString()).toString(); !inactive.isEmpty()) {
+    if (const QString inactive = look("shadowInactiveColor", QString()).toString(); !inactive.isEmpty()) {
         m_winShadowInactive = KabochonColor::parseOr(inactive, m_winShadowInactive);
     }
-    m_ringOn = style("focusRingEnabled", true).toBool();
-    m_ringWidth = style("focusRingWidth", 4).toInt();
-    m_ringColor = KabochonColor::parseOr(style("focusRingActiveColor", QStringLiteral("#7fc8ff")).toString(), QColor(0x7f, 0xc8, 0xff));
-    if (style("focusRingUseAccent", false).toBool()) {
+    m_ringOn = look("focusRingEnabled", true).toBool();
+    m_ringWidth = look("focusRingWidth", 4).toInt();
+    m_ringColor = KabochonColor::parseOr(look("focusRingActiveColor", QStringLiteral("#7fc8ff")).toString(), QColor(0x7f, 0xc8, 0xff));
+    if (look("focusRingUseAccent", false).toBool()) {
         m_ringColor = KabochonColor::accent();
     }
-    m_ringColor = gradientFrom(style("focusRingActiveGradient", QString()).toString(), m_ringColor);
-    m_borderOn = style("borderEnabled", false).toBool();
-    m_borderWidth = std::max(0, style("borderWidth", 4).toInt());
-    m_borderActive = KabochonColor::parseOr(style("borderActiveColor", QStringLiteral("#ffc87f")).toString(), QColor(0xff, 0xc8, 0x7f));
-    if (style("borderUseAccent", false).toBool()) {
+    m_ringColor = gradientFrom(look("focusRingActiveGradient", QString()).toString(), m_ringColor);
+    m_borderOn = look("borderEnabled", false).toBool();
+    m_borderWidth = std::max(0, look("borderWidth", 4).toInt());
+    m_borderActive = KabochonColor::parseOr(look("borderActiveColor", QStringLiteral("#ffc87f")).toString(), QColor(0xff, 0xc8, 0x7f));
+    if (look("borderUseAccent", false).toBool()) {
         m_borderActive = KabochonColor::accent();
     }
-    m_borderActive = gradientFrom(style("borderActiveGradient", QString()).toString(), m_borderActive);
-    m_borderInactive = KabochonColor::parseOr(style("borderInactiveColor", QStringLiteral("#505050")).toString(), QColor(0x50, 0x50, 0x50));
-    m_borderInactive = gradientFrom(style("borderInactiveGradient", QString()).toString(), m_borderInactive);
-    m_cornerRadius = std::max(0, style("cornerRadius", 0).toInt());
+    m_borderActive = gradientFrom(look("borderActiveGradient", QString()).toString(), m_borderActive);
+    m_borderInactive = KabochonColor::parseOr(look("borderInactiveColor", QStringLiteral("#505050")).toString(), QColor(0x50, 0x50, 0x50));
+    m_borderInactive = gradientFrom(look("borderInactiveGradient", QString()).toString(), m_borderInactive);
+    m_cornerRadius = std::max(0, look("cornerRadius", 0).toInt());
     m_hintColor = KabochonColor::parseOr(style("insertHintColor", QStringLiteral("#7fc8ff80")).toString(), QColor(127, 200, 255, 128));
     // the accent gives the colour, the configured colour keeps its transparency; a gradient still wins
     if (style("insertHintUseAccent", false).toBool() && style("insertHintGradient", QString()).toString().isEmpty()) {

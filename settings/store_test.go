@@ -88,14 +88,14 @@ func TestSchemaIsComplete(t *testing.T) {
 			}
 		}
 	}
-	// definition.ts has 172 keys; hotkeyOverlayEntries belongs to the Shortcuts tab
-	if n != 174 {
-		t.Errorf("%d settings, want 174", n)
+	// definition.ts has 143 keys; hotkeyOverlayEntries belongs to the Shortcuts tab
+	if n != 145 {
+		t.Errorf("%d settings, want 145", n)
 	}
 }
 
 func TestLoadReadsKwinrcElseDefault(t *testing.T) {
-	k := &fakeKwinrc{values: map[string]string{"gapsInnerHorizontal": "15", "focusRingUseAccent": "true"}}
+	k := &fakeKwinrc{values: map[string]string{"gapsInnerHorizontal": "15", "insertHintUseAccent": "true"}}
 	st := k.store(testSchema(t))
 	if f := st.fields["gapsInnerHorizontal"]; f.num != 15 || f.text != "15" {
 		t.Errorf("gapsInnerHorizontal: %v %q", f.num, f.text)
@@ -103,8 +103,8 @@ func TestLoadReadsKwinrcElseDefault(t *testing.T) {
 	if f := st.fields["gapsOuterTop"]; f.num != 16 {
 		t.Errorf("gapsOuterTop should be its default 16, got %v", f.num)
 	}
-	if !st.fields["focusRingUseAccent"].on {
-		t.Error("focusRingUseAccent should be on")
+	if !st.fields["insertHintUseAccent"].on {
+		t.Error("insertHintUseAccent should be on")
 	}
 	if len(st.Changed()) != 0 {
 		t.Errorf("nothing changed yet, got %d", len(st.Changed()))
@@ -121,7 +121,7 @@ func TestSaveWritesChangesAndDropsDefaults(t *testing.T) {
 	top := st.fields["gapsOuterTop"]
 	top.num = 20
 	top.changed()
-	ring := st.fields["focusRingUseAccent"]
+	ring := st.fields["insertHintUseAccent"]
 	ring.on = !ring.on
 	ring.changed()
 
@@ -191,13 +191,13 @@ func TestRadioIsOneChoice(t *testing.T) {
 }
 
 func TestDefaultsOfATab(t *testing.T) {
-	k := &fakeKwinrc{values: map[string]string{"gapsInnerHorizontal": "15", "cornerRadius": "16"}}
+	k := &fakeKwinrc{values: map[string]string{"gapsInnerHorizontal": "15", "tabIndicatorWidth": "16"}}
 	st := k.store(testSchema(t))
 	st.Defaults(&st.schema.Tabs[0]) // Layout
 	if st.fields["gapsInnerHorizontal"].num != 16 {
 		t.Error("the Layout tab's gaps should be back to 16")
 	}
-	if st.fields["cornerRadius"].text != "16" {
+	if st.fields["tabIndicatorWidth"].text != "16" {
 		t.Error("another tab's setting should stay")
 	}
 }
@@ -228,7 +228,7 @@ func TestColorPicked(t *testing.T) {
 	}
 }
 
-// Kabochon Border and Kabochon Overview on their own are applied (kabochon-mode standalone) only when one of their keys changed
+// Kabochon Overview on its own is applied (kabochon-mode standalone) only when one of their keys changed
 func TestSaveAppliesStandaloneOnlyWhenItChanged(t *testing.T) {
 	k := &fakeKwinrc{values: map[string]string{}}
 	st := k.store(testSchema(t))
@@ -242,13 +242,13 @@ func TestSaveAppliesStandaloneOnlyWhenItChanged(t *testing.T) {
 	if _, err := st.Save(w); err != nil || calls != 0 {
 		t.Fatalf("another key: %d calls, %v", calls, err)
 	}
-	border := st.fields["standaloneBorder"]
+	border := st.fields["standaloneOverview"]
 	border.on = true
 	border.changed()
 	if _, err := st.Save(w); err != nil || calls != 1 {
-		t.Fatalf("standaloneBorder: %d calls, %v", calls, err)
+		t.Fatalf("standaloneOverview: %d calls, %v", calls, err)
 	}
-	if k.values["standaloneBorder"] != "true" {
-		t.Errorf("standaloneBorder was not written: %q", k.values["standaloneBorder"])
+	if k.values["standaloneOverview"] != "true" {
+		t.Errorf("standaloneOverview was not written: %q", k.values["standaloneOverview"])
 	}
 }

@@ -489,11 +489,11 @@ tests.register("at-startup rules apply for the first 60 seconds", 4, () => {
 tests.register("The look rules go to the effect per window", 7, () => {
     const config = getDefaultConfig();
     config.windowRules = JSON.stringify([
-        { appId: "round", cornerRadius: 12, shadow: { enabled: true, softness: 40, color: "#00000064" }, border: { activeGradient: "from=#f00 to=#00f angle=45" } },
-        { appId: "round", border: { activeColor: "#ff0000", width: 6 } }, // a colour replaces a gradient of an earlier rule
-        { appId: "round", drawBorderWithBackground: false, babaIsFloat: true },
-        { appId: "round", drawBorderWithBackground: true },
-        { appId: "round", title: "Active", focusRing: { activeColor: "#ff0000" } },
+        { appId: "round", tiledState: true, tabIndicator: { activeGradient: "from=#f00 to=#00f angle=45", inactiveColor: "#333333" } },
+        { appId: "round", tabIndicator: { activeColor: "#ff0000" } }, // a colour replaces a gradient of an earlier rule
+        { appId: "round", tiledState: true, babaIsFloat: true },
+        { appId: "round", tiledState: false },
+        { appId: "round", title: "Active", fullscreenBackdropColor: "#ff0000" },
     ]);
     const { workspaceMock } = init(config);
     const round = createClassClient("round");
@@ -501,18 +501,16 @@ tests.register("The look rules go to the effect per window", 7, () => {
     workspaceMock.createWindows(round, plain);
     const id = String(round.internalId);
     const rule = windowDecorations.get(id)!;
-    Assert.equal(rule.cornerRadius, 12);
-    Assert.equal(rule.drawBorderWithBackground, true); // the last rule that sets it wins
+    Assert.equal(rule.tiledState, false); // the last rule that sets it wins
     Assert.equal(rule.babaIsFloat, true);
-    Assert.equal(rule.shadow!.softness, 40);
-    Assert.equal(rule.border!.width, 6);
-    Assert.equal(rule.border!.activeColor, "#ff0000");
-    Assert.equal(rule.border!.activeGradient, undefined);
-    Assert.equal(rule.focusRing, undefined);
+    Assert.equal(rule.tabIndicator!.inactiveColor, "#333333");
+    Assert.equal(rule.tabIndicator!.activeColor, "#ff0000");
+    Assert.equal(rule.tabIndicator!.activeGradient, undefined);
+    Assert.equal(rule.fullscreenBackdropColor, undefined);
     Assert.equal(windowDecorations.get(String(plain.internalId)), undefined);
     round.caption = "Active window";
     round.captionChanged.fire();
-    Assert.equal(windowDecorations.get(id)!.focusRing!.activeColor, "#ff0000");
+    Assert.equal(windowDecorations.get(id)!.fullscreenBackdropColor, "#ff0000");
     workspaceMock.windows.splice(workspaceMock.windows.indexOf(round), 1);
     workspaceMock.windowRemoved.fire(round);
     Assert.equal(windowDecorations.get(id), undefined);

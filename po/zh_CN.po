@@ -35,19 +35,15 @@ msgstr " 毫秒"
 msgid "Window class or regular expression"
 msgstr "窗口类名或正则表达式"
 
-#: WindowRulesEditor.h:82 effect-cpp/config/WindowRulesEditor.h:70
-msgid "Enabled"
-msgstr "启用"
-
-#: WindowRulesEditor.h:239 effect-cpp/config/WindowRulesEditor.h:168
+#: WindowRulesEditor.h:215 effect-cpp/config/WindowRulesEditor.h:144
 msgid "Add match"
 msgstr "添加匹配"
 
-#: WindowRulesEditor.h:309 effect-cpp/config/OverridesEditor.h:70
+#: WindowRulesEditor.h:285 effect-cpp/config/OverridesEditor.h:70
 msgid "nothing set"
 msgstr "未设置"
 
-#: WindowRulesEditor.h:332 effect-cpp/config/SimpleRuleEditors.h:164
+#: WindowRulesEditor.h:308 effect-cpp/config/SimpleRuleEditors.h:164
 msgid "Add rule"
 msgstr "添加规则"
 
@@ -757,171 +753,155 @@ msgstr "是否在启动时打开"
 msgid "A gradient as in the Appearance tab"
 msgstr "与“外观”标签页中相同的渐变"
 
-#: effect-cpp/config/WindowRulesEditor.h:72
-msgid "Use the accent color"
-msgstr "使用强调色"
-
-#: effect-cpp/config/WindowRulesEditor.h:87
-msgid "Draw behind the window"
-msgstr "绘制在窗口后方"
-
-#: effect-cpp/config/WindowRulesEditor.h:99
+#: effect-cpp/config/WindowRulesEditor.h:81
 msgid "Distance from the corner or edge; a share of the screen below 1 as niri"
 msgstr "距角落或边缘的距离；小于 1 的屏幕占比，与 niri 相同"
 
-#: effect-cpp/config/WindowRulesEditor.h:99
+#: effect-cpp/config/WindowRulesEditor.h:81
 msgid "X"
 msgstr "X"
 
-#: effect-cpp/config/WindowRulesEditor.h:100
+#: effect-cpp/config/WindowRulesEditor.h:82
 msgid "Y"
 msgstr "Y"
 
-#: effect-cpp/config/WindowRulesEditor.h:101
+#: effect-cpp/config/WindowRulesEditor.h:83
 msgid "Relative to"
 msgstr "相对于"
 
-#: effect-cpp/config/WindowRulesEditor.h:105
+#: effect-cpp/config/WindowRulesEditor.h:87
 msgid "Tile it (no = open floating)"
 msgstr "将其平铺（no = 以浮动方式打开）"
 
-#: effect-cpp/config/WindowRulesEditor.h:105
+#: effect-cpp/config/WindowRulesEditor.h:87
 msgid "false: the window opens floating"
 msgstr "false: 窗口以浮动方式打开"
 
-#: effect-cpp/config/WindowRulesEditor.h:108
+#: effect-cpp/config/WindowRulesEditor.h:90
 msgid "A share (50%), pixels (800px), a fraction (1/3) or fixed"
 msgstr "占比（50%）、像素（800px）、分数（1/3）或固定"
 
-#: effect-cpp/config/WindowRulesEditor.h:109
+#: effect-cpp/config/WindowRulesEditor.h:91
 msgid "Like the width"
 msgstr "与宽度相同"
 
-#: effect-cpp/config/WindowRulesEditor.h:110
+#: effect-cpp/config/WindowRulesEditor.h:92
 msgid "Open full-screen"
 msgstr "以全屏打开"
 
-#: effect-cpp/config/WindowRulesEditor.h:111
+#: effect-cpp/config/WindowRulesEditor.h:93
 msgid "Open maximized (column)"
 msgstr "以最大化打开（列）"
 
-#: effect-cpp/config/WindowRulesEditor.h:112
+#: effect-cpp/config/WindowRulesEditor.h:94
 msgid "Open maximized to the edges"
 msgstr "最大化到边缘打开"
 
-#: effect-cpp/config/WindowRulesEditor.h:113
+#: effect-cpp/config/WindowRulesEditor.h:95
 msgid "Take the focus when opened"
 msgstr "打开时获得焦点"
 
-#: effect-cpp/config/WindowRulesEditor.h:114
+#: effect-cpp/config/WindowRulesEditor.h:96
 msgid "A virtual desktop name"
 msgstr "虚拟桌面名称"
 
-#: effect-cpp/config/WindowRulesEditor.h:114
+#: effect-cpp/config/WindowRulesEditor.h:96
 msgid "Open on desktop (name)"
 msgstr "在桌面（名称）上打开"
 
-#: effect-cpp/config/WindowRulesEditor.h:115
+#: effect-cpp/config/WindowRulesEditor.h:97
 msgid "Column display"
 msgstr "列显示"
 
-#: effect-cpp/config/WindowRulesEditor.h:116
+#: effect-cpp/config/WindowRulesEditor.h:98
 msgid "Floating position"
 msgstr "浮动位置"
 
-#: effect-cpp/config/WindowRulesEditor.h:116
+#: effect-cpp/config/WindowRulesEditor.h:98
 msgid "niri's default-floating-position"
 msgstr "niri 的 default-floating-position"
 
-#: effect-cpp/config/WindowRulesEditor.h:118
+#: effect-cpp/config/WindowRulesEditor.h:100
 msgid "Minimum width"
 msgstr "最小宽度"
 
-#: effect-cpp/config/WindowRulesEditor.h:119
+#: effect-cpp/config/WindowRulesEditor.h:101
 msgid "Minimum height"
 msgstr "最小高度"
 
-#: effect-cpp/config/WindowRulesEditor.h:120
+#: effect-cpp/config/WindowRulesEditor.h:102
 msgid "Maximum width"
 msgstr "最大宽度"
 
-#: effect-cpp/config/WindowRulesEditor.h:121
+#: effect-cpp/config/WindowRulesEditor.h:103
 msgid "Maximum height"
 msgstr "最大高度"
 
-#: effect-cpp/config/WindowRulesEditor.h:122
+#: effect-cpp/config/WindowRulesEditor.h:104
 msgid "Opacity (0 to 1)"
 msgstr "不透明度（0 到 1）"
 
-#: effect-cpp/config/WindowRulesEditor.h:127
+#: effect-cpp/config/WindowRulesEditor.h:106
 msgid "Full-screen backdrop color"
 msgstr "全屏背景颜色"
 
-#: effect-cpp/config/WindowRulesEditor.h:129
-msgid "Draw the border with a background"
-msgstr "用背景绘制边框"
-
-#: effect-cpp/config/WindowRulesEditor.h:130
-msgid "false: the border and focus ring are outlines only; true: a solid rectangle under the window"
-msgstr "false: 边框和焦点环仅为轮廓；true: 窗口下方为实心矩形"
-
-#: effect-cpp/config/WindowRulesEditor.h:131
+#: effect-cpp/config/WindowRulesEditor.h:107
 msgid "Bob up and down (baba is float)"
 msgstr "上下浮动（baba is float）"
 
-#: effect-cpp/config/WindowRulesEditor.h:132
+#: effect-cpp/config/WindowRulesEditor.h:108
 msgid "Tell the window it is tiled"
 msgstr "告知窗口它已被平铺"
 
-#: effect-cpp/config/WindowRulesEditor.h:132
+#: effect-cpp/config/WindowRulesEditor.h:108
 msgid "false lets the window keep its own rounded corners and shadow"
 msgstr "false 让窗口保留自己的圆角和阴影"
 
-#: effect-cpp/config/WindowRulesEditor.h:167
+#: effect-cpp/config/WindowRulesEditor.h:143
 msgid "Matches (all of them must hold; none = every window)"
 msgstr "匹配（必须全部满足；都不填 = 每个窗口）"
 
-#: effect-cpp/config/WindowRulesEditor.h:172
+#: effect-cpp/config/WindowRulesEditor.h:148
 msgid "Except (a window that fits any of these is skipped)"
 msgstr "例外（符合其中任一条件的窗口会被跳过）"
 
-#: effect-cpp/config/WindowRulesEditor.h:177
+#: effect-cpp/config/WindowRulesEditor.h:153
 msgid "Add exception"
 msgstr "添加例外"
 
-#: effect-cpp/config/WindowRulesEditor.h:192
+#: effect-cpp/config/WindowRulesEditor.h:168
 msgid "Properties"
 msgstr "属性"
 
-#: effect-cpp/config/WindowRulesEditor.h:193
+#: effect-cpp/config/WindowRulesEditor.h:169
 msgid "Add property"
 msgstr "添加属性"
 
-#: effect-cpp/config/WindowRulesEditor.h:230
+#: effect-cpp/config/WindowRulesEditor.h:206
 msgid "An exception"
 msgstr "一个例外"
 
-#: effect-cpp/config/WindowRulesEditor.h:233
+#: effect-cpp/config/WindowRulesEditor.h:209
 msgid "Remove this exception"
 msgstr "移除此例外"
 
-#: effect-cpp/config/WindowRulesEditor.h:287
+#: effect-cpp/config/WindowRulesEditor.h:263
 msgid "except %1"
 msgstr "例外 %1"
 
-#: effect-cpp/config/WindowRulesEditor.h:299
+#: effect-cpp/config/WindowRulesEditor.h:275
 msgid "float"
 msgstr "浮动"
 
-#: effect-cpp/config/WindowRulesEditor.h:299
+#: effect-cpp/config/WindowRulesEditor.h:275
 msgid "tile"
 msgstr "平铺"
 
-#: effect-cpp/config/WindowRulesEditor.h:308
+#: effect-cpp/config/WindowRulesEditor.h:284
 msgid "every window"
 msgstr "每个窗口"
 
-#: effect-cpp/config/WindowRulesEditor.h:330
+#: effect-cpp/config/WindowRulesEditor.h:306
 msgid "Each card is a rule like niri's window-rule: what it matches and what it sets. The last rule that sets a property wins."
 msgstr "每张卡片都是一条类似 niri 的 window-rule 的规则: 它匹配什么以及设置什么。最后设置某属性的规则生效。"
 
@@ -1000,10 +980,6 @@ msgid "A shadow under every desktop in the overview (niri's workspace-shadow)"
 msgstr "概览中每个桌面下方的阴影（niri 的 workspace-shadow）"
 
 #: package/contents/ui/config.ui
-msgid "A soft shadow under every window, like niri's"
-msgstr "每个窗口下方的柔和阴影，如同 niri 的"
-
-#: package/contents/ui/config.ui
 msgid "A strip next to a tabbed column showing its windows"
 msgstr "带标签页的列旁边的条带，显示其窗口"
 
@@ -1044,10 +1020,6 @@ msgid "Also at edges between screens"
 msgstr "屏幕之间的边缘也如此"
 
 #: package/contents/ui/config.ui
-msgid "Also draw the shadow under the window itself, for see-through windows"
-msgstr "对于透明窗口，也在窗口本身下方绘制阴影"
-
-#: package/contents/ui/config.ui
 msgid "Alt"
 msgstr "Alt"
 
@@ -1078,10 +1050,6 @@ msgstr "始终保留一个空桌面"
 #: package/contents/ui/config.ui
 msgid "Always tile"
 msgstr "始终平铺"
-
-#: package/contents/ui/config.ui
-msgid "Always-visible border, drawn inside the window frame"
-msgstr "始终可见的边框，绘制在窗口框架内侧"
 
 #: package/contents/ui/config.ui
 msgid "Animations"
@@ -1122,22 +1090,6 @@ msgstr "阴影的模糊半径"
 #: package/contents/ui/config.ui
 msgid "Blurred wallpaper behind the desktops (instead of the plain backdrop color)"
 msgstr "桌面后方的模糊壁纸（代替纯背景底色）"
-
-#: package/contents/ui/config.ui
-msgid "Border"
-msgstr "边框"
-
-#: package/contents/ui/config.ui
-msgid "Border color of a window that asks for attention"
-msgstr "请求注意的窗口的边框颜色"
-
-#: package/contents/ui/config.ui
-msgid "Border color of other windows"
-msgstr "其他窗口的边框颜色"
-
-#: package/contents/ui/config.ui
-msgid "Border color of the focused window"
-msgstr "聚焦窗口的边框颜色"
 
 #: package/contents/ui/config.ui
 msgid "Bottom"
@@ -1408,20 +1360,8 @@ msgid "Dragging windows"
 msgstr "拖动窗口"
 
 #: package/contents/ui/config.ui
-msgid "Draw a ring around the focused window"
-msgstr "在聚焦的窗口周围绘制一个环"
-
-#: package/contents/ui/config.ui
-msgid "Draw behind the window too"
-msgstr "也在窗口后方绘制"
-
-#: package/contents/ui/config.ui
 msgid "Draw desktop shadows in the overview"
 msgstr "在概览中绘制桌面阴影"
-
-#: package/contents/ui/config.ui
-msgid "Draw window shadows"
-msgstr "绘制窗口阴影"
 
 #: package/contents/ui/config.ui
 msgid "Dynamic desktops"
@@ -1454,10 +1394,6 @@ msgstr "均分可见列"
 #: package/contents/ui/config.ui
 msgid "Every color can be #RRGGBB[AA], a CSS color, or a role of the Plasma color scheme that follows it: accent, highlight, text, window, link, focus, positive... An opacity can follow: text 20%"
 msgstr "每种颜色可以是 #RRGGBB[AA]、CSS 颜色，或 Plasma 配色方案中紧随其后的角色: accent、highlight、text、window、link、focus、positive…… 还可以在后面附加不透明度: text 20%"
-
-#: package/contents/ui/config.ui
-msgid "Every tiled window's shadow is drawn below all tiled windows, so it falls only on the gaps and the wallpaper, not on the neighbouring windows (niri lets the focused window's shadow fall on them). Floating windows still cast onto tiled ones"
-msgstr "每个平铺窗口的阴影都绘制在所有平铺窗口之下，因此只会落在间隙和壁纸上，而不会落到相邻窗口上（niri 允许聚焦窗口的阴影落到它们上面）。浮动窗口仍会投射到平铺窗口上"
 
 #: package/contents/ui/config.ui
 msgid "Expand to available space"
@@ -1538,10 +1474,6 @@ msgstr "聚焦上一个"
 #: package/contents/ui/config.ui
 msgid "Focus right"
 msgstr "向右聚焦"
-
-#: package/contents/ui/config.ui
-msgid "Focus ring"
-msgstr "焦点环"
 
 #: package/contents/ui/config.ui
 msgid "Focus the last active neighbour when a column closes"
@@ -1718,10 +1650,6 @@ msgid "How far the shadow grows past the desktop"
 msgstr "阴影超出桌面延伸的程度"
 
 #: package/contents/ui/config.ui
-msgid "How far the shadow grows past the window"
-msgstr "阴影超出窗口延伸的程度"
-
-#: package/contents/ui/config.ui
 msgid "How long the pointer must rest at the edge before the first step"
 msgstr "指针在边缘停留多久后才开始第一步"
 
@@ -1816,10 +1744,6 @@ msgstr "JSON 规则"
 #: package/contents/ui/config.ui
 msgid "Kabochon"
 msgstr "Kabochon"
-
-#: package/contents/ui/config.ui
-msgid "Kabochon Border also in Plasma mode"
-msgstr "在 Plasma 模式下也使用 Kabochon Border"
 
 #: package/contents/ui/config.ui
 msgid "Kabochon Overview also in Plasma mode"
@@ -2274,10 +2198,6 @@ msgid "Not in niri. A tiled window that a drag leaves floating (dropped with the
 msgstr "niri 中没有。拖动后变为浮动的平铺窗口（按住另一个鼠标键放下、放在拖动弹窗的浮动尺寸上，或关闭了放下时平铺）会移到其屏幕中央，并保持大小。只是被移动的浮动窗口会留在放下的位置"
 
 #: package/contents/ui/config.ui
-msgid "Not in niri. Kabochon Border (the rounded corners, focus ring, border and shadow below) also works without Kabochon: in Plasma mode it decorates every window on its own, as it does in Kabochon mode. Applied at once in Plasma mode"
-msgstr "niri 中没有。Kabochon Border（下面的圆角、焦点环、边框和阴影）不依赖 Kabochon 也能工作: 在 Plasma 模式下它独自装饰每个窗口，与 Kabochon 模式相同。在 Plasma 模式下立即生效"
-
-#: package/contents/ui/config.ui
 msgid "Not in niri. Kabochon Overview also works without Kabochon: in Plasma mode it shows every desktop with its windows in a line, so each one shows whole, and opens with its own shortcut (Meta+O, Kabochon Overview in KWin's shortcuts). Applied at once in Plasma mode"
 msgstr "niri 中没有。Kabochon Overview 不依赖 Kabochon 也能工作: 在 Plasma 模式下，它把每个桌面的窗口排成一行显示，使每个窗口都完整可见，并用自己的快捷键打开（Meta+O，KWin 快捷键中的 Kabochon Overview）。在 Plasma 模式下立即生效"
 
@@ -2487,28 +2407,12 @@ msgid "Right"
 msgstr "右"
 
 #: package/contents/ui/config.ui
-msgid "Ring color of a window that asks for attention"
-msgstr "请求注意的窗口的焦点环颜色"
-
-#: package/contents/ui/config.ui
-msgid "Ring color on the active screen"
-msgstr "活动屏幕上的焦点环颜色"
-
-#: package/contents/ui/config.ui
-msgid "Ring color when the screen is not active"
-msgstr "屏幕非活动时的焦点环颜色"
-
-#: package/contents/ui/config.ui
 msgid "Rounding of each tab. At 0 the tab bar is rounded like the windows"
 msgstr "每个标签页的圆角。为 0 时标签栏与窗口一样圆角"
 
 #: package/contents/ui/config.ui
 msgid "Rounds the corners of each desktop in the overview: its wallpaper and its shadow, and a full-screen window on it. In pixels of the normal view, so it shrinks with the zoom like the windows' corners; 0 keeps them square"
 msgstr "将概览中每个桌面的角变圆: 其壁纸和阴影，以及其上的全屏窗口。以正常视图的像素为单位，因此会像窗口的角一样随缩放而缩小；0 保持直角"
-
-#: package/contents/ui/config.ui
-msgid "Rounds window corners, needs the Kabochon decorations effect (0 = square, like niri's default)"
-msgstr "将窗口角变圆，需要 Kabochon 装饰效果（0 = 直角，与 niri 的默认相同）"
 
 #: package/contents/ui/config.ui
 msgid "Rules"
@@ -2595,18 +2499,6 @@ msgid "Settle time"
 msgstr "稳定时间"
 
 #: package/contents/ui/config.ui
-msgid "Shadow"
-msgstr "阴影"
-
-#: package/contents/ui/config.ui
-msgid "Shadow of unfocused windows. Empty uses the color above"
-msgstr "未聚焦窗口的阴影。留空则使用上面的颜色"
-
-#: package/contents/ui/config.ui
-msgid "Shadows stay under tiled windows"
-msgstr "阴影保持在平铺窗口下方"
-
-#: package/contents/ui/config.ui
 msgid "Share of the screen a column grows or shrinks by with the width keys (niri: set-column-width \"+10%\")"
 msgstr "用宽度键时列增减占屏幕的比例（niri: set-column-width \"+10%\"）"
 
@@ -2627,16 +2519,8 @@ msgid "Shortcuts"
 msgstr "快捷键"
 
 #: package/contents/ui/config.ui
-msgid "Show a border around every window"
-msgstr "在每个窗口周围显示边框"
-
-#: package/contents/ui/config.ui
 msgid "Show a desktop minimap at the right edge"
 msgstr "在右侧边缘显示桌面小地图"
-
-#: package/contents/ui/config.ui
-msgid "Show a focus ring around the focused window"
-msgstr "在聚焦的窗口周围显示焦点环"
 
 #: package/contents/ui/config.ui
 msgid "Show app icons on windows"
@@ -2839,10 +2723,6 @@ msgid "Tell tiled windows they are tiled (square corners, no app shadows)"
 msgstr "告知平铺窗口它们已被平铺（直角，无应用阴影）"
 
 #: package/contents/ui/config.ui
-msgid "The active color follows the accent color chosen in System Settings. A gradient below still wins"
-msgstr "活动颜色跟随系统设置中选择的强调色。下方的渐变仍然优先"
-
-#: package/contents/ui/config.ui
 msgid "The app's icon at the bottom of every window in the overview"
 msgstr "在概览中每个窗口底部显示应用图标"
 
@@ -2867,6 +2747,10 @@ msgid "The window's title at the bottom of every window in the overview: never, 
 msgstr "在概览中每个窗口底部显示窗口标题: 从不、仅指针下的窗口，或所有窗口"
 
 #: package/contents/ui/config.ui
+msgid "The windows' rounded corners, focus ring, border and shadow are drawn by Chiyuki Decoration Borders, a package of its own (github.com/Kasull-454/chiyuki-decoration-borders): set them on the Corners and Borders page of chiyuki-decoration's settings"
+msgstr "窗口的圆角、焦点环、边框和阴影由 Chiyuki Decoration Borders 绘制，它是一个独立的软件包（github.com/Kasull-454/chiyuki-decoration-borders）: 请在 chiyuki-decoration 设置的“角与边框”页面中设置"
+
+#: package/contents/ui/config.ui
 msgid "They stay in their column and fill the screen; you can scroll past them"
 msgstr "它们留在各自的列中并填满屏幕；你可以滚动越过它们"
 
@@ -2879,16 +2763,8 @@ msgid "Thickness"
 msgstr "厚度"
 
 #: package/contents/ui/config.ui
-msgid "Thickness of the border"
-msgstr "边框厚度"
-
-#: package/contents/ui/config.ui
 msgid "Thickness of the indicator strip"
 msgstr "指示条厚度"
-
-#: package/contents/ui/config.ui
-msgid "Thickness of the ring"
-msgstr "焦点环厚度"
 
 #: package/contents/ui/config.ui
 msgid "Thin strip"
@@ -3325,10 +3201,6 @@ msgid "niri's unset-workspace-name"
 msgstr "niri 的 unset-workspace-name"
 
 #: package/contents/ui/config.ui
-msgid "same as color"
-msgstr "与颜色相同"
-
-#: package/contents/ui/config.ui
 msgid "the \"Heights to set\" list in Kabochon's Layout settings"
 msgstr "Kabochon 布局设置中的“要设置的高度”列表"
 
@@ -3345,17 +3217,17 @@ msgid "window's own width"
 msgstr "窗口自身宽度"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1250
+#: package/contents/ui/main.qml:1174
 msgid "Your Tiled Desktops regex is malformed, please review your Kabochon configuration"
 msgstr "你的平铺桌面正则表达式格式有误，请检查你的 Kabochon 配置"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1261
+#: package/contents/ui/main.qml:1185
 msgid "Your Window Rules JSON is malformed, please review your Kabochon configuration"
 msgstr "你的窗口规则 JSON 格式有误，请检查你的 Kabochon 配置"
 
 #. i18n: a notification; the name in the text is the setting of the same name in Kabochon's settings, translate it the same way
-#: package/contents/ui/main.qml:1272
+#: package/contents/ui/main.qml:1196
 msgid "Your preset widths are malformed, please review your Kabochon configuration"
 msgstr "你的预设宽度格式有误，请检查你的 Kabochon 配置"
 
@@ -4177,11 +4049,11 @@ msgctxt "The ISO code of the language of this translation, two letters, keep it 
 msgid "en"
 msgstr "en"
 
-#: tools/kabochon-mode:1141
+#: tools/kabochon-mode:1140
 msgid "Kabochon mode"
 msgstr "Kabochon 模式"
 
-#: tools/kabochon-mode:1177
+#: tools/kabochon-mode:1176
 msgid "Plasma mode"
 msgstr "Plasma 模式"
 
@@ -4289,7 +4161,7 @@ msgstr "你当前使用 Kabochon %1。要立即更新吗？"
 msgid "starts a program: a Plasma command shortcut (tools/niri2kabochon.py --apply makes them)"
 msgstr "启动程序: Plasma 命令快捷键 (由 tools/niri2kabochon.py --apply 生成)"
 
-#: tools/niri2kabochon.py:232 tools/niri2kabochon.py:1148
+#: tools/niri2kabochon.py:232 tools/niri2kabochon.py:1059
 msgid "screenshots are Spectacle's"
 msgstr "截图为 Spectacle 的"
 
@@ -4353,144 +4225,148 @@ msgstr "Kabochon 不认识的按键或修饰键"
 msgid "release actions cannot be bound (kglobalaccel gets no key release)"
 msgstr "释放操作无法绑定 (kglobalaccel 收不到按键释放事件)"
 
-#: tools/niri2kabochon.py:1144
+#: tools/niri2kabochon.py:1045
+msgid "the windows' look (corners, focus ring, border, shadow) is Chiyuki Decoration Borders': github.com/Kasull-454/chiyuki-decoration-borders"
+msgstr "窗口外观（圆角、焦点环、边框、阴影）由 Chiyuki Decoration Borders 负责: github.com/Kasull-454/chiyuki-decoration-borders"
+
+#: tools/niri2kabochon.py:1055
 msgid "KWin scripts cannot read files (tools/niri2kabochon.py follows includes)"
 msgstr "KWin 脚本无法读取文件 (tools/niri2kabochon.py 会跟随 include)"
 
-#: tools/niri2kabochon.py:1145
+#: tools/niri2kabochon.py:1056
 msgid "only its layout, background-color, backdrop-color and hot-corners are mapped; the display setup is Plasma's (Display settings)"
 msgstr "仅映射其 layout、background-color、backdrop-color 和 hot-corners；显示设置属于 Plasma (显示设置)"
 
-#: tools/niri2kabochon.py:1146 tools/niri2kabochon.py:1147
+#: tools/niri2kabochon.py:1057 tools/niri2kabochon.py:1058
 msgid "programs start with Plasma's autostart"
 msgstr "程序通过 Plasma 的自启动启动"
 
-#: tools/niri2kabochon.py:1149
+#: tools/niri2kabochon.py:1060
 msgid "layer-shell surfaces (panels, wallpapers) are Plasma's"
 msgstr "layer-shell 表面 (面板、壁纸) 属于 Plasma"
 
-#: tools/niri2kabochon.py:1150
+#: tools/niri2kabochon.py:1061
 msgid "niri debug options"
 msgstr "niri 调试选项"
 
-#: tools/niri2kabochon.py:1151
+#: tools/niri2kabochon.py:1062
 msgid "environment variables belong to Plasma (~/.config/plasma-workspace/env)"
 msgstr "环境变量属于 Plasma (~/.config/plasma-workspace/env)"
 
-#: tools/niri2kabochon.py:1152
+#: tools/niri2kabochon.py:1063
 msgid "the cursor theme is Plasma's"
 msgstr "光标主题属于 Plasma"
 
-#: tools/niri2kabochon.py:1153
+#: tools/niri2kabochon.py:1064
 msgid "the clipboard is Klipper's"
 msgstr "剪贴板属于 Klipper"
 
-#: tools/niri2kabochon.py:1154
+#: tools/niri2kabochon.py:1065
 msgid "KWin runs XWayland itself"
 msgstr "KWin 自行运行 XWayland"
 
-#: tools/niri2kabochon.py:1155
+#: tools/niri2kabochon.py:1066
 msgid "KWin scripts get no switch events"
 msgstr "KWin 脚本收不到切换事件"
 
-#: tools/niri2kabochon.py:1156 tools/niri2kabochon.py:1172
+#: tools/niri2kabochon.py:1067 tools/niri2kabochon.py:1083
 msgid "Alt+Tab is KWin's Task Switcher"
 msgstr "Alt+Tab 是 KWin 的任务切换器"
 
-#: tools/niri2kabochon.py:1157
+#: tools/niri2kabochon.py:1068
 msgid "KWin scripts have no config reload notice"
 msgstr "KWin 脚本没有配置重载通知"
 
-#: tools/niri2kabochon.py:1158
+#: tools/niri2kabochon.py:1069
 msgid "Plasma's Keyboard settings (tools/niri2kabochon.py --input writes them)"
 msgstr "Plasma 的键盘设置 (由 tools/niri2kabochon.py --input 写入)"
 
-#: tools/niri2kabochon.py:1159
+#: tools/niri2kabochon.py:1070
 msgid "Plasma's Touchpad settings (tools/niri2kabochon.py --input writes them)"
 msgstr "Plasma 的触控板设置 (由 tools/niri2kabochon.py --input 写入)"
 
-#: tools/niri2kabochon.py:1160 tools/niri2kabochon.py:1161
-#: tools/niri2kabochon.py:1162
+#: tools/niri2kabochon.py:1071 tools/niri2kabochon.py:1072
+#: tools/niri2kabochon.py:1073
 msgid "Plasma's Mouse settings"
 msgstr "Plasma 的鼠标设置"
 
-#: tools/niri2kabochon.py:1163
+#: tools/niri2kabochon.py:1074
 msgid "Plasma's Touchscreen settings"
 msgstr "Plasma 的触摸屏设置"
 
-#: tools/niri2kabochon.py:1164
+#: tools/niri2kabochon.py:1075
 msgid "Plasma's Drawing Tablet settings"
 msgstr "Plasma 的数位板设置"
 
-#: tools/niri2kabochon.py:1165
+#: tools/niri2kabochon.py:1076
 msgid "only used when niri runs inside another window"
 msgstr "仅在 niri 运行于另一个窗口内时使用"
 
-#: tools/niri2kabochon.py:1166 tools/niri2kabochon.py:1167
-#: tools/niri2kabochon.py:1168
+#: tools/niri2kabochon.py:1077 tools/niri2kabochon.py:1078
+#: tools/niri2kabochon.py:1079
 msgid "not configurable yet"
 msgstr "尚不可配置"
 
-#: tools/niri2kabochon.py:1169
+#: tools/niri2kabochon.py:1080
 msgid "KWin scripts have no config reload notice to animate"
 msgstr "KWin 脚本没有可执行动画的配置重载通知"
 
-#: tools/niri2kabochon.py:1170
+#: tools/niri2kabochon.py:1081
 msgid "Kabochon has no exit confirmation dialog"
 msgstr "Kabochon 没有退出确认对话框"
 
-#: tools/niri2kabochon.py:1171
+#: tools/niri2kabochon.py:1082
 msgid "the screenshot UI is Spectacle's"
 msgstr "截图界面属于 Spectacle"
 
-#: tools/niri2kabochon.py:1173
+#: tools/niri2kabochon.py:1084
 msgid "Kabochon has one layout for all screens"
 msgstr "Kabochon 对所有屏幕使用同一个布局"
 
-#: tools/niri2kabochon.py:1174
+#: tools/niri2kabochon.py:1085
 msgid "KWin's focus stealing prevention decides"
 msgstr "由 KWin 的焦点防抢占机制决定"
 
-#: tools/niri2kabochon.py:1175
+#: tools/niri2kabochon.py:1086
 msgid "KWin cannot hide a window from screen casts"
 msgstr "KWin 无法在投屏中隐藏窗口"
 
-#: tools/niri2kabochon.py:1176
+#: tools/niri2kabochon.py:1087
 msgid "adaptive sync is set per output in Plasma's Display settings"
 msgstr "自适应同步在 Plasma 的显示设置中按输出单独设置"
 
-#: tools/niri2kabochon.py:1177
+#: tools/niri2kabochon.py:1088
 msgid "Plasma's input settings; KWin has no per-window scroll scaling"
 msgstr "Plasma 的输入设置；KWin 没有按窗口的滚动缩放"
 
-#: tools/niri2kabochon.py:1178
+#: tools/niri2kabochon.py:1089
 msgid "Plasma's input settings"
 msgstr "Plasma 的输入设置"
 
-#: tools/niri2kabochon.py:1179
+#: tools/niri2kabochon.py:1090
 msgid "KWin gives scripts no xdg tiled state"
 msgstr "KWin 不会向脚本提供 xdg 平铺状态"
 
-#: tools/niri2kabochon.py:1180
+#: tools/niri2kabochon.py:1091
 msgid "the blur effect has no per-window script setting"
 msgstr "模糊特效没有按窗口的脚本设置"
 
-#: tools/niri2kabochon.py:1181
+#: tools/niri2kabochon.py:1092
 msgid "KWin draws popups itself"
 msgstr "KWin 自行绘制弹出窗口"
 
-#: tools/niri2kabochon.py:1191
+#: tools/niri2kabochon.py:1102
 msgid "not supported by Kabochon"
 msgstr "Kabochon 不支持"
 
-#: tools/niri2kabochon.py:1298
+#: tools/niri2kabochon.py:1209
 msgid "layout/struts: ignored without gaps (Kabochon's gaps default is 16, niri's too, so add 'gaps 16' to use them)"
 msgstr "layout/struts: 在没有间隙时忽略 (Kabochon 的 gaps 默认值为 16，niri 也是如此，因此添加 'gaps 16' 以使用它们)"
 
-#: tools/niri2kabochon.py:1378
+#: tools/niri2kabochon.py:1286
 msgid "workspace blocks: open-on-output is not mapped (the names are)"
 msgstr "工作区块: open-on-output 未映射 (名称已映射)"
 
-#: tools/niri2kabochon.py:1500
+#: tools/niri2kabochon.py:1406
 msgid "could not read Kabochon's default windowRules, yours replace them"
 msgstr "无法读取 Kabochon 的默认 windowRules，你的配置将替换它们"

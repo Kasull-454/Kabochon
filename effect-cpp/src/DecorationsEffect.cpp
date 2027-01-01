@@ -123,10 +123,11 @@ Gradient solid(const QColor &color)
     return g;
 }
 
-// a tab's gradient for its state (0 active, 1 inactive, 2 urgent): its own, else the focus ring's or the border's
+// a tab's gradient for its state (0 active, 1 inactive, 2 urgent): its own, else niri's focus ring colours
 Gradient tabGradient(const Look &look, int state, double alpha)
 {
-    Gradient g = look.tabColors.set[state] ? look.tabColors.colors[state] : (look.ring.enabled ? look.ring.colors[state] : look.border.colors[state]);
+    static const QColor defaults[3] = {QColor(0x7f, 0xc8, 0xff), QColor(0x50, 0x50, 0x50), QColor(0x9b, 0, 0)};
+    Gradient g = look.tabColors.set[state] ? look.tabColors.colors[state] : solid(defaults[state]);
     g.from.setAlphaF(g.from.alphaF() * alpha);
     g.to.setAlphaF(g.to.alphaF() * alpha);
     return g;
@@ -326,7 +327,7 @@ double Effect::clock() const
 template<class T>
 void Effect::uni(KWin::GLShader *shader, const char *name, const T &value) const
 {
-    QHash<const char *, int> &locations = shader == m_ringShader.get() ? m_ringLocations : shader == m_shadowShader.get() ? m_shadowLocations : m_cornerLocations;
+    QHash<const char *, int> &locations = shader == m_ringShader.get() ? m_ringLocations : m_cornerLocations;
     auto it = locations.find(name);
     if (it == locations.end()) {
         it = locations.insert(name, shader->uniformLocation(name));
@@ -407,7 +408,7 @@ void Effect::prePaintScreen(KWin::ScreenPrePaintData &data KABOCHON_PT_DECL)
 void Effect::warmShaders()
 {
     m_warmed = true;
-    if (!m_cornerShader || !m_ringShader || !m_shadowShader || !KWin::effects->isOpenGLCompositing()) {
+    if (!m_cornerShader || !m_ringShader || !KWin::effects->isOpenGLCompositing()) {
         return;
     }
     const auto texture = KWin::GLTexture::allocate(GL_RGBA8, QSize(64, 64));
@@ -451,21 +452,6 @@ void Effect::warmShaders()
     }
     const std::vector<QVector2D> vertices{{0, 0}, {64, 0}, {0, 64}, {0, 64}, {64, 0}, {64, 64}};
     KWin::GLVertexBuffer *vbo = KWin::GLVertexBuffer::streamingBuffer();
-    vbo->reset();
-    vbo->setVertices(vertices);
-    vbo->render(GL_TRIANGLES);
-    KWin::ShaderManager::instance()->popShader();
-    KWin::ShaderManager::instance()->pushShader(m_shadowShader.get());
-    m_shadowShader->setColorspaceUniforms(KWin::ColorDescription::sRGB, KWin::ColorDescription::sRGB, KWin::RenderingIntent::Perceptual); // the texture is sRGB: no conversion
-    m_shadowShader->setUniform(KWin::GLShader::Mat4Uniform::ModelViewProjectionMatrix, projection);
-    uni(m_shadowShader.get(), "box", QVector4D(8, 8, 48, 48));
-    uni(m_shadowShader.get(), "boxRadius", 8.0f);
-    uni(m_shadowShader.get(), "sigma", 4.0f);
-    uni(m_shadowShader.get(), "window", QVector4D(8, 8, 48, 48));
-    uni(m_shadowShader.get(), "windowRadii", QVector4D(8, 8, 8, 8));
-    uni(m_shadowShader.get(), "cutout", 1.0f);
-    uni(m_shadowShader.get(), "color", QVector4D(0, 0, 0, 0));
-    uni(m_shadowShader.get(), "pixel", 1.0f);
     vbo->reset();
     vbo->setVertices(vertices);
     vbo->render(GL_TRIANGLES);
@@ -777,9 +763,7 @@ Effect::Effect()
         KWin::ShaderTrait::MapTexture | KWin::ShaderTrait::RoundedCorners, QString(), shaderPath(KABOCHON_SHADER_FILE("kabochon_corners", "frag")));
     m_ringShader = KWin::ShaderManager::instance()->generateShaderFromFile(
         KWin::ShaderTraits(), shaderPath(KABOCHON_SHADER_FILE("kabochon_ring", "vert")), shaderPath(KABOCHON_SHADER_FILE("kabochon_ring", "frag")));
-    m_shadowShader = KWin::ShaderManager::instance()->generateShaderFromFile(
-        KWin::ShaderTraits(), shaderPath(KABOCHON_SHADER_FILE("kabochon_ring", "vert")), shaderPath(KABOCHON_SHADER_FILE("kabochon_shadow", "frag")));
-    if (!m_cornerShader || !m_ringShader || !m_shadowShader) {
+    if (!m_cornerShader || !m_ringShader) {
         qCCritical(KABOCHON_DECO) << "Kabochon decorations: shaders not found or not valid, the effect does nothing";
     } else {
         // kabochon_motion mixes the old picture of a translucent window into the corner shader while it cross-fades
@@ -795,7 +779,7 @@ Effect::Effect()
     NiriAnim::startPolling(this); // animation settings of a kwinrc change that nobody announced (not from the paint path)
     m_watcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kwinrc")));
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
-        if (group.name() == QLatin1String("Script-kabochon") || group.name() == QLatin1String("Plugins")) {
+        if (group.name() == QLatin1String("Script-kabochon") || group.name() == QLatin1String("Plugins") || group.name() == QLatin1String("Effect-chiyuki_decoration_borders")) {
             loadSettings();
             KWin::effects->addRepaintFull();
         }
@@ -952,7 +936,6 @@ Effect::Effect()
         m_windowOutputs.remove(w->internalId());
         m_overhangShaped.remove(w->internalId());
         m_windowOpacities.remove(w->internalId());
-        m_lastRing.remove(w->internalId());
         m_parkPainted.remove(w->internalId());
         m_textureView.remove(w->internalId());
         m_viewDrawsWindow.remove(w->internalId());
@@ -978,34 +961,11 @@ bool Effect::blurredBehind(KWin::EffectWindow *w)
 }
 
 #ifdef KABOCHON_BORDER_RADIUS
-// Blur effects round their blur with the window's corner radius; give them Kabochon's while the blur effect is loaded
+// Kabochon no longer rounds windows (their look is Chiyuki Decoration Borders', which sets the blur's and the items' radius itself):
+// a radius it set before is given back, and the window's radius is left alone
 void Effect::syncBlurRadius(KWin::EffectWindow *w)
 {
-    const bool blur = m_blurLoaded;
-    const double radius = blur ? radiusFor(w) : 0;
-    KWin::Window *window = w->window();
-    if (!window) {
-        return;
-    }
-    if (radius > 0) {
-        if (!m_ownRadius.contains(w->internalId())) {
-            m_ownRadius.insert(w->internalId(), window->borderRadius());
-        }
-        // the side an attached tab bar sits on stays square, as the corner shader paints it
-        const bool attached = attachedBarOf(w) > 0;
-        const bool squareLeft = attached && tabsVertical();
-        const bool squareTop = attached && !tabsVertical();
-        const KWin::BorderRadius wanted(squareTop || squareLeft ? 0 : radius,
-                                        squareTop ? 0 : radius,
-                                        radius,
-                                        squareLeft ? 0 : radius);
-        if (window->borderRadius() != wanted) {
-            window->setBorderRadius(wanted);
-        }
-    } else {
-        restoreBlurRadius(w);
-    }
-    syncItemRadius(w, radiusFor(w) > 0);
+    restoreBlurRadius(w);
 }
 
 void Effect::restoreBlurRadius(KWin::EffectWindow *w)
@@ -1019,19 +979,6 @@ void Effect::restoreBlurRadius(KWin::EffectWindow *w)
     }
 }
 
-// KWin clips the window's items with its radius too: drop that while Kabochon's shader rounds the window, or the corner is cut twice
-void Effect::syncItemRadius(KWin::EffectWindow *w, bool kabochonRounds)
-{
-    KWin::WindowItem *item = w->windowItem();
-    KWin::Window *window = w->window();
-    if (!item || !window || !item->windowContainer()) {
-        return;
-    }
-    const KWin::BorderRadius wanted = kabochonRounds ? KWin::BorderRadius() : window->borderRadius();
-    if (item->windowContainer()->borderRadius() != wanted) {
-        item->windowContainer()->setBorderRadius(wanted);
-    }
-}
 #endif
 
 Effect::~Effect()
@@ -1055,7 +1002,6 @@ Effect::~Effect()
 #ifdef KABOCHON_BORDER_RADIUS
     for (KWin::EffectWindow *w : KWin::effects->stackingOrder()) {
         restoreBlurRadius(w);
-        syncItemRadius(w, false);
     }
 #endif
     for (KWin::EffectWindow *w : KWin::effects->stackingOrder()) {
@@ -1242,34 +1188,7 @@ bool Effect::supported()
 Look Effect::parseLook(const QVariantMap &m) const
 {
     Look look;
-    look.cornerRadius = std::max(0, integer(m, "cornerRadius", 0));
     look.tiledState = flag(m, "tiledState", true);
-    auto band = [&](BandStyle &b, const QString &prefix, bool enabled, const char *active, const char *inactive) {
-        b.enabled = flag(m, qPrintable(prefix + QLatin1String("Enabled")), enabled);
-        b.width = std::max(0, integer(m, qPrintable(prefix + QLatin1String("Width")), 4));
-        b.colors[0] = paint(m, prefix + QLatin1String("ActiveColor"), prefix + QLatin1String("ActiveGradient"), QColor(QLatin1String(active)));
-        // the accent replaces the plain colour only; a gradient still wins
-        Gradient unused;
-        if (flag(m, qPrintable(prefix + QLatin1String("UseAccent")), false) && !parseGradient(m.value(prefix + QLatin1String("ActiveGradient")).toString(), unused)) {
-            b.colors[0] = solid(KabochonColor::accent());
-        }
-        b.colors[1] = paint(m, prefix + QLatin1String("InactiveColor"), prefix + QLatin1String("InactiveGradient"), QColor(QLatin1String(inactive)));
-        b.colors[2] = paint(m, prefix + QLatin1String("UrgentColor"), prefix + QLatin1String("UrgentGradient"), QColor(0x9b, 0, 0));
-    };
-    band(look.ring, QStringLiteral("focusRing"), true, "#7fc8ff", "#505050");
-    band(look.border, QStringLiteral("border"), false, "#ffc87f", "#505050");
-
-    ShadowStyle &sh = look.shadow;
-    sh.on = flag(m, "shadowEnabled", false);
-    sh.offsetX = real(m, "shadowOffsetX", 0);
-    sh.offsetY = real(m, "shadowOffsetY", 5);
-    sh.softness = std::max(0.0, real(m, "shadowSoftness", 30));
-    sh.spread = real(m, "shadowSpread", 5);
-    sh.drawBehindWindow = flag(m, "shadowDrawBehindWindow", false);
-    sh.underTiled = flag(m, "shadowUnderTiled", false);
-    sh.color = KabochonColor::parseOr(str(m, "shadowColor", QStringLiteral("#00000077")), QColor(0, 0, 0, 0x77));
-    sh.hasInactiveColor = KabochonColor::parse(str(m, "shadowInactiveColor"), sh.inactiveColor);
-
     static const char *states[3] = {"Active", "Inactive", "Urgent"};
     for (int i = 0; i < 3; ++i) {
         const QString color = QStringLiteral("tabIndicator") + QLatin1String(states[i]) + QLatin1String("Color");
@@ -1291,9 +1210,6 @@ void Effect::applyOverride(Look &look, const QVariantMap &rule) const
     if (QColor c; KabochonColor::parse(rule.value(QStringLiteral("fullscreenBackdropColor")).toString(), c)) {
         look.fullscreenBackdrop = c;
     }
-    if (rule.contains(QStringLiteral("cornerRadius"))) {
-        look.cornerRadius = std::max(0, integer(rule, "cornerRadius", look.cornerRadius));
-    }
     auto colors = [](const QVariantMap &g, const QString &state, bool &set, Gradient &target) {
         Gradient parsed;
         QColor c;
@@ -1306,49 +1222,12 @@ void Effect::applyOverride(Look &look, const QVariantMap &rule) const
             target = parsed;
         }
     };
-    auto band = [&](BandStyle &b, const QVariantMap &g) {
-        if (g.isEmpty()) {
-            return;
-        }
-        b.enabled = flag(g, "enabled", b.enabled);
-        b.width = std::max(0, integer(g, "width", b.width));
-        static const QString names[3] = {QStringLiteral("active"), QStringLiteral("inactive"), QStringLiteral("urgent")};
-        // an explicit colour or gradient in the rule wins over the accent, in the rule or in the global setting
-        if (flag(g, "useAccent", false)) {
-            b.colors[0] = solid(KabochonColor::accent());
-        }
-        for (int i = 0; i < 3; ++i) {
-            bool set = false;
-            colors(g, names[i], set, b.colors[i]);
-        }
-    };
-    if (rule.contains(QStringLiteral("drawBorderWithBackground"))) {
-        look.background = flag(rule, "drawBorderWithBackground", false) ? 1 : 0;
-    }
     look.floating = flag(rule, "floating", false);
     if (rule.contains(QStringLiteral("tiledState"))) {
         look.tiledState = flag(rule, "tiledState", true);
     }
     if (rule.contains(QStringLiteral("babaIsFloat"))) {
         look.baba = flag(rule, "babaIsFloat", false);
-    }
-    band(look.ring, rule.value(QStringLiteral("focusRing")).toMap());
-    band(look.border, rule.value(QStringLiteral("border")).toMap());
-    if (const QVariantMap g = rule.value(QStringLiteral("shadow")).toMap(); !g.isEmpty()) {
-        ShadowStyle &sh = look.shadow;
-        sh.on = flag(g, "enabled", sh.on);
-        sh.offsetX = real(g, "offsetX", sh.offsetX);
-        sh.offsetY = real(g, "offsetY", sh.offsetY);
-        sh.softness = std::max(0.0, real(g, "softness", sh.softness));
-        sh.spread = real(g, "spread", sh.spread);
-        sh.drawBehindWindow = flag(g, "drawBehindWindow", sh.drawBehindWindow);
-        if (QColor c; KabochonColor::parse(str(g, "color"), c)) {
-            sh.color = c;
-        }
-        if (QColor c; KabochonColor::parse(str(g, "inactiveColor"), c)) {
-            sh.hasInactiveColor = true;
-            sh.inactiveColor = c;
-        }
     }
     if (const QVariantMap g = rule.value(QStringLiteral("tabIndicator")).toMap(); !g.isEmpty()) {
         static const QString names[3] = {QStringLiteral("active"), QStringLiteral("inactive"), QStringLiteral("urgent")};
@@ -1416,15 +1295,6 @@ Settings Effect::parseSettings(const QVariantMap &m, bool kabochonEnabled) const
         "Meta+Shift+WheelScrollUp=focus-left\n"
         "Meta+Ctrl+Shift+WheelScrollDown=column-move-right\n"
         "Meta+Ctrl+Shift+WheelScrollUp=column-move-left"));
-    if (!kabochonEnabled) {
-        // Kabochon Border on its own (Plasma mode, standaloneBorder): the same look, on windows that nobody tiles. Every window
-        // is floating (the floating windows' shadow and stacking), and none is told it is tiled: GTK stops resizing a window
-        // from a side it takes for tiled. The insert hint and the tab indicators only ever come from the script
-        s.look.floating = true;
-        s.look.tiledState = false;
-        s.insertHintEnabled = false;
-        s.tabEnabled = false;
-    }
     return s;
 }
 
@@ -1434,6 +1304,10 @@ void Effect::loadSettings()
     auto config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
     config->reparseConfiguration();
     m_kwinrcEnabled = config->group(QStringLiteral("Plugins")).readEntry("kabochonEnabled", false);
+    // Chiyuki Decoration Borders draws the windows' corners: the tab indicators and the insert hint take its radius when it is on
+    m_windowRadius = config->group(QStringLiteral("Plugins")).readEntry("chiyuki_decoration_bordersEnabled", false)
+        ? std::max(0, config->group(QStringLiteral("Effect-chiyuki_decoration_borders")).readEntry("cornerRadius", 0))
+        : 0;
     m_kwinrcMap.clear();
     {
         const KConfigGroup kabochon = config->group(QStringLiteral("Script-kabochon"));
@@ -1459,6 +1333,7 @@ void Effect::applySettings()
     const bool oldEnabled = m_settings.kabochonEnabled;
     const bool oldHeaderColors = m_settings.tabHeaderColors;
     m_settings = parseSettings(map, enabled);
+    m_settings.windowRadius = m_windowRadius;
     if (m_settings.tabHeaderColors != oldHeaderColors) {
         loadTabLabelStyle();
     }
@@ -1543,20 +1418,8 @@ const Look &Effect::lookOf(KWin::EffectWindow *w) const
 
 void Effect::updateReach()
 {
-    auto reachOf = [](const Look &look) {
-        double reach = (look.border.enabled ? look.border.width : 0) + (look.ring.enabled ? look.ring.width : 0) + 2;
-        if (look.shadow.on) {
-            const double sigma = look.shadow.softness / 2;
-            reach = std::max(reach, std::ceil(sigma * 3) + std::max(std::abs(look.shadow.offsetX), std::abs(look.shadow.offsetY)) + std::max(look.shadow.spread, 0.0) + 3);
-        }
-        return reach;
-    };
-    double reach = reachOf(m_settings.look);
-    for (const Look &look : std::as_const(m_looks)) {
-        reach = std::max(reach, reachOf(look));
-    }
+    double reach = 2;
     if (m_settings.tabEnabled) {
-        // the attached bar carries the ring and the shadow above it
         reach = m_settings.tabAttached ? reach + m_settings.tabWidth : std::max<double>(reach, std::abs(m_settings.tabGap) + m_settings.tabWidth + 3);
     }
     m_reach = reach;
@@ -1735,9 +1598,7 @@ void Effect::drawInsertHint(const KWin::RenderTarget &renderTarget, const KWin::
         return;
     }
     const KWin::RectF hint = hintNow();
-    const Look &look = m_settings.look;
-    const double radius = std::min<double>(look.cornerRadius + (look.border.enabled ? look.border.width : 0),
-                                           std::min(hint.width(), hint.height()) / 2);
+    const double radius = std::min<double>(m_settings.windowRadius, std::min(hint.width(), hint.height()) / 2);
     KWin::ShaderManager::instance()->pushShader(m_ringShader.get());
     setOutputColorspace(m_ringShader.get(), renderTarget);
     m_ringShader->setUniform(KWin::GLShader::Mat4Uniform::ModelViewProjectionMatrix, logicalProjection(viewport));
@@ -1789,7 +1650,6 @@ void Effect::setGradient(KWin::GLShader *shader, int layer, const Gradient &g, c
 // the hint is drawn under the dragged window, which stays on top of it like in niri
 KABOCHON_PAINT_RET Effect::paintScreen(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, int mask, const KWin::Region &deviceRegion, KWin::LogicalOutput *screen)
 {
-    m_tiledShadowsDrawn = false;
     m_hintWindowPainted.reset();
     const bool result = KABOCHON_CALL(OffscreenEffect::paintScreen(renderTarget, viewport, mask, deviceRegion, screen));
     if (!m_insertHint.isEmpty() && isActive()) {
@@ -1813,12 +1673,6 @@ KABOCHON_PAINT_RET Effect::paintScreen(const KWin::RenderTarget &renderTarget, c
         drawInsertHint(renderTarget, viewport, region);
     }
     KABOCHON_RET(result);
-}
-
-// a tiled window: Kabochon's shadow is drawn for it and it is not floating (Kabochon keeps floating windows above the tiled ones)
-bool Effect::shadowUnderTiled(KWin::EffectWindow *w) const
-{
-    return decorated(w) && lookOf(w).shadow.on && lookOf(w).shadow.underTiled && !lookOf(w).floating && !w->keepAbove() && !w->data(CaptureRole).toBool();
 }
 
 // where paintWindow puts the window this frame (the same offsets, without the scale)
@@ -2203,8 +2057,7 @@ void Effect::reconfigure(ReconfigureFlags)
 
 bool Effect::isActive() const
 {
-    // also without the script: loaded in Plasma mode it is Kabochon Border on its own (see parseSettings)
-    return m_cornerShader && m_ringShader && m_shadowShader;
+    return m_cornerShader && m_ringShader && m_settings.kabochonEnabled;
 }
 
 bool Effect::provides(Feature feature)
@@ -2264,28 +2117,6 @@ bool Effect::decoratable(KWin::EffectWindow *w) const
 bool Effect::decorated(KWin::EffectWindow *w) const
 {
     return decoratable(w) && expandedProgress(w) < 1.0;
-}
-
-// A maximized window keeps its border and focus ring: they would lie outside the work area (over a panel, off the screen), so
-// they go inside the window's edges as it grows, and its corners stay square. A full-screen window (a video, a game) has none
-bool Effect::bordered(KWin::EffectWindow *w) const
-{
-    return decoratable(w) && (!w->isFullScreen() || expandedProgress(w) < 1.0);
-}
-
-double Effect::borderFade(KWin::EffectWindow *w) const
-{
-    return w->isFullScreen() ? 1.0 - expandedProgress(w) : 1.0;
-}
-
-double Effect::borderInset(KWin::EffectWindow *w) const
-{
-    if (w->isFullScreen()) {
-        return 0;
-    }
-    const Look &look = lookOf(w);
-    const double bands = (look.border.enabled ? look.border.width : 0) + (w == m_active && look.ring.enabled ? look.ring.width : 0);
-    return bands * expandedProgress(w);
 }
 
 // niri's tiled-state (prefer-no-csd): windows that Kabochon decorates are told they are tiled, so libadwaita and GTK draw square corners
@@ -2355,38 +2186,16 @@ void Effect::syncTiledState(KWin::EffectWindow *w, bool off)
 #endif
 }
 
+// the windows' corner radius where Kabochon draws next to them (tab indicators, the insert hint): Chiyuki Decoration Borders', which
+// rounds the windows; square when maximized or full screen
 double Effect::radiusFor(KWin::EffectWindow *w) const
 {
     if (!decorated(w)) {
         return 0;
     }
-    const double radius = lookOf(w).cornerRadius * (1.0 - expandedProgress(w));
-    // an attached tab bar and its window are one rounded shape: no rounder than the bar is thick
+    const double radius = m_settings.windowRadius * (1.0 - expandedProgress(w));
     const double bar = attachedBarOf(w);
     return bar > 0 ? std::min(radius, bar) : radius;
-}
-
-// an opaque border or ring covers the corner's edge, so the corner can reach under it without a seam between them
-bool Effect::edgeCovered(KWin::EffectWindow *w) const
-{
-    const Look &look = lookOf(w);
-    const bool active = w == m_active;
-    const bool urgent = m_urgent.contains(w->internalId());
-    const bool border = look.border.enabled && look.border.width > 0;
-    const bool ring = active && look.ring.enabled && look.ring.width > 0;
-    const auto opaque = [](const Gradient &g) {
-        return g.from.alpha() == 255 && g.to.alpha() == 255;
-    };
-    if (!border && !ring) {
-        return false;
-    }
-    if (border && !opaque(look.border.colors[urgent ? 2 : (active ? 0 : 1)])) {
-        return false;
-    }
-    if (ring && !opaque(look.ring.colors[urgent ? 2 : 0])) {
-        return false;
-    }
-    return (border ? look.border.width : 0) + (ring ? look.ring.width : 0) >= 2;
 }
 
 KWin::RectF Effect::outerBounds(KWin::EffectWindow *w) const
@@ -2420,13 +2229,6 @@ void Effect::repaintAround(KWin::EffectWindow *w)
 
 void Effect::prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w, KWin::WindowPrePaintData &data KABOCHON_PT_DECL)
 {
-    if (radiusFor(w) > 0 || (decorated(w) && lookOf(w).shadow.on)) {
-        data.setTranslucent();
-    }
-    if (decorated(w)) {
-        // KWin clips a window that is not transformed to its bounding rect, which cut the ring away
-        data.setTransformed();
-    }
     if (m_windowOutputs.contains(w->internalId())) {
         // painted clipped to its strip's output (see paintWindow); KWin's opaque-region culling would otherwise leave a hole
         // on the neighbouring output where the clipped part of this window would have been
@@ -2562,12 +2364,12 @@ KABOCHON_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, co
         fillRect(renderTarget, viewport, KWin::RectF(w->frameGeometry()), background, deviceRegion, data.opacity());
         KABOCHON_RET(true);
     }
-    const double radius = radiusFor(w);
-    // with Kabochon's own shadow the one in the window's texture would be a second one under it: the decoration's, and a
-    // client's (GTK's client-side shadow, KWindowShadow) around a window without a decoration
-    const bool hideShadow = decorated(w) && lookOf(w).shadow.on;
+    // the window goes through the corner shader only for kabochon_motion's cross-fade of a translucent window (the corners,
+    // the border and the shadow are Chiyuki Decoration Borders')
+    const double radius = 0;
+    const bool hideShadow = false;
     const auto *mix = static_cast<const KabochonMix::Info *>(w->data(KabochonMix::Role).value<void *>());
-    if (radius > 0 || hideShadow || mix) {
+    if (mix) {
         const double scale = w->screen() ? w->screen()->scale() : 1.0;
         const auto frame = kabochonScaled(KWin::snapToPixels(w->frameGeometry(), scale), scale);
         const auto expanded = kabochonScaled(KWin::snapToPixels(w->expandedGeometry(), scale), scale);
@@ -2582,9 +2384,7 @@ KABOCHON_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, co
         uni(m_cornerShader.get(), "hideShadow", hideShadow ? 1.0f : 0.0f);
         const bool attached = attachedBarOf(w) > 0;
         uni(m_cornerShader.get(), "square", QVector2D(attached && tabsVertical() ? 1 : 0, attached && !tabsVertical() ? 1 : 0));
-        // a fading border or ring no longer covers the corner, which then has to end at the rounded edge
-        const bool covered = radius > 0 && data.opacity() * w->opacity() * (1.0 - expandedProgress(w)) >= 0.999 && edgeCovered(w);
-        uni(m_cornerShader.get(), "grow", covered ? 1.0f : 0.0f);
+        uni(m_cornerShader.get(), "grow", 0.0f);
         {
             // the part of the frame the client declared opaque (one rectangle, the usual case): its alpha is not shown
             QVector4D opaque(0, 0, 0, 0);
@@ -2613,25 +2413,6 @@ KABOCHON_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, co
         const KWin::RectF f = w->frameGeometry();
         const KWin::RectF painted(f.x() + data.xTranslation(), f.y() + data.yTranslation(), f.width() * data.xScale(), f.height() * data.yScale());
         drawBackdrop(renderTarget, viewport, w, painted, deviceRegion, data.opacity() * w->opacity());
-        if (decorated(w) && lookOf(w).shadow.on) {
-            if (shadowUnderTiled(w) && !w->isDeleted() && data.opacity() >= 0.999) {
-                // "Shadows stay under tiled windows": the first tiled window painted in this screen paint draws the shadows of all
-                // of them, so none falls on a tiled neighbour (floating windows, above the tiled ones, still cast onto them)
-                if (!m_tiledShadowsDrawn) {
-                    m_tiledShadowsDrawn = true;
-                    for (KWin::EffectWindow *other : KWin::effects->stackingOrder()) {
-                        if (other == w || !shadowUnderTiled(other) || other->isDeleted() || other->isMinimized() || !other->isOnCurrentDesktop()
-                            || !other->isVisible() || isParked(other)) {
-                            continue;
-                        }
-                        drawShadow(renderTarget, viewport, other, paintedFrameOf(other), deviceRegion, alphaOf(other->internalId()) * other->opacity() * (1.0 - expandedProgress(other)));
-                    }
-                    drawShadow(renderTarget, viewport, w, painted, deviceRegion, alphaOf(w->internalId()) * w->opacity() * (1.0 - expandedProgress(w)));
-                }
-            } else {
-                drawShadow(renderTarget, viewport, w, painted, deviceRegion, data.opacity() * w->opacity() * (1.0 - expandedProgress(w)));
-            }
-        }
     }
     if (!m_insertHint.isEmpty() && !m_hintWindow.isNull() && w->internalId() == m_hintWindow && isActive() && !w->data(CaptureRole).toBool()) {
         drawInsertHint(renderTarget, viewport, deviceRegion);
@@ -2643,19 +2424,6 @@ KABOCHON_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, co
                                       << qRound(f.width() * data.xScale()) << qRound(f.height() * data.yScale())
                                       << "frame" << qRound(f.x()) << qRound(f.y()) << qRound(f.width()) << qRound(f.height())
                                       << "cur" << qRound(KWin::effects->cursorPos().x()) << qRound(KWin::effects->cursorPos().y());
-    }
-    if (bordered(w) && !w->data(CaptureRole).toBool()) {
-        const Look &fillLook = lookOf(w);
-        const bool withBackground = fillLook.background >= 0 ? fillLook.background == 1 : (!w->hasDecoration() && !blurredBehind(w));
-        if (withBackground && ((fillLook.border.enabled && fillLook.border.width > 0) || (w == m_active && fillLook.ring.enabled && fillLook.ring.width > 0))) {
-            const KWin::RectF frame = w->frameGeometry();
-            const double in = borderInset(w);
-            const KWin::RectF visual = KWin::RectF(frame.x() + data.xTranslation(), frame.y() + data.yTranslation(),
-                                                   frame.width() * data.xScale(), frame.height() * data.yScale())
-                                           .adjusted(in, in, -in, -in);
-            m_lastRing.insert(w->internalId(), QRectF(visual));
-            drawRing(renderTarget, viewport, w, visual, deviceRegion, data.opacity() * w->opacity() * borderFade(w), true);
-        }
     }
     // Kabochon's dimming of the window itself, after KWin's blur (which runs before this effect) and without the ring or shadow,
     // like KWin's own window opacity, which would fade the blur too
@@ -2705,15 +2473,6 @@ KABOCHON_PAINT_RET Effect::drawWindow(const KWin::RenderTarget &renderTarget, co
 
     // KWin applies the window's own opacity (a script fading it) inside its item, not in data
     const double fade = decorated(w) ? (1.0 - expandedProgress(w)) * w->opacity() : 0.0;
-    const Look &look = lookOf(w);
-    if (bordered(w) && ((look.border.enabled && look.border.width > 0) || (w == m_active && look.ring.enabled && look.ring.width > 0))) {
-        const KWin::RectF frame = w->frameGeometry();
-        const double in = borderInset(w);
-        const KWin::RectF visual = KWin::RectF(frame.x() + data.xTranslation(), frame.y() + data.yTranslation(),
-                                               frame.width() * data.xScale(), frame.height() * data.yScale())
-                                       .adjusted(in, in, -in, -in);
-        drawRing(renderTarget, viewport, w, visual, deviceRegion, data.opacity() * w->opacity() * borderFade(w));
-    }
     if (const TabGroup *group = tabGroupOf(w); group && group->windows.value(group->active) == w->internalId()) {
         if (m_settings.tabEnabled && isActive() && fade > 0 && (group->windows.size() >= 2 || !m_settings.tabHideWhenSingle)) {
             const KWin::RectF frame = w->frameGeometry();
@@ -3344,149 +3103,6 @@ void Effect::wheelOnTab(const QPointF &pos, int step)
     if (KWin::EffectWindow *target = KWin::effects->findWindow(hit->windows[next]); target && target != current) {
         KWin::effects->activateWindow(target);
     }
-}
-
-// niri's focus ring and border: the border is a band along the window's rounded frame, the ring a band around it
-void Effect::drawRing(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, const KWin::RectF &windowFrame, const KWin::Region &deviceRegion, double opacity, bool fill)
-{
-    const KWin::RectF frame = withAttachedBar(w, windowFrame);
-    const Look &look = lookOf(w);
-    const bool active = w == m_active;
-    const bool urgent = m_urgent.contains(w->internalId());
-    bool border = look.border.enabled && look.border.width > 0;
-    if (border && !active && m_active && m_active->frameGeometry() == w->frameGeometry()) {
-        border = false;
-    }
-    bool ring = active && look.ring.enabled && look.ring.width > 0;
-    if (fill && border) {
-        ring = false;
-    }
-    if (!border && !ring) {
-        return;
-    }
-    const int borderWidth = look.border.enabled ? look.border.width : 0;
-    const int ringWidth = ring ? look.ring.width : 0;
-    const double reach = borderWidth + ringWidth + 2;
-    const KWin::RectF bounds = frame.adjusted(-reach, -reach, reach, reach);
-    const double radius = std::min<double>(radiusFor(w), std::min(frame.width(), frame.height()) / 2);
-    const QRectF frameF(frame.x(), frame.y(), frame.width(), frame.height());
-    QRectF viewArea = frameF;
-    if (const auto *output = w->screen()) {
-        viewArea = QRectF(output->geometry());
-    }
-
-    KWin::ShaderManager::instance()->pushShader(m_ringShader.get());
-    setOutputColorspace(m_ringShader.get(), renderTarget);
-    m_ringShader->setUniform(KWin::GLShader::Mat4Uniform::ModelViewProjectionMatrix, logicalProjection(viewport));
-    uni(m_ringShader.get(), "rect", QVector4D(frame.x(), frame.y(), frame.width(), frame.height()));
-    uni(m_ringShader.get(), "radii", QVector4D(radius, radius, radius, radius));
-    uni(m_ringShader.get(), "bands", QVector2D(borderWidth, ringWidth));
-    uni(m_ringShader.get(), "layers", fill ? QVector3D(0, 0, 1) : QVector3D(border ? 1 : 0, ring ? 1 : 0, 0));
-    uni(m_ringShader.get(), "pixel", float(1.0 / viewport.scale()));
-    uni(m_ringShader.get(), "alpha", float(opacity));
-    if (fill) {
-        const Gradient &g = border ? look.border.colors[urgent ? 2 : (active ? 0 : 1)] : look.ring.colors[urgent ? 2 : 0];
-        const int outer = border ? borderWidth : ringWidth;
-        setGradient(m_ringShader.get(), 2, g, g.viewRelative ? viewArea : frameF.adjusted(-outer, -outer, outer, outer));
-    }
-    if (border && !fill) {
-        const Gradient &g = look.border.colors[urgent ? 2 : (active ? 0 : 1)];
-        setGradient(m_ringShader.get(), 0, g, g.viewRelative ? viewArea : frameF.adjusted(-borderWidth, -borderWidth, borderWidth, borderWidth));
-    }
-    if (ring && !fill) {
-        const Gradient &g = look.ring.colors[urgent ? 2 : 0];
-        const int outer = (border ? borderWidth : 0) + ringWidth;
-        setGradient(m_ringShader.get(), 1, g, g.viewRelative ? viewArea : frameF.adjusted(-outer, -outer, outer, outer));
-    }
-    std::vector<QVector2D> vertices;
-    if (KABOCHON_PAINT().isDebugEnabled()) {
-        const auto r = viewport.mapFromDeviceCoordinates(KWin::RectF(deviceRegion.boundingRect()));
-        qCDebug(KABOCHON_PAINT).noquote() << "RING region" << r.x() << r.y() << r.width() << r.height() << "frame" << frame.x() << frame.y() << frame.width() << frame.height()
-                                      << "expanded" << w->expandedGeometry().x() << w->expandedGeometry().y() << w->expandedGeometry().width() << w->expandedGeometry().height();
-    }
-    // a border or a ring is only around the window: leave the inside out, like the shadow does (the fill covers all of it)
-    const double inset = std::ceil(radius) + 1;
-    const QRectF inner = frameF.adjusted(inset, inset, -inset, -inset);
-    const QRectF boundsF(bounds.x(), bounds.y(), bounds.width(), bounds.height());
-    const QRectF i = inner.intersected(boundsF);
-    if (fill || inner.width() <= 0 || inner.height() <= 0 || i.isEmpty()) {
-        appendQuads(vertices, viewport, deviceRegion, bounds);
-    } else {
-        appendQuads(vertices, viewport, deviceRegion, KWin::RectF(boundsF.left(), boundsF.top(), boundsF.width(), i.top() - boundsF.top()));
-        appendQuads(vertices, viewport, deviceRegion, KWin::RectF(boundsF.left(), i.bottom(), boundsF.width(), boundsF.bottom() - i.bottom()));
-        appendQuads(vertices, viewport, deviceRegion, KWin::RectF(boundsF.left(), i.top(), i.left() - boundsF.left(), i.height()));
-        appendQuads(vertices, viewport, deviceRegion, KWin::RectF(i.right(), i.top(), boundsF.right() - i.right(), i.height()));
-    }
-    renderBlended(vertices);
-    KWin::ShaderManager::instance()->popShader();
-}
-
-void Effect::drawShadow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, const KWin::RectF &windowFrame, const KWin::Region &deviceRegion, double opacity)
-{
-    const KWin::RectF frame = withAttachedBar(w, windowFrame);
-    const Look &look = lookOf(w);
-    const ShadowStyle &sh = look.shadow;
-    const bool active = w == m_active;
-    if (!sh.on || opacity <= 0 || (!active && m_active && m_active->frameGeometry() == w->frameGeometry())) {
-        return;
-    }
-    const double scale = viewport.scale();
-    auto ceilPx = [scale](double v) { return std::ceil(v * scale) / scale; };
-    const double sigma = sh.softness / 2;
-    const double width = ceilPx(sigma * 3);
-    double offX = ceilPx(sh.offsetX), offY = ceilPx(sh.offsetY);
-    const double spread = std::copysign(ceilPx(std::abs(sh.spread)), sh.spread);
-    offX -= spread;
-    offY -= spread;
-    const double radius = std::min<double>(radiusFor(w), std::min(frame.width(), frame.height()) / 2);
-    const double boxW = spread >= 0 ? frame.width() + 2 * spread : std::max(0.0, frame.width() - 2 * -spread);
-    const double boxH = spread >= 0 ? frame.height() + 2 * spread : std::max(0.0, frame.height() - 2 * -spread);
-    const double boxRadius = radius > 0 ? std::max(0.0, radius + spread) : 0.0;
-    const QRectF box(frame.x() + offX, frame.y() + offY, boxW, boxH);
-    const QRectF bounds = box.adjusted(-width, -width, width, width);
-    QColor color = sh.color;
-    if (!active) {
-        if (sh.hasInactiveColor) {
-            color = sh.inactiveColor;
-        } else {
-            color.setAlphaF(color.alphaF() * 0.75);
-        }
-    }
-    const double alpha = color.alphaF() * opacity;
-    if (alpha <= 0) {
-        return;
-    }
-
-    KWin::ShaderManager::instance()->pushShader(m_shadowShader.get());
-    setOutputColorspace(m_shadowShader.get(), renderTarget);
-    m_shadowShader->setUniform(KWin::GLShader::Mat4Uniform::ModelViewProjectionMatrix, logicalProjection(viewport));
-    uni(m_shadowShader.get(), "box", QVector4D(box.x(), box.y(), box.width(), box.height()));
-    uni(m_shadowShader.get(), "boxRadius", float(boxRadius));
-    uni(m_shadowShader.get(), "sigma", float(sigma));
-    uni(m_shadowShader.get(), "window", QVector4D(frame.x(), frame.y(), frame.width(), frame.height()));
-    uni(m_shadowShader.get(), "windowRadii", QVector4D(radius, radius, radius, radius));
-    uni(m_shadowShader.get(), "cutout", sh.drawBehindWindow ? 0.0f : 1.0f);
-    uni(m_shadowShader.get(), "color", QVector4D(color.redF() * alpha, color.greenF() * alpha, color.blueF() * alpha, alpha));
-    uni(m_shadowShader.get(), "pixel", float(1.0 / scale));
-
-    std::vector<QVector2D> vertices;
-    if (sh.drawBehindWindow) {
-        appendQuads(vertices, viewport, deviceRegion, KWin::RectF(bounds));
-    } else {
-        const double inset = std::ceil(radius) + 1;
-        const QRectF inner = QRectF(frame.x(), frame.y(), frame.width(), frame.height()).adjusted(inset, inset, -inset, -inset);
-        const QRectF i = inner.intersected(bounds);
-        if (inner.width() <= 0 || inner.height() <= 0 || i.isEmpty()) {
-            appendQuads(vertices, viewport, deviceRegion, KWin::RectF(bounds));
-        } else {
-            appendQuads(vertices, viewport, deviceRegion, KWin::RectF(bounds.left(), bounds.top(), bounds.width(), i.top() - bounds.top()));
-            appendQuads(vertices, viewport, deviceRegion, KWin::RectF(bounds.left(), i.bottom(), bounds.width(), bounds.bottom() - i.bottom()));
-            appendQuads(vertices, viewport, deviceRegion, KWin::RectF(bounds.left(), i.top(), i.left() - bounds.left(), i.height()));
-            appendQuads(vertices, viewport, deviceRegion, KWin::RectF(i.right(), i.top(), bounds.right() - i.right(), i.height()));
-        }
-    }
-    renderBlended(vertices);
-    KWin::ShaderManager::instance()->popShader();
 }
 
 // niri's fullscreen-backdrop-color: a solid rectangle around a full-screen window, the size of the window's own tile

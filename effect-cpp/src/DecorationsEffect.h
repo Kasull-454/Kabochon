@@ -69,25 +69,6 @@ struct Gradient
     }
 };
 
-struct BandStyle
-{
-    bool enabled = true;
-    int width = 4;
-    Gradient colors[3];
-};
-
-struct ShadowStyle
-{
-    bool on = false;
-    double offsetX = 0, offsetY = 5;
-    double softness = 30, spread = 5;
-    bool drawBehindWindow = false;
-    bool underTiled = false; // every tiled window's shadow is drawn below all tiled windows
-    QColor color = QColor(0, 0, 0, 0x77);
-    bool hasInactiveColor = false;
-    QColor inactiveColor;
-};
-
 struct TabColors
 {
     bool set[3] = {false, false, false};
@@ -96,13 +77,8 @@ struct TabColors
 
 struct Look
 {
-    int cornerRadius = 0;
-    BandStyle ring{true, 4, {}};
-    BandStyle border{false, 4, {}};
-    ShadowStyle shadow;
     TabColors tabColors;
     QColor fullscreenBackdrop;
-    int background = -1;
     bool baba = false;
     bool floating = false; // not tiled (set by the script)
     bool tiledState = true; // niri's tiled-state: tell the window (xdg toplevel) it is tiled
@@ -111,6 +87,8 @@ struct Look
 struct Settings
 {
     bool kabochonEnabled = false;
+    // the windows' corner radius, Chiyuki Decoration Borders' (which draws the windows' look): tab indicators and the insert hint match it
+    int windowRadius = 0;
     Look look;
     bool tabEnabled = true;
     int tabWidth = 4;
@@ -233,9 +211,6 @@ public Q_SLOTS:
     // the effects here know that a parked column is also moved sideways (KabochonPark.h). After an update KWin keeps the old
     // effects until the next login while the new script already runs: the script asks before it relies on it
     Q_SCRIPTABLE int parkVersion() { return 1; }
-    // "config" once the script has sent its settings to this instance (for tests/test-mode.sh)
-    // test hook: where the ring (or border) of the window with this internal id was last drawn ("x,y,w,h", logical px), "" if never
-    Q_SCRIPTABLE QString debugRing(const QString &id) const { const auto it = m_lastRing.constFind(QUuid::fromString(id)); return it == m_lastRing.constEnd() ? QString() : QStringLiteral("%1,%2,%3,%4").arg(it->x(), 0, 'f', 2).arg(it->y(), 0, 'f', 2).arg(it->width(), 0, 'f', 2).arg(it->height(), 0, 'f', 2); }
     // test hook: the insert hint now shown ("x,y,w,h"), "" when none
     Q_SCRIPTABLE QString debugHint() const { return m_insertHint.isEmpty() ? QString() : QStringLiteral("%1,%2,%3,%4").arg(m_insertHint.x(), 0, 'f', 1).arg(m_insertHint.y(), 0, 'f', 1).arg(m_insertHint.width(), 0, 'f', 1).arg(m_insertHint.height(), 0, 'f', 1); }
     Q_SCRIPTABLE QString debugState() { return m_haveConfig ? QStringLiteral("config") : QStringLiteral("none"); }
@@ -253,7 +228,6 @@ public Q_SLOTS:
     Q_SCRIPTABLE void reloadSettings(const QString &unused);
 
 private:
-    QHash<QUuid, QRectF> m_lastRing;
     int m_generation = KabochonDBus::newGeneration();
     void loadSettings();
     void applySettings();
@@ -268,12 +242,6 @@ private:
     void bind(Qt::KeyboardModifiers modifiers, const QString &trigger, const QString &shortcut, int cooldownMs);
     bool decoratable(KWin::EffectWindow *w) const;
     bool decorated(KWin::EffectWindow *w) const;
-    // the border and the focus ring are drawn: also on a maximized window, inside its edges (not on a full-screen one)
-    bool bordered(KWin::EffectWindow *w) const;
-    // how far the border and ring of `w` are moved inside its frame, in px: 0 normally, all of their width once maximized
-    double borderInset(KWin::EffectWindow *w) const;
-    // the border's and ring's opacity: a full-screen window fades them out as it grows, a maximized one keeps them
-    double borderFade(KWin::EffectWindow *w) const;
     // niri's tiled-state: the xdg_toplevel tiled states of every window follow the setting and the window's rule
     void syncTiledStates();
     void syncTiledState(KWin::EffectWindow *w, bool off = false);
@@ -281,7 +249,6 @@ private:
     QSet<QUuid> m_tiledSent; // windows that have been told they are tiled
     bool m_tiledPending = false;
     double radiusFor(KWin::EffectWindow *w) const;
-    bool edgeCovered(KWin::EffectWindow *w) const;
     double expandedProgress(KWin::EffectWindow *w) const;
     double tabProgress(const TabGroup &group) const;
     double clock() const;
@@ -290,14 +257,12 @@ private:
     double reach() const;
     const TabGroup *tabGroupOf(KWin::EffectWindow *w) const;
     void drawTabIndicator(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, const TabGroup &group, KWin::EffectWindow *active, const KWin::RectF &frame, const KWin::Region &deviceRegion, double opacity, double progress);
-    void drawShadow(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, const KWin::RectF &frame, const KWin::Region &deviceRegion, double opacity);
     void drawBackdrop(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, const KWin::RectF &painted, const KWin::Region &deviceRegion, double opacity);
     void setGradient(KWin::GLShader *shader, int layer, const Gradient &gradient, const QRectF &area) const;
     template<class T> void uni(KWin::GLShader *shader, const char *name, const T &value) const;
-    mutable QHash<const char *, int> m_ringLocations, m_shadowLocations, m_cornerLocations; // uniform locations, see uni()
+    mutable QHash<const char *, int> m_ringLocations, m_cornerLocations; // uniform locations, see uni()
     void clickOnTab(const QPointF &pos);
     void fillRect(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, const KWin::RectF &rect, const QColor &color, const KWin::Region &deviceRegion, double opacity);
-    void drawRing(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w, const KWin::RectF &frame, const KWin::Region &deviceRegion, double opacity, bool fill = false);
 
     Settings m_settings;
     double m_reach = 12;
@@ -305,6 +270,7 @@ private:
     bool m_haveConfig = false;
     QVariantMap m_kwinrcMap;         // [Script-kabochon] as loadSettings last read it
     bool m_kwinrcEnabled = false;    // [Plugins] kabochonEnabled, likewise
+    int m_windowRadius = 0;          // Chiyuki Decoration Borders' cornerRadius, likewise
     bool m_blurLoaded = false;       // a blur effect is loaded, asked once per frame
     QVariantMap m_overrides;
     bool m_anyBaba = false;
@@ -322,7 +288,6 @@ private:
     QHash<QUuid, KWin::BorderRadius> m_ownRadius;
     void syncBlurRadius(KWin::EffectWindow *w);
     void restoreBlurRadius(KWin::EffectWindow *w);
-    void syncItemRadius(KWin::EffectWindow *w, bool kabochonRounds);
 #endif
     struct TabHit
     {
@@ -379,7 +344,6 @@ private:
     };
     std::optional<TabDrag> m_tabDrag;
     std::unique_ptr<TabBarFilter> m_tabBarFilter;
-    std::unique_ptr<KWin::GLShader> m_shadowShader;
     KConfigWatcher::Ptr m_watcher;
     KConfigWatcher::Ptr m_colorWatcher;
     QTimer m_colorReload;
@@ -434,9 +398,7 @@ private:
     };
     QHash<QUuid, AlphaAnim> m_alpha;
     double alphaOf(const QUuid &id) const;
-    bool shadowUnderTiled(KWin::EffectWindow *w) const;
     KWin::RectF paintedFrameOf(KWin::EffectWindow *w) const;
-    bool m_tiledShadowsDrawn = false; // this screen paint has drawn the shadows of the tiled windows already
     std::optional<KWin::RectF> m_hintWindowPainted; // where the dragged window was really painted this frame (a touchpad drag paints it off its frame)
     void fadeTo(const QUuid &id, double to);
     void drawInsertHint(const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, const KWin::Region &deviceRegion);

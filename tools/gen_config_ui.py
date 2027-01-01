@@ -60,19 +60,17 @@ def F(key, tab, group, label, tip="", **o):
 # KDE Store version has no effects, so tools/store-config-ui.mjs drops the rows of these keys from its copy of the page.
 # The full page (this file's output) keeps them. A key not in this list is shown in both. Why each one is here:
 #   animations: only the effects play them (and the raw 3-finger swipe); the script moves windows without animation
-#   shadows, insert hint, corner radius, backgrounds, overview look, blur: painted by the effects only
-#   focus ring, border, tab indicator: the script draws a plain one when the effect is missing (width, active and
-#     inactive color, accent), gradients and the urgent colors exist only in the effect
+#   insert hint, backgrounds, overview look, blur: painted by the effects only
+#   tab indicator: the script draws a plain one when the effect is missing (width, active and inactive color), gradients
+#     and the urgent color exist only in the effect
+#   (the windows' corners, focus ring, border and shadow are Chiyuki Decoration Borders', a package of its own)
 #   overview, hot corners, 4-finger gesture, pointer binds, middle drag scroll, focus-follows-mouse key,
 #     drag to another desktop: effect only
 EFFECT_ONLY = {
     "animationsOff", "animationsSlowdown", "animWindowOpen", "animWindowClose", "animWindowMovement", "animWindowResize",
     "animHorizontalViewMovement", "animWorkspaceSwitch", "desktopSwitchSlideWallpaper", "animOverviewOpenClose",
-    "backgroundColor", "fullscreenBackdropColor", "cornerRadius",
-    "focusRingInactiveColor", "focusRingUrgentColor", "focusRingActiveGradient", "focusRingInactiveGradient", "focusRingUrgentGradient",
-    "borderUrgentColor", "borderActiveGradient", "borderInactiveGradient", "borderUrgentGradient",
+    "backgroundColor", "fullscreenBackdropColor",
     "insertHintEnabled", "insertHintUseAccent", "insertHintColor", "insertHintGradient",
-    "shadowEnabled", "shadowSoftness", "shadowSpread", "shadowOffsetX", "shadowOffsetY", "shadowColor", "shadowInactiveColor", "shadowDrawBehindWindow", "shadowUnderTiled",
     "tabIndicatorUrgentColor", "tabIndicatorActiveGradient", "tabIndicatorInactiveGradient", "tabIndicatorUrgentGradient",
     "focusFollowsMouseModifier", "pointerBinds", "middleDragScroll", "tabIndicatorWheelSwitches", "tabIndicatorStyle", "tabIndicatorBarHeight", "tabIndicatorBarPosition", "tabIndicatorBarColors",
     "tabIndicatorTitleActiveColor", "tabIndicatorTitleInactiveColor",
@@ -80,7 +78,7 @@ EFFECT_ONLY = {
     "gestureOverview", "touchscreenGestures", "gestureBinds", "gestureDiscreteThreshold", "hotCorner", "hotCornerTopLeft", "hotCornerTopRight", "hotCornerBottomLeft", "hotCornerBottomRight",
     "overviewZoom", "overviewBackdropColor", "overviewBackdropBlur", "overviewBackdropBlurRadius", "overviewDesktopCornerRadius",
     "overviewWindowIcons", "overviewWindowTitles",
-    "overviewMinimap", "overviewDesktopsDirection", "standaloneOverview", "standaloneBorder",
+    "overviewMinimap", "overviewDesktopsDirection", "standaloneOverview",
     "overviewShadowEnabled", "overviewShadowSoftness", "overviewShadowSpread", "overviewShadowOffsetX", "overviewShadowOffsetY", "overviewShadowColor",
 }
 # a dynamic property on the widgets (and labels) of such a row
@@ -90,11 +88,7 @@ def mark(widget_xml):
     return widget_xml[:-len("</widget>")] + EFFECT_ONLY_MARK + "</widget>"
 
 # the accent check boxes grey out the active color button next to them
-ACCENT_LINKS = "".join(
-    f"<connection><sender>kcfg_{b}UseAccent</sender><signal>toggled(bool)</signal>"
-    f"<receiver>kcfg_{b}ActiveColor</receiver><slot>setDisabled(bool)</slot></connection>"
-    for b in ("focusRing", "border"))
-ACCENT_LINKS += (
+ACCENT_LINKS = (
     "<connection><sender>kcfg_insertHintUseAccent</sender><signal>toggled(bool)</signal>"
     "<receiver>kcfg_insertHintColor</receiver><slot>setDisabled(bool)</slot></connection>")
 
@@ -167,27 +161,7 @@ FIELDS = [
     # Appearance
     F("hideTitlebars", "Appearance", "Windows", "", "Like niri: tiled windows lose their title bar and frame (the focus ring is the outline). They get them back when they float or Kabochon stops", label_text="Hide title bars of tiled windows"),
     F("tiledState", "Appearance", "Windows", "", "Like niri's tiled-state: tell windows they are tiled, so apps with their own title bar (GTK, libadwaita) draw square corners and no shadow of their own, and Kabochon's corners and ring look the same on every window. Needs the Kabochon decorations effect; a window rule can set it per window", label_text="Tell tiled windows they are tiled (square corners, no app shadows)"),
-    F("standaloneBorder", "Appearance", "Windows", "", "Not in niri. Kabochon Border (the rounded corners, focus ring, border and shadow below) also works without Kabochon: in Plasma mode it decorates every window on its own, as it does in Kabochon mode. Applied at once in Plasma mode", label_text="Kabochon Border also in Plasma mode"),
-    F("cornerRadius", "Appearance", "Windows", "Corner radius", "Rounds window corners, needs the Kabochon decorations effect (0 = square, like niri's default)", suffix="px", hi=99),
     F("offScreenOpacity", "Appearance", "Windows", "Off-screen opacity", "Opacity of windows that are not fully visible", suffix="%", hi=100),
-    F("focusRingEnabled", "Appearance", "Focus ring", "", "Draw a ring around the focused window", label_text="Show a focus ring around the focused window"),
-    F("focusRingWidth", "Appearance", "Focus ring", "Width", "Thickness of the ring", suffix="px", hi=99),
-    F("focusRingUseAccent", "Appearance", "Focus ring", "", "The active color follows the accent color chosen in System Settings. A gradient below still wins", label_text="Use the Plasma accent color"),
-    F("focusRingActiveColor", "Appearance", "Focus ring", "Active color", "Ring color on the active screen", placeholder="#7fc8ff"),
-    F("focusRingInactiveColor", "Appearance", "Focus ring", "Inactive color", "Ring color when the screen is not active", placeholder="#505050"),
-    F("focusRingUrgentColor", "Appearance", "Focus ring", "Urgent color", "Ring color of a window that asks for attention", placeholder="#9b0000"),
-    F("focusRingActiveGradient", "Appearance", "Focus ring", "Active gradient", "Overrides the active color with a gradient", placeholder="from=#80c8ff to=#bbddff angle=45"),
-    F("focusRingInactiveGradient", "Appearance", "Focus ring", "Inactive gradient", "Overrides the inactive color with a gradient", placeholder="from=#80c8ff to=#bbddff angle=45"),
-    F("focusRingUrgentGradient", "Appearance", "Focus ring", "Urgent gradient", "Overrides the urgent color with a gradient", placeholder="from=#80c8ff to=#bbddff angle=45"),
-    F("borderEnabled", "Appearance", "Border", "", "Always-visible border, drawn inside the window frame", label_text="Show a border around every window"),
-    F("borderWidth", "Appearance", "Border", "Width", "Thickness of the border", suffix="px", hi=99),
-    F("borderUseAccent", "Appearance", "Border", "", "The active color follows the accent color chosen in System Settings. A gradient below still wins", label_text="Use the Plasma accent color"),
-    F("borderActiveColor", "Appearance", "Border", "Active color", "Border color of the focused window", placeholder="#ffc87f"),
-    F("borderInactiveColor", "Appearance", "Border", "Inactive color", "Border color of other windows", placeholder="#505050"),
-    F("borderUrgentColor", "Appearance", "Border", "Urgent color", "Border color of a window that asks for attention", placeholder="#9b0000"),
-    F("borderActiveGradient", "Appearance", "Border", "Active gradient", "Overrides the active color with a gradient", placeholder="from=#80c8ff to=#bbddff angle=45"),
-    F("borderInactiveGradient", "Appearance", "Border", "Inactive gradient", "Overrides the inactive color with a gradient", placeholder="from=#80c8ff to=#bbddff angle=45"),
-    F("borderUrgentGradient", "Appearance", "Border", "Urgent gradient", "Overrides the urgent color with a gradient", placeholder="from=#80c8ff to=#bbddff angle=45"),
     F("tabIndicatorEnabled", "Appearance", "Tab indicator", "", "A strip next to a tabbed column showing its windows", label_text="Show the tab indicator next to tabbed columns"),
     F("tabIndicatorStyle", "Appearance", "Tab indicator", "Style", "A thin strip beside the column, or a bar on top of it with a tab per window showing its icon and title: separate tiles in the tab indicator colors, or attached to the window like a browser's tabs, in the window's colors with the focus ring around bar and window. On the bar a click shows the window, a middle click closes it, the wheel switches tabs, and dragging a tab moves it along the bar or, dragged away, takes the window out of the column. The tab bar always sits inside the column, on top or on the left (Tab bar position), so position, length and placement below do not apply to it", labels=["Thin strip", "Tab bar with titles", "Tab bar attached to the window"]),
     F("tabIndicatorBarHeight", "Appearance", "Tab indicator", "Tab bar height", "Height of the tab bar, or its width on the left. Thickness is used by the thin strip only", suffix="px", lo=12, hi=99),
@@ -209,15 +183,6 @@ FIELDS = [
     F("tabIndicatorActiveGradient", "Appearance", "Tab indicator", "Active gradient", "Overrides the active color with a gradient", placeholder="from=#80c8ff to=#bbddff angle=45"),
     F("tabIndicatorInactiveGradient", "Appearance", "Tab indicator", "Inactive gradient", "Overrides the inactive color with a gradient", placeholder="from=#80c8ff to=#bbddff angle=45"),
     F("tabIndicatorUrgentGradient", "Appearance", "Tab indicator", "Urgent gradient", "Overrides the urgent color with a gradient", placeholder="from=#80c8ff to=#bbddff angle=45"),
-    F("shadowEnabled", "Appearance", "Shadow", "", "A soft shadow under every window, like niri's", label_text="Draw window shadows"),
-    F("shadowSoftness", "Appearance", "Shadow", "Softness", "Blur radius of the shadow", suffix="px", hi=999),
-    F("shadowSpread", "Appearance", "Shadow", "Spread", "How far the shadow grows past the window", suffix="px", lo=-999, hi=999),
-    F("shadowOffsetX", "Appearance", "Shadow", "Offset X", "Horizontal shift of the shadow", suffix="px", lo=-999, hi=999),
-    F("shadowOffsetY", "Appearance", "Shadow", "Offset Y", "Vertical shift of the shadow", suffix="px", lo=-999, hi=999),
-    F("shadowColor", "Appearance", "Shadow", "Color", "#RRGGBBAA, alpha allowed", placeholder="#00000077"),
-    F("shadowInactiveColor", "Appearance", "Shadow", "Inactive color", "Shadow of unfocused windows. Empty uses the color above", placeholder="same as color"),
-    F("shadowDrawBehindWindow", "Appearance", "Shadow", "", "Also draw the shadow under the window itself, for see-through windows", label_text="Draw behind the window too"),
-    F("shadowUnderTiled", "Appearance", "Shadow", "", "Every tiled window's shadow is drawn below all tiled windows, so it falls only on the gaps and the wallpaper, not on the neighbouring windows (niri lets the focused window's shadow fall on them). Floating windows still cast onto tiled ones", label_text="Shadows stay under tiled windows"),
     F("insertHintEnabled", "Appearance", "Insert hint", "", "Shows where a dragged window will land", label_text="Show the insert hint"),
     F("insertHintUseAccent", "Appearance", "Insert hint", "", "The color follows the accent color chosen in System Settings, keeping the transparency set below. A gradient below still wins", label_text="Use the Plasma accent color"),
     F("insertHintColor", "Appearance", "Insert hint", "Color", "#RRGGBBAA, alpha allowed", placeholder="#7fc8ff80"),
@@ -295,7 +260,8 @@ NOTES = {
     ("Window Rules", "Simple rules"): "Window classes can be regular expressions. To find a window's class, run: qdbus6 org.kde.KWin /KWin org.kde.KWin.queryWindowInfo and click the window",
     ("Window Rules", "JSON rules"): "Rules like niri's window-rule: what a window matches, and what it gets.",
     ("Advanced", "Import niri config"): "Kabochon applies the pasted config on top of the other tabs.",
-    ("Appearance", "Focus ring"): "Every color can be #RRGGBB[AA], a CSS color, or a role of the Plasma color scheme that follows it: accent, highlight, text, window, link, focus, positive... An opacity can follow: text 20%",
+    ("Appearance", "Windows"): "The windows' rounded corners, focus ring, border and shadow are drawn by Chiyuki Decoration Borders, a package of its own (github.com/Kasull-454/chiyuki-decoration-borders): set them on the Corners and Borders page of chiyuki-decoration's settings",
+    ("Appearance", "Tab indicator"): "Every color can be #RRGGBB[AA], a CSS color, or a role of the Plasma color scheme that follows it: accent, highlight, text, window, link, focus, positive... An opacity can follow: text 20%",
 }
 
 # ---------------------------------------------------------------- reading the definition files
