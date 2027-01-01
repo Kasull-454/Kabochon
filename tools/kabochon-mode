@@ -577,8 +577,9 @@ DBUS_SEND=false
 command -v dbus-send >/dev/null 2>&1 && DBUS_SEND=true
 $DBUS_SEND || [ -n "$QDBUS" ] || { echo "kabochon-mode: dbus-send or qdbus6 (qdbus-qt6) not found" >&2; exit 1; }
 KABOCHON_EFFECTS="kabochon_decorations kabochon_desktop_switch kabochon_motion kabochon_swipe kabochon_mirror kabochon_overview kabochon_animations"
-# Plasma effects Kabochon replaces, with whether Plasma has them on by default
-PLASMA_EFFECTS="slide:true overview:true kwin4_effect_geometry_change:true fade:false scale:true glide:false maximize:true fullscreen:true"
+# Plasma effects Kabochon replaces, with whether Plasma has them on by default. Plasma's Overview (Meta+W) is not one of them:
+# it stays next to Kabochon Overview (Meta+O)
+PLASMA_EFFECTS="slide:true kwin4_effect_geometry_change:true fade:false scale:true glide:false maximize:true fullscreen:true"
 
 # A call to KWin: path interface.member [type:argument ...], arguments as dbus-send takes them (string:x). The reply is
 # dbus-send's (boolean true, int32 3, string "x") or, without dbus-send, qdbus's (true, 3, x).

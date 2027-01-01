@@ -804,7 +804,8 @@ Item {
     // (at runtime only; kwinrc keeps the user's Plasma settings). Stopping the script reverses it. `kabochon-mode`
     // (tools/kabochon-mode) does the same from outside and covers a script that was stopped without getting to do it.
     property var unloadedPlasmaEffects: []
-    readonly property var plasmaEffects: ["slide", "overview", "kwin4_effect_geometry_change", "fade", "scale", "glide", "maximize", "fullscreen"]
+    // Plasma's Overview (Meta+W) is not among them: it stays, next to Kabochon Overview (Meta+O)
+    readonly property var plasmaEffects: ["slide", "kwin4_effect_geometry_change", "fade", "scale", "glide", "maximize", "fullscreen"]
     readonly property var kabochonEffects: ["kabochon_decorations", "kabochon_desktop_switch", "kabochon_motion", "kabochon_swipe", "kabochon_mirror", "kabochon_overview"]
 
     function effectCall(member, name, callback) {
@@ -825,24 +826,8 @@ Item {
         );
     }
 
-    // Plasma's Overview is only given up once kabochon_overview is loaded to replace it: the light (KDE Store) version has no
-    // compiled effects, and unloading Overview there left Meta+W / Plasma's own shortcut dead until it was toggled again
-    function unloadPlasmaEffect(name) {
-        effectCall("isEffectLoaded", name, (loaded) => {
-            if (loaded) {
-                if (!qmlBase.unloadedPlasmaEffects.includes(name)) {
-                    qmlBase.unloadedPlasmaEffects.push(name);
-                }
-                qmlBase.effectCall("unloadEffect", name, null);
-            }
-        });
-    }
-
     function unloadPlasmaEffects() {
         for (const name of plasmaEffects) {
-            if (name === "overview" && !effectEverLoaded["kabochon_overview"]) {
-                continue;
-            }
             effectCall("isEffectLoaded", name, (loaded) => {
                 if (loaded) {
                     if (!qmlBase.unloadedPlasmaEffects.includes(name)) {
@@ -884,9 +869,6 @@ Item {
                 }
                 if (name === "kabochon_decorations") {
                     qmlBase.checkDecorationsEffect(false);
-                }
-                if (name === "kabochon_overview") {
-                    qmlBase.unloadPlasmaEffect("overview");
                 }
             } else {
                 qmlBase.effectFailed[name] = (qmlBase.effectFailed[name] || 0) + 1;

@@ -306,7 +306,7 @@ fi
 ms() { echo $(($(date +%s%N) / 1000000)); }
 kabochon_now() {
     script_on && is_loaded kabochon_decorations && is_loaded kabochon_motion && is_loaded kabochon_swipe && is_loaded kabochon_overview &&
-        is_loaded kabochon_desktop_switch && not_loaded slide && not_loaded fade && not_loaded overview && not_loaded scale &&
+        is_loaded kabochon_desktop_switch && not_loaded slide && not_loaded fade && is_loaded overview && not_loaded scale &&
         eq "$(rk Windows FocusPolicy)" ClickToFocus
 }
 plasma_now() {
@@ -315,7 +315,7 @@ plasma_now() {
 }
 if [ "$GON" = 1 ]; then
 kabochon-mode kabochon --no-osd; sleep 8
-check "full install: Kabochon mode swaps Plasma's Overview for kabochon_overview" kabochon_now
+check "full install: Kabochon mode loads kabochon_overview and keeps Plasma's Overview" kabochon_now
 qdbus6 org.kde.kglobalaccel /component/kabochon org.kde.kglobalaccel.Component.invokeShortcut overview >/dev/null 2>&1; sleep 3
 check "full install: Kabochon's overview bind opens kabochon_overview" sh -c "qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.activeEffects 2>/dev/null | grep -qx kabochon_overview"
 qdbus6 org.kde.kglobalaccel /component/kabochon org.kde.kglobalaccel.Component.invokeShortcut overview >/dev/null 2>&1; sleep 2
